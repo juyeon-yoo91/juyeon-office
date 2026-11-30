@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf6ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="포스팅 체크">
+<meta name="robots" content="noindex, nofollow">
+<title>📚 12월 블로그 스터디 포스팅 체크</title>
+<style>
+  :root{
+    --bg:#faf6ef; --bg2:#f2eadd; --card:#fffefb; --ink:#2f2a24; --ink2:#5b5348;
+    --muted:#968c7e; --line:#ebe2d4; --line2:#f4ede2;
+    --gold:#d9a327; --gold-d:#a97c12; --gold-l:#fbecc4;
+    --cpa:#2f7d5d; --cpa-l:#e2f3ea;
+    --home:#4a6fa5; --home-l:#e6eef9;
+    --search:#b8792a; --search-l:#fbefdd;
+    --heart:#e0324f; --heart-l:#ffe6ec;
+    --danger:#b4553f;
+    --shadow:0 2px 10px rgba(93,74,44,.07), 0 12px 26px rgba(93,74,44,.06);
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
+  body{
+    background:
+      radial-gradient(1100px 460px at 50% -190px, #fff7e6 0%, rgba(255,247,230,0) 70%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Helvetica Neue", Arial, sans-serif;
+    font-size:16px; line-height:1.5; letter-spacing:-0.01em;
+    min-height:100vh; word-break:keep-all;
+    padding:0 max(14px, env(safe-area-inset-left)) calc(30px + env(safe-area-inset-bottom));
+    color-scheme:light;
+  }
+  .wrap{max-width:680px; margin:0 auto; padding-top:calc(16px + env(safe-area-inset-top));}
+  [hidden]{display:none !important;}
+  button{font-family:inherit;}
+
+  /* header */
+  .hd{text-align:center; padding:4px 4px 12px;}
+  .hd h1{margin:0; font-size:24px; line-height:1.25; letter-spacing:-0.03em; font-weight:800;}
+  .hd .sub{margin:6px 0 0; font-size:12.5px; color:var(--muted);}
+
+  /* banner */
+  .banner{
+    background:#fff8e8; border:1px solid #f0e0b8; color:#7a5f16;
+    border-radius:14px; padding:10px 12px; font-size:12.5px; font-weight:600;
+    margin:0 0 12px; line-height:1.45;
+  }
+  .banner.err{background:#fff5f2; border-color:#efd4c9; color:var(--danger);}
+  .banner b{font-weight:800;}
+
+  /* login card */
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:16px;
+  }
+  .card + .card{margin-top:12px;}
+  .lgTitle{font-size:17px; font-weight:800; margin:2px 0 4px; letter-spacing:-0.02em;}
+  .lgDesc{font-size:12.5px; color:var(--muted); margin:0 0 14px; line-height:1.5;}
+  .seg{display:flex; gap:6px; padding:5px; margin:0 0 14px; background:#efe7d9; border:1px solid #e7ddcb; border-radius:14px;}
+  .segbtn{
+    flex:1; appearance:none; border:0; background:transparent; color:var(--ink2);
+    font-size:14px; font-weight:700; letter-spacing:-0.02em; padding:9px 6px;
+    border-radius:10px; cursor:pointer; transition:background .15s, color .15s, box-shadow .15s;
+  }
+  .segbtn.on{background:#fffdf8; color:var(--ink); box-shadow:0 1px 4px rgba(93,74,44,.12);}
+  .field{margin:0 0 12px;}
+  .field label{display:block; font-size:12.5px; font-weight:700; color:var(--ink2); margin:0 0 6px;}
+  .field .hint{font-size:11.5px; color:var(--muted); font-weight:500; margin:5px 0 0;}
+  input[type=text], input[type=tel], input[type=url], input[type=password], input[type=date], input[type=number]{
+    width:100%; font-family:inherit; font-size:16px; line-height:1.4; color:var(--ink);
+    border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#fffdf8;
+    outline:none; -webkit-appearance:none; appearance:none;
+  }
+  input:focus{border-color:#dfc98f; box-shadow:0 0 0 3px rgba(224,169,42,.13);}
+  input::placeholder{color:#bcb2a3;}
+  .pin{letter-spacing:.5em; text-align:center; font-weight:800; font-size:20px;}
+
+  /* buttons */
+  .btn{
+    appearance:none; border:1px solid transparent; border-radius:12px;
+    font-size:15px; font-weight:800; letter-spacing:-0.02em; padding:13px 14px;
+    cursor:pointer; transition:transform .08s, filter .15s, background .15s; white-space:nowrap;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn.full{width:100%;}
+  .btn.gold{background:linear-gradient(180deg,#f3ce6d,#e3ab2c); color:#4a3405; border-color:#d9a327; box-shadow:0 2px 8px rgba(217,163,39,.28);}
+  .btn.dark{background:#3a342c; color:#fdf9f1; border-color:#3a342c;}
+  .btn.ghost{background:#fffdf8; border-color:var(--line); color:var(--ink2); font-weight:700; font-size:13.5px; padding:10px 12px;}
+  .btn.danger{background:#fff6f3; border-color:#eed6cd; color:var(--danger); font-weight:700; font-size:13.5px; padding:10px 12px;}
+  .btn.mini{font-size:13px; padding:9px 12px; border-radius:10px; font-weight:700;}
+  .btn[disabled]{opacity:.45; cursor:default;}
+  .msg{font-size:12.5px; font-weight:700; margin:10px 0 0; color:var(--danger); line-height:1.45;}
+  .msg.ok{color:var(--cpa);}
+  .msg:empty{display:none;}
+
+  /* user bar */
+  .userbar{
+    display:flex; align-items:center; gap:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; padding:11px 13px; box-shadow:var(--shadow);
+    margin-bottom:10px;
+  }
+  .avatar{
+    width:36px; height:36px; border-radius:50%; flex:0 0 auto;
+    background:linear-gradient(180deg,#f7e2a8,#e8c15c); color:#5a4408;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;
+  }
+  .userbar .who{flex:1; min-width:0;}
+  .userbar .who b{display:block; font-size:15px; font-weight:800; letter-spacing:-0.02em;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .userbar .who span{display:block; font-size:11.5px; color:var(--muted);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+  /* tabs */
+  .tabs{
+    display:flex; gap:6px; padding:5px; background:#efe7d9; border:1px solid #e7ddcb;
+    border-radius:14px; margin:0 0 12px; position:sticky; top:env(safe-area-inset-top); z-index:20;
+  }
+  .tab{
+    flex:1; appearance:none; border:0; background:transparent; color:var(--ink2);
+    font-size:13px; font-weight:800; letter-spacing:-0.04em; padding:10px 2px;
+    border-radius:10px; cursor:pointer; transition:background .15s, color .15s, box-shadow .15s;
+  }
+  .tab.on{background:#fffdf8; color:var(--ink); box-shadow:0 1px 4px rgba(93,74,44,.12);}
+
+  .sectTitle{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:16px 2px 8px;}
+  .sectTitle h2{margin:0; font-size:14.5px; font-weight:800; letter-spacing:-0.02em;}
+  .sectTitle .side{font-size:11.5px; color:var(--muted); font-weight:600;}
+
+  /* checkin */
+  .dateline{display:flex; gap:8px; align-items:center; margin:0 0 12px;}
+  .dateline input{flex:1;}
+  .chiprow{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 6px; margin:-2px 0 10px; scrollbar-width:none;}
+  .chiprow::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; appearance:none; border:1px solid var(--line); background:#fffdf8; color:var(--ink2);
+    border-radius:999px; padding:7px 12px; font-size:12.5px; font-weight:700; cursor:pointer;
+  }
+  .chip.on{background:#3a342c; border-color:#3a342c; color:#fdf9f1;}
+  .chip[disabled]{opacity:.4;}
+
+  .types{display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin:0 0 6px;}
+  .type{
+    position:relative; appearance:none; border:1.5px solid var(--line); background:#fffdf8; border-radius:14px;
+    padding:12px 4px 10px; cursor:pointer; text-align:center; transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .type .em{display:block; font-size:19px; line-height:1.2; margin-bottom:4px;}
+  .type .nm{display:block; font-size:13px; font-weight:800; letter-spacing:-0.03em; color:var(--ink);}
+  .type .dc{display:block; font-size:10.5px; color:var(--muted); margin-top:2px; font-weight:600;}
+  .type .ck{
+    position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%;
+    background:#e7ddcb; color:#fffdf8; font-size:11px; line-height:16px; font-weight:800; text-align:center;
+    opacity:0; transition:opacity .12s;
+  }
+  .type.on{box-shadow:0 0 0 3px rgba(58,52,44,.07);}
+  .type.on .ck{background:#3a342c; opacity:1;}
+  .type.on[data-type="CPA"]{border-color:var(--cpa); background:var(--cpa-l);}
+  .type.on[data-type="홈피드"]{border-color:var(--home); background:var(--home-l);}
+  .type.on[data-type="검색형"]{border-color:var(--search); background:var(--search-l);}
+  .typehint{display:flex; align-items:center; gap:7px; margin:0 0 12px; font-size:11.5px; color:var(--muted); font-weight:700;}
+  .typehint .pv{display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px;
+    border-radius:6px; font-size:11px; color:#fff; font-weight:800; background:#e7ddcb;}
+
+  .statusBox{
+    display:flex; align-items:center; gap:10px; border:1px dashed #e2d7c3; background:#fffcf5;
+    border-radius:14px; padding:11px 12px; margin:0 0 12px; font-size:13px; font-weight:700; color:var(--ink2);
+  }
+  .statusBox.hit{border-style:solid; border-color:#f4cfd8; background:#fffafb;}
+  .statusBox .big{font-size:18px;}
+  .statusBox .txt{flex:1; min-width:0;}
+  .statusBox .txt small{display:block; font-size:11.5px; color:var(--muted); font-weight:600; margin-top:1px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+  .mystat{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 0;}
+  .mystat div{background:#fffdf8; border:1px solid var(--line2); border-radius:13px; padding:10px 4px; text-align:center;}
+  .mystat b{display:block; font-size:17px; font-weight:800; letter-spacing:-0.03em;}
+  .mystat span{display:block; font-size:10.5px; color:var(--muted); font-weight:700; margin-top:2px;}
+
+  /* book card */
+  .bookcard{border-color:#f0e0b8; background:linear-gradient(180deg,#fffdf6,#fffefb);}
+  .bookrow{display:flex; gap:8px; align-items:stretch; margin:0 0 10px;}
+  .bookrow input{flex:1; text-align:center; font-weight:800; font-size:18px;}
+  .bookbar{height:12px; border-radius:999px; background:#f0e7d5; overflow:hidden; border:1px solid #eadfc6;}
+  .bookbar i{display:block; height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#f3ce6d,#d9a327); transition:width .35s ease;}
+  .bookmeta{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:7px 0 0;}
+  .bookmeta b{font-size:15px; font-weight:800; color:var(--gold-d); letter-spacing:-0.02em;}
+  .bookmeta span{font-size:11.5px; color:var(--muted); font-weight:700;}
+  .bookoff{font-size:12.5px; color:var(--ink2); font-weight:600; line-height:1.5; margin:0 0 10px;}
+  .bookacts{display:flex; gap:8px; margin:10px 0 0;}
+  .bookacts .btn{flex:1;}
+
+  /* attendance grid */
+  .gridwrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;}
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  table.grid{border-collapse:separate; border-spacing:0; font-size:11px; white-space:nowrap;}
+  table.grid th, table.grid td{border-bottom:1px solid var(--line2); border-right:1px solid var(--line2); padding:0; text-align:center; vertical-align:middle;}
+  table.grid thead th{
+    background:#fbf6ec; font-size:10px; font-weight:800; color:var(--muted);
+    height:42px; position:sticky; top:0; z-index:2;
+  }
+  table.grid thead th .d{display:block; font-size:11px; color:var(--ink2);}
+  table.grid thead th .w{display:block; font-size:9.5px; color:#b3a894; margin-top:1px;}
+  table.grid th.nick{
+    position:sticky; left:0; z-index:3; background:#fbf6ec; text-align:left;
+    padding:0 8px; min-width:92px; max-width:92px; font-size:12px; font-weight:800; color:var(--ink);
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  table.grid thead th.nick{z-index:4;}
+  table.grid td.nick{
+    position:sticky; left:0; z-index:1; background:#fffefb; text-align:left;
+    padding:0 8px; min-width:92px; max-width:92px; font-size:12px; font-weight:700;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  table.grid tr.me td.nick{background:#fffaea; color:#8a6407;}
+  table.grid tr.me td.nick::before{content:"★ "; font-size:9px;}
+  table.grid td.day{width:26px; min-width:26px; height:32px; padding:0; font-size:0; line-height:0; vertical-align:middle;}
+  .dot{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px; border-radius:6px; font-size:11px; color:#fff; font-weight:800; line-height:1;
+    padding:0; margin:0; vertical-align:middle; text-align:center; box-sizing:border-box; flex:0 0 auto;
+  }
+  .dot.v2{font-size:9.5px; letter-spacing:-0.6px;}
+  .dot.v3{font-size:12px;}
+  /* 마크는 기종(폰트)에 상관없이 칩 정중앙에 오도록 SVG로 그리고, 글자는 스크린리더·검색용으로만 남긴다 */
+  .dot > svg.mk{display:block; width:100%; height:100%; flex:0 0 auto; pointer-events:none;}
+  .dot.ic{font-size:0; letter-spacing:0; line-height:0;}
+  .c-cpa{background:var(--cpa);}
+  .c-home{background:var(--home);}
+  .c-search{background:var(--search);}
+  .c-cpa-home{background:linear-gradient(135deg,var(--cpa) 50%,var(--home) 50%);}
+  .c-cpa-search{background:linear-gradient(135deg,var(--cpa) 50%,var(--search) 50%);}
+  .c-home-search{background:linear-gradient(135deg,var(--home) 50%,var(--search) 50%);}
+  .c-all{background:#ffe3ea; box-shadow:inset 0 0 0 1px #f7cbd8;}
+  table.grid td.day.future{background:repeating-linear-gradient(135deg,#fbf8f1,#fbf8f1 3px,#f6f1e6 3px,#f6f1e6 6px);}
+  table.grid td.tot{width:44px; font-size:11px; font-weight:800; color:var(--ink2); background:#fdfaf3;}
+  .legend{display:flex; gap:11px; flex-wrap:wrap; padding:11px 14px; border-top:1px solid var(--line2);
+    font-size:11.5px; color:var(--ink2); font-weight:700; background:#fffdf8;}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .gridnote{padding:10px 14px; font-size:11.5px; color:var(--muted); font-weight:600; border-top:1px solid var(--line2);}
+
+  /* reading board */
+  .rboardwrap{background:var(--card); border:1px solid #f0e0b8; border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;}
+  .rboardhead{display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    padding:13px 14px; background:linear-gradient(180deg,#fff9ea,#fffdf7); border-bottom:1px solid #f4e8cd;}
+  .rboardhead b{font-size:13.5px; font-weight:800; letter-spacing:-0.02em;}
+  .rboardhead span{font-size:11.5px; color:var(--muted); font-weight:700;}
+  .rbitem{padding:12px 14px; border-bottom:1px solid var(--line2);}
+  .rbitem:last-child{border-bottom:0;}
+  .rbitem.me{background:#fffdf0;}
+  .rbtop{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 6px;}
+  .rbtop b{font-size:13.5px; font-weight:800; letter-spacing:-0.02em;}
+  .rbtop .pct{font-size:13px; font-weight:800; color:var(--gold-d); white-space:nowrap;}
+  .rbspan{height:10px; border-radius:999px; background:#f2e9d6; overflow:hidden; border:1px solid #ecdfc4;}
+  .rbspan i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#f6d67a,#d9a327);}
+  .rbspan i.done{background:linear-gradient(90deg,#8fd6a8,#2f7d5d);}
+  .rbbot{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:6px 0 0;
+    font-size:11.5px; color:var(--muted); font-weight:700;}
+  .rbbot b{color:var(--ink2); font-weight:800;}
+
+  /* ranking */
+  .rankctl{display:flex; gap:8px; align-items:center; margin:0 0 12px;}
+  .rankctl .nav{display:flex; gap:6px; flex:1; align-items:center;}
+  .rankctl .nav button{padding:9px 11px;}
+  .weeklbl{font-size:12.5px; font-weight:800; color:var(--ink2); text-align:center; flex:1; white-space:nowrap;}
+  .basis{display:flex; gap:5px; padding:4px; background:#efe7d9; border:1px solid #e7ddcb; border-radius:12px;}
+  .basis button{
+    appearance:none; border:0; background:transparent; color:var(--ink2); border-radius:9px;
+    font-size:12.5px; font-weight:800; padding:7px 11px; cursor:pointer; white-space:nowrap;
+  }
+  .basis button.on{background:#fffdf8; color:var(--ink); box-shadow:0 1px 3px rgba(93,74,44,.14);}
+
+  .podium{display:flex; flex-direction:column; gap:9px; margin:0 0 12px;}
+  .pcard{display:flex; align-items:center; gap:11px; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:14px; box-shadow:var(--shadow); position:relative; overflow:hidden;}
+  .pcard::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:#e9e1d3;}
+  .pcard.p1{border-color:#eccf85; background:linear-gradient(180deg,#fffdf4,#fffdf8);}
+  .pcard.p1::before{background:linear-gradient(180deg,#f6d67a,#d9a327);}
+  .pcard.p2::before{background:linear-gradient(180deg,#cfd8e2,#8f9aa6);}
+  .pcard.p3::before{background:linear-gradient(180deg,#e5bfa2,#b5784a);}
+  .pcard .medal{font-size:24px; line-height:1;}
+  .pcard .info{flex:1; min-width:0;}
+  .pcard .info b{display:block; font-size:15.5px; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pcard .info span{display:block; font-size:11.5px; color:var(--muted); font-weight:600;}
+  .pcard .num{text-align:right; white-space:nowrap;}
+  .pcard .num b{display:block; font-size:20px; font-weight:800; letter-spacing:-0.03em; color:var(--gold-d);}
+  .pcard .num span{display:block; font-size:10.5px; color:var(--muted); font-weight:700;}
+
+  .rlist{background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden;}
+  .rrow{display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px solid var(--line2); font-size:13.5px;}
+  .rrow:last-child{border-bottom:0;}
+  .rrow .rk{width:26px; text-align:center; font-size:12px; font-weight:800; color:var(--muted);}
+  .rrow .nm{flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rrow .nm.zero{color:#a99f91; font-weight:600;}
+  .rrow .n{font-size:13px; font-weight:800; color:var(--ink2); white-space:nowrap;}
+  .rrow .n small{font-weight:600; color:var(--muted); font-size:11px;}
+  .rrow.me{background:#fffdf0;}
+  .empty{padding:34px 18px; text-align:center; color:var(--muted); font-size:13px; font-weight:600; line-height:1.6;}
+
+  .actions{display:flex; gap:8px; margin:12px 0 0;}
+  .actions .btn{flex:1;}
+
+  footer{margin:22px 0 0; text-align:center; font-size:11px; color:#b0a695; line-height:1.7;}
+  footer b{color:#8a8172;}
+  .spin{display:inline-block; width:13px; height:13px; border:2px solid rgba(90,80,60,.25);
+    border-top-color:#5a503c; border-radius:50%; animation:sp .7s linear infinite; vertical-align:-2px;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  .toast{
+    position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(14px);
+    background:#33302a; color:#fffaf0; font-size:13px; font-weight:700; padding:11px 18px; border-radius:999px;
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:99; max-width:88vw; text-align:center;
+  }
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ═════════ 📌 상단 전체글 TOP 3 상시 배너 (sticky) ═════════ */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    margin:0 -14px 10px;
+    padding:calc(6px + env(safe-area-inset-top)) 14px 9px;
+    background:linear-gradient(180deg,#fff8e8 0%,#faf6ef 86%,#faf6ef 100%);
+    transition:box-shadow .25s;
+  }
+  .topbar.stuck{box-shadow:0 14px 22px -18px rgba(93,74,44,.95);}
+  .t3{
+    position:relative; overflow:hidden; isolation:isolate;
+    border-radius:20px; border:1.5px solid #e7b53b;
+    background:
+      radial-gradient(135% 125% at 50% -20%, #4b3520 0%, #2c1f14 48%, #1c130c 100%);
+    padding:9px 9px 10px;
+    box-shadow:0 12px 24px -12px rgba(42,27,12,.9), inset 0 1px 0 rgba(255,227,138,.45), inset 0 -2px 8px rgba(0,0,0,.35);
+  }
+  .t3::before{ content:""; position:absolute; inset:4px; border-radius:16px;
+    border:1px solid rgba(255,222,125,.32); pointer-events:none; z-index:0; }
+  .t3::after{ content:""; position:absolute; top:-70%; left:-45%; width:42%; height:240%; z-index:0;
+    background:linear-gradient(100deg,rgba(255,244,196,0) 0%,rgba(255,244,196,.22) 50%,rgba(255,244,196,0) 100%);
+    transform:rotate(16deg); animation:t3shine 4.8s ease-in-out infinite; pointer-events:none; }
+  .t3 > *{position:relative; z-index:1;}
+  @keyframes t3shine{0%{left:-45%} 52%{left:118%} 100%{left:118%}}
+  .t3hd{display:flex; align-items:center; justify-content:space-between; gap:6px; margin:1px 3px 8px;}
+  .t3ttl{display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:900;
+    letter-spacing:-0.04em; color:#fff8e6; text-shadow:0 1px 2px rgba(0,0,0,.6); white-space:nowrap;}
+  .t3ttl b{font-size:14.5px; letter-spacing:-0.02em; color:#ffd866;}
+  .t3ttl .cr{font-size:15px; line-height:1; filter:drop-shadow(0 0 5px rgba(255,216,102,.55));}
+  .t3ttl .sp{color:#ffe68a; font-size:12.5px; line-height:1; animation:t3tw 2s ease-in-out infinite;
+    text-shadow:0 0 6px rgba(255,230,138,.95);}
+  .t3ttl .sp:nth-child(4){animation-delay:.9s;}
+  @keyframes t3tw{0%,100%{opacity:.4; transform:scale(.75)} 50%{opacity:1; transform:scale(1.22)}}
+  .t3ttl .live{display:inline-block; width:6px; height:6px; border-radius:50%; background:#ff4764; margin:0 1px 0 3px;
+    box-shadow:0 0 0 0 rgba(255,71,100,.7); animation:t3pulse 1.5s ease-out infinite;}
+  @keyframes t3pulse{0%{box-shadow:0 0 0 0 rgba(255,71,100,.65)} 70%{box-shadow:0 0 0 7px rgba(255,71,100,0)} 100%{box-shadow:0 0 0 0 rgba(255,71,100,0)}}
+  .t3meta{font-size:10px; font-weight:800; color:#ffefc2; background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,222,125,.35); border-radius:999px; padding:3px 7px; white-space:nowrap; letter-spacing:-0.02em;}
+  .t3podium{display:flex; align-items:flex-end; gap:6px;}
+  .t3c{
+    flex:1 1 0; min-width:0; position:relative;
+    display:flex; flex-direction:column; align-items:center;
+    background:#fffdf8; border:1px solid rgba(255,226,153,.4); border-radius:14px;
+    padding:6px 4px 7px; text-align:center;
+    box-shadow:0 4px 10px rgba(0,0,0,.28);
+  }
+  .t3c .md{font-size:19px; line-height:1.05; filter:drop-shadow(0 1px 1px rgba(90,60,0,.25));}
+  .t3c .lb{font-size:9.5px; font-weight:900; letter-spacing:-0.03em; color:#75571a;
+    background:#f7efe0; border:1px solid rgba(124,86,12,.18); border-radius:999px;
+    padding:1px 6px; margin-top:3px; white-space:nowrap;}
+  .t3c .nm{font-size:11.5px; font-weight:900; letter-spacing:-0.04em; color:#33240d; line-height:1.18;
+    margin-top:3px; max-width:100%; word-break:break-all;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .t3c .ct{display:flex; align-items:baseline; gap:1px; margin-top:2px; letter-spacing:-0.04em; color:#8a6407;}
+  .t3c .ct b{font-size:16px; font-weight:900;}
+  .t3c .ct i{font-style:normal; font-size:10px; font-weight:800; color:#9c8559;}
+  .t3c.p1{
+    flex:1.35 1 0; padding:6px 4px 8px; border:2px solid #f5c644;
+    background:linear-gradient(180deg,#ffffff 0%,#fffcf2 62%,#fff0bd 100%);
+    box-shadow:0 10px 20px -6px rgba(0,0,0,.55), 0 0 0 2px rgba(255,221,112,.3);
+  }
+  .t3c.p1 .md{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:34px; height:34px; border-radius:999px; font-size:21px;
+    background:radial-gradient(circle at 35% 30%, #4a331d 0%, #23160b 100%);
+    border:1.5px solid #f5c644;
+    box-shadow:0 3px 8px rgba(0,0,0,.35), 0 0 10px rgba(245,198,68,.4);
+    animation:t3float 2.8s ease-in-out infinite;
+  }
+  @keyframes t3float{0%,100%{transform:translateY(0)} 50%{transform:translateY(-2.5px)}}
+  .t3c.p1 .lb{color:#fff7d6; background:linear-gradient(180deg,#6e4805,#422902); border-color:rgba(245,198,68,.45); font-size:10px; margin-top:4px;}
+  .t3c.p1 .nm{font-size:14px; color:#2b1a02; margin-top:3px;}
+  .t3c.p1 .ct b{font-size:21px; color:#5e3f02;}
+  .t3c.p1 .ct i{color:#8a6a24; font-size:10.5px;}
+  .t3c.empty{background:rgba(255,253,248,.12); border:1px dashed rgba(255,226,153,.35); box-shadow:none;}
+  .t3c.empty .md{opacity:.45;}
+  .t3c.empty .lb{background:rgba(255,255,255,.15); color:#ffefc2; border-color:rgba(255,226,153,.25);}
+  .t3c.empty .nm{font-weight:700; color:#e6d5b3; font-size:11px;}
+  .t3c.empty .ct{color:#d8c39b;}
+  .t3c.empty .ct i{color:#c7b084;}
+  .t3podium.single{justify-content:center;}
+  .t3podium.single .t3c{flex:0 1 62%;}
+  .t3zero{padding:15px 10px; text-align:center; font-size:12px; font-weight:800; color:#ffefc2;
+    background:rgba(255,255,255,.08); border:1px dashed rgba(255,222,125,.35); border-radius:13px; line-height:1.5;}
+  .t3zero.loading{color:#e6d5b3; font-weight:700; background:rgba(255,255,255,.05);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <h1>📚 12월 블로그 스터디</h1>
+    <p class="sub">CPA · 홈피드 · 검색형 포스팅 체크 · 하트 출석부 · 528p 독서 상황판</p>
+  </div>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- ───── 로그인 / 가입 ───── -->
+  <section id="authView" hidden>
+    <div class="card">
+      <div class="seg">
+        <button class="segbtn on" id="modeLogin" data-mode="login">로그인</button>
+        <button class="segbtn" id="modeJoin" data-mode="join">처음 참여</button>
+      </div>
+
+      <div id="loginPane">
+        <h2 class="lgTitle">내 포스팅 체크하러 가기</h2>
+        <p class="lgDesc">닉네임과 4자리 비밀번호만 넣으면 돼요. 한 번 넣으면 이 폰에서는 기억해 둬요.</p>
+        <div class="field">
+          <label for="lgNick">닉네임</label>
+          <input id="lgNick" type="text" autocomplete="username" maxlength="12" placeholder="예: 마솜">
+        </div>
+        <div class="field">
+          <label for="lgPin">비밀번호 (숫자 4자리)</label>
+          <input id="lgPin" class="pin" type="password" inputmode="numeric" autocomplete="current-password"
+                 maxlength="4" placeholder="••••">
+        </div>
+        <button class="btn gold full" id="btnLogin">로그인</button>
+        <p class="msg" id="loginMsg"></p>
+      </div>
+
+      <div id="joinPane" hidden>
+        <h2 class="lgTitle">처음 오셨나요?</h2>
+        <p class="lgDesc">닉네임과 4자리 비밀번호만 정하면 바로 시작할 수 있어요. 랭킹판에 닉네임이 표시돼요.</p>
+        <div class="field">
+          <label for="rgNick">닉네임 (랭킹판에 보일 이름)</label>
+          <input id="rgNick" type="text" autocomplete="nickname" maxlength="12" placeholder="예: 마솜">
+          <p class="hint">공백 없이 1~12자 (한글·영문·이모지 다 돼요)</p>
+        </div>
+        <div class="field">
+          <label for="rgPin">비밀번호 (숫자 4자리)</label>
+          <input id="rgPin" class="pin" type="password" inputmode="numeric" autocomplete="new-password"
+                 maxlength="4" placeholder="••••">
+          <p class="hint">잊어버리면 관리자에게 말해 주세요. 다른 사람에게는 보이지 않아요.</p>
+        </div>
+        <div class="field">
+          <label>케넨 책(528p) 읽고 있나요?</label>
+          <div class="seg" style="margin:0 0 8px">
+            <button class="segbtn on" id="rgBookN" data-book="N">책 없음</button>
+            <button class="segbtn" id="rgBookY" data-book="Y">📚 책 있음</button>
+          </div>
+          <div id="rgBookPane" hidden>
+            <label for="rgBookPage">오늘까지 읽은 페이지 (0 ~ 528p)</label>
+            <input id="rgBookPage" type="number" inputmode="numeric" min="0" max="528" placeholder="예: 120">
+            <p class="hint">진도는 <b>🗓️ 전체 출석부</b> 맨 아래 ‘12월 독서 상황판’에 게이지로 보여요.</p>
+          </div>
+        </div>
+        <button class="btn gold full" id="btnJoin">가입하고 시작하기</button>
+        <p class="msg" id="joinMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 로그인 후 ───── -->
+  <section id="appView" hidden>
+
+    <!-- 👑 어느 탭에서나 최상단에 붙어 있는 실시간 전체글 TOP 3 -->
+    <div class="topbar" id="topBar" role="region" aria-label="실시간 전체글 TOP 3 순위">
+      <div class="t3">
+        <div class="t3hd">
+          <span class="t3ttl"><span class="sp">✦</span><span class="cr">👑</span><span>실시간 <i class="live"></i> 전체글 <b>TOP 3</b></span><span class="sp">✦</span></span>
+          <span class="t3meta" id="t3meta">12월 전체</span>
+        </div>
+        <div class="t3podium" id="t3podium"></div>
+      </div>
+    </div>
+    <div class="userbar">
+      <div class="avatar" id="avatar">?</div>
+      <div class="who">
+        <b id="whoName">-</b>
+        <span id="whoBlog">-</span>
+      </div>
+      <button class="btn ghost mini" id="btnLogout">로그아웃</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-tab="checkin">✍️ 포스팅 체크</button>
+      <button class="tab" data-tab="board">🗓️ 전체 출석부</button>
+      <button class="tab" data-tab="rank">👑 왕관 랭킹</button>
+    </div>
+
+    <!-- 포스팅 체크 -->
+    <section id="tab-checkin">
+      <div class="card">
+        <div class="sectTitle" style="margin-top:0">
+          <h2>오늘의 포스팅</h2>
+          <span class="side" id="todayLbl"></span>
+        </div>
+
+        <div class="dateline">
+          <input id="dateInput" type="date">
+          <button class="btn ghost" id="btnToday">오늘</button>
+        </div>
+        <div class="chiprow" id="chipRow"></div>
+
+        <div class="types" id="typeRow">
+          <button class="type" data-type="CPA"><span class="ck">✓</span><span class="em">💰</span><span class="nm">CPA</span><span class="dc">제휴 글</span></button>
+          <button class="type" data-type="홈피드"><span class="ck">✓</span><span class="em">💬</span><span class="nm">홈피드</span><span class="dc">일반 글</span></button>
+          <button class="type" data-type="검색형"><span class="ck">✓</span><span class="em">🔍</span><span class="nm">검색형</span><span class="dc">검색 최적화</span></button>
+        </div>
+        <div class="typehint">
+          <span>쓴 글 종류를 <b>여러 개</b> 고를 수 있어요</span>
+          <span id="previewMark" class="pv">✓</span>
+        </div>
+
+        <div class="field">
+          <label for="postUrl">쓴 글 링크 <span style="color:var(--muted);font-weight:600">(선택)</span></label>
+          <input id="postUrl" type="url" inputmode="url" placeholder="https://blog.naver.com/...">
+        </div>
+
+        <div class="statusBox" id="statusBox">
+          <span class="big">⬜</span>
+          <span class="txt">아직 체크 안 했어요<small>종류를 고르고 아래 버튼을 눌러 주세요</small></span>
+        </div>
+
+        <button class="btn gold full" id="btnCheckin">포스팅 체크 저장!</button>
+        <button class="btn danger full" id="btnUncheck" style="margin-top:8px" hidden>이 날짜 체크 취소</button>
+        <p class="msg" id="checkinMsg"></p>
+
+        <div class="mystat">
+          <div><b id="myCpa">0</b><span>CPA 일수</span></div>
+          <div><b id="myHome">0</b><span>홈피드 일수</span></div>
+          <div><b id="mySearch">0</b><span>검색형 일수</span></div>
+          <div><b id="myTotal">0</b><span>전체 글</span></div>
+          <div><b id="myRate">-</b><span>1일 1포 달성률</span></div>
+          <div><b id="myBookStat">-</b><span>케넨 독서율</span></div>
+        </div>
+      </div>
+
+      <!-- 케넨 책 진도 -->
+      <div class="card bookcard" id="bookCard">
+        <div class="sectTitle" style="margin-top:0">
+          <h2>📚 케넨 책 읽기</h2>
+          <span class="side">전체 528p</span>
+        </div>
+        <div id="bookOn">
+          <div class="field" style="margin-bottom:8px">
+            <label for="bookPage">📚 오늘까지 읽은 케넨 책 페이지 (0 ~ 528p)</label>
+            <div class="bookrow">
+              <input id="bookPage" type="number" inputmode="numeric" min="0" max="528" placeholder="0">
+              <button class="btn gold" id="btnBookSave">저장</button>
+            </div>
+          </div>
+          <div class="bookbar"><i id="bookBar"></i></div>
+          <div class="bookmeta">
+            <b id="bookPct">0%</b>
+            <span id="bookPts">0p / 528p · 남은 528p</span>
+          </div>
+          <div class="bookacts">
+            <button class="btn ghost mini" id="btnBookOff">책 없음으로 바꾸기</button>
+          </div>
+          <p class="msg" id="bookMsg"></p>
+        </div>
+        <div id="bookOff" hidden>
+          <p class="bookoff">케넨 책(528p)도 같이 읽고 있다면 진도를 켜 두세요. <b>🗓️ 전체 출석부</b> 맨 아래 ‘12월 독서 상황판’에 게이지로 나와요.</p>
+          <button class="btn ghost full" id="btnBookOn">📚 책 있음으로 설정하기</button>
+          <p class="msg" id="bookOffMsg"></p>
+        </div>
+      </div>
+
+      <p class="gridnote" style="text-align:center;border:0;padding-top:12px">
+        체크는 스터디원 모두에게 바로 보여요 · 같은 날 다시 체크하면 수정돼요
+      </p>
+    </section>
+
+    <!-- 전체 출석부 -->
+    <section id="tab-board" hidden>
+      <div class="sectTitle">
+        <h2>12월 전체 출석부</h2>
+        <span class="side" id="boardSide"></span>
+      </div>
+      <div class="gridwrap">
+        <div class="scroll" id="gridScroll"></div>
+        <div class="legend">
+          <span><span class="dot ic v3 c-all" style="width:18px;height:18px" data-mark="3">❤️</span> 3개 다</span>
+          <span><span class="dot ic v2 c-cpa-home" style="width:18px;height:18px" data-mark="2">✓✓</span> 2개</span>
+          <span><span class="dot ic v1 c-cpa" style="width:18px;height:18px" data-mark="1">✓</span> 1개</span>
+          <span><i style="display:inline-block;width:11px;height:11px;border-radius:4px;background:#f3eee4"></i> 미체크</span>
+        </div>
+        <div class="gridnote" id="boardNote"></div>
+      </div>
+
+      <div class="sectTitle">
+        <h2>📚 12월 독서 상황판</h2>
+        <span class="side" id="readingSide"></span>
+      </div>
+      <div class="rboardwrap" id="readingBoard"></div>
+      <p class="gridnote" style="text-align:center;border:0;padding-top:10px">
+        케넨 책 528p = 100% · 진도는 ‘✍️ 포스팅 체크’에서 저장해요
+      </p>
+    </section>
+
+    <!-- 왕관 랭킹 -->
+    <section id="tab-rank" hidden>
+      <div class="rankctl">
+        <div class="nav">
+          <button class="btn ghost mini" id="wkPrev">◀</button>
+          <span class="weeklbl" id="weekLbl">-</span>
+          <button class="btn ghost mini" id="wkNext">▶</button>
+        </div>
+      </div>
+      <div class="basis" style="margin:0 0 12px">
+        <button class="on" data-basis="cpa" style="flex:1">CPA 기준</button>
+        <button data-basis="total" style="flex:1">전체 글 기준</button>
+      </div>
+      <div class="podium" id="podium"></div>
+      <div class="rlist" id="rankList"></div>
+      <div class="actions">
+        <button class="btn dark" id="btnCopy">📋 순위 복사</button>
+        <button class="btn ghost" id="btnRefresh">🔄 새로고침</button>
+      </div>
+      <p class="gridnote" style="text-align:center;border:0;padding-top:10px" id="rankNote"></p>
+    </section>
+  </section>
+
+  <footer>
+    <b>12월 블로그 스터디 포스팅 체크</b><br>
+    아이폰은 공유 → <b>홈 화면에 추가</b> 하면 앱처럼 열려요
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ① 배포 후 여기에 Apps Script 웹 앱 URL(.../exec)을 붙여넣으세요
+   예) const SCRIPT_URL = 'https://script.google.com/macros/s/AKfy.../exec';
+   비워 두면 '미리보기(체험) 모드'로 열립니다.
+   ══════════════════════════════════════════════════════════════ */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2M3xJq2p6IjivX9lsPX3GvLP3tde4OAEwrnbNu2xjbz_oO1reI2gMX1CRubsgCpIwxQ/exec';
+
+const FALLBACK_MONTH = '2026-12';
+const BOOK_TOTAL_PAGES = 528;
+const TYPES = ['CPA','홈피드','검색형'];
+const TYPE_EMOJI = {CPA:'💰', '홈피드':'💬', '검색형':'🔍'};
+const COMBO_CLS = {
+  'CPA':'c-cpa', '홈피드':'c-home', '검색형':'c-search',
+  'CPA+홈피드':'c-cpa-home', 'CPA+검색형':'c-cpa-search', '홈피드+검색형':'c-home-search',
+  'CPA+홈피드+검색형':'c-all'
+};
+const WEEK_KO = ['일','월','화','수','목','금','토'];
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+const state = {
+  me: null,            // {nickname, blogUrl}
+  pin: '',
+  summary: null,
+  tab: 'checkin',
+  date: '',
+  types: [],           // 이 날짜에 고른 체크 항목
+  rankBasis: 'cpa',
+  weekOffset: 0,
+  busy: false,
+  book: {hasBook:'N', page:0, total:BOOK_TOTAL_PAGES, updatedAt:''},
+  demo: !SCRIPT_URL || new URLSearchParams(location.search).has('demo'),
+};
+
+/* ───────────── 유틸 ───────────── */
+const pad2 = (n) => String(n).padStart(2,'0');
+const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(s, n){ const d = parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); }
+function dowOf(s){ return parseYmd(s).getDay(); }
+function todayStr(){ return ymd(new Date()); }
+function monthStart(){ return (state.summary?.study?.start) || (FALLBACK_MONTH + '-01'); }
+function monthEnd(){ return (state.summary?.study?.end) || (FALLBACK_MONTH + '-31'); }
+function studyToday(){ return (state.summary && state.summary.study && state.summary.study.today) || todayStr(); }
+function clampDate(s){ if (s < monthStart()) return monthStart(); if (s > monthEnd()) return monthEnd(); return s; }
+function fmtMD(s){ const d = parseYmd(s); return `${d.getMonth()+1}/${d.getDate()}`; }
+function fmtMDW(s){ return `${fmtMD(s)}(${WEEK_KO[dowOf(s)]})`; }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 2200); }
+
+/** 'CPA+홈피드' / '둘다' / ['CPA','검색형'] → ['CPA','홈피드'] (CPA→홈피드→검색형 순서, 중복 제거) */
+function parseTypes(v){
+  let parts = [];
+  if (Array.isArray(v)) parts = v.slice();
+  else {
+    let s = String(v == null ? '' : v).replace(/둘\s*다/g, 'CPA+홈피드');
+    parts = s.split(/[,+/|·\s]+/);
+  }
+  const found = [];
+  parts.forEach(p => {
+    const t = String(p || '').trim();
+    if (!t) return;
+    const low = t.toLowerCase();
+    const hit = TYPES.find(c => t === c || low === c.toLowerCase() ||
+      (c === 'CPA' && low === 'cpa') ||
+      (c === '홈피드' && (low === 'homefeed' || low === 'home')) ||
+      (c === '검색형' && (low === 'search' || low === 'seo')));
+    if (hit && found.indexOf(hit) < 0) found.push(hit);
+  });
+  return TYPES.filter(t => found.indexOf(t) >= 0);
+}
+function typesOfDay(member, date){ return member && member.days && member.days[date] ? parseTypes(member.days[date]) : []; }
+function comboLabel(types){ return (types || []).join(' + '); }
+function comboCls(types){ return COMBO_CLS[(types||[]).join('+')] || 'c-cpa'; }
+function comboGlyph(n){ return n >= 3 ? '❤️' : n === 2 ? '✓✓' : '✓'; }
+/* 셀 안 마크를 20x20 칩 안에서 픽셀 단위로 정중앙에 그리는 SVG (이모지 폰트 메트릭에 휘둘리지 않게) */
+const MARK_SVG = {
+  1: '<svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.4 10.1 8.6 13.2 14.6 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  2: '<svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.3 6.9 12.7 11 7.3M9 10.3 11.4 12.7 15.5 7.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  3: '<svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path transform="translate(10 10) scale(0.63) translate(-12 -12.175)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#dd2e44"/></svg>'
+};
+function markSvg(n){ return MARK_SVG[n >= 3 ? 3 : n === 2 ? 2 : 1]; }
+function paintLegendMarks(){
+  $$('.dot[data-mark]').forEach(el => {
+    if (el.querySelector('svg')) return;
+    const n = Math.min(3, Math.max(1, Number(el.dataset.mark) || 1));
+    el.innerHTML = comboGlyph(n) + markSvg(n);
+  });
+}
+function daysWith(member, t){ return member && typeof member[t] === 'number' ? member[t] : null; }
+function pctOf(page, total){ return Math.max(0, Math.min(100, Math.round(page / total * 1000) / 10)); }
+
+function showBanner(text, isErr){
+  const b = $('#banner');
+  if (!text) { b.hidden = true; return; }
+  b.hidden = false;
+  b.className = 'banner' + (isErr ? ' err' : '');
+  b.innerHTML = text;
+}
+
+/* ───────────── API (POST → JSONP 폴백) ───────────── */
+function api(action, params = {}, opts = {}) {
+  if (state.demo) return demoApi(action, params);
+
+  const payload = Object.assign({action}, params);
+  const post = () => new Promise((resolve, reject) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: ctrl.signal,
+      cache: 'no-store'
+    }).then(r => r.text())
+      .then(txt => {
+        clearTimeout(timer);
+        try { resolve(JSON.parse(txt)); } catch (e) { reject(new Error('bad json')); }
+      })
+      .catch(err => { clearTimeout(timer); reject(err); });
+  });
+
+  return post().catch(() => jsonp(payload));
+}
+
+function jsonp(payload) {
+  return new Promise((resolve, reject) => {
+    const cb = 'cb_' + Math.random().toString(36).slice(2);
+    const qs = new URLSearchParams(Object.assign({}, payload, {callback: cb, _t: Date.now()}));
+    const s = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 15000);
+    function cleanup(){ clearTimeout(timer); try{ delete window[cb]; }catch(e){} s.remove(); }
+    window[cb] = (data) => { cleanup(); resolve(data); };
+    s.onerror = () => { cleanup(); reject(new Error('network')); };
+    s.src = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + qs.toString();
+    document.head.appendChild(s);
+  });
+}
+
+/* ───────────── 미리보기(체험) 모드 ───────────── */
+const DEMO_TODAY = '2026-12-10';   // 미리보기에서는 12/10인 것처럼 보여 줌
+const DEMO_BLOG = 'https://blog.naver.com/demo';
+// 가입 화면에서 블로그 주소를 받지 않으므로, 백엔드 검증을 통과시키는 빈 주소 기본값
+const BLOG_PLACEHOLDER = 'https://blog.naver.com';
+// [닉네임, 케넨 책 있음, 읽은 페이지]
+const DEMO_MEMBERS = [
+  ['마솜', 'Y', 128],
+  ['하쿠나마타타', 'Y', 402],
+  ['홍달리', 'Y', 512],
+  ['달빛', 'Y', 236],
+  ['봄이맘', 'Y', 64],
+  ['디제이', 'N', 0],
+  ['여행하는곰', 'N', 0],
+  ['제이', 'N', 0],
+];
+const DEMO_BOOK_PAGES = {};
+const DEMO_BOOK_ON = {};
+DEMO_MEMBERS.forEach(m => { DEMO_BOOK_ON[m[0]] = m[1]; DEMO_BOOK_PAGES[m[0]] = m[2]; });
+
+function demoSeed(){
+  return {
+    '마솜': {'2026-12-01':'CPA','2026-12-02':'CPA+홈피드','2026-12-03':'CPA+홈피드+검색형',
+             '2026-12-05':'홈피드','2026-12-08':'CPA','2026-12-09':'CPA+홈피드+검색형'},
+    '하쿠나마타타': {'2026-12-01':'CPA','2026-12-02':'CPA','2026-12-03':'CPA','2026-12-04':'CPA',
+                 '2026-12-05':'CPA','2026-12-06':'CPA','2026-12-07':'CPA','2026-12-08':'CPA',
+                 '2026-12-09':'CPA','2026-12-10':'CPA'},
+    '홍달리': {'2026-12-05':'CPA+홈피드+검색형','2026-12-06':'CPA+홈피드+검색형',
+             '2026-12-07':'CPA+홈피드+검색형','2026-12-08':'CPA+홈피드+검색형'},
+    '달빛': {'2026-12-01':'홈피드','2026-12-02':'검색형','2026-12-05':'홈피드+검색형',
+            '2026-12-08':'CPA+검색형'},
+    '봄이맘': {'2026-12-03':'CPA','2026-12-08':'CPA+홈피드'},
+    '디제이': {'2026-12-02':'CPA','2026-12-04':'홈피드','2026-12-06':'검색형',
+             '2026-12-09':'CPA+검색형'},
+    '여행하는곰': {'2026-12-05':'CPA','2026-12-07':'홈피드+검색형'},
+    '제이': {},
+  };
+}
+let DEMO_DAYS = null;
+function demoSummary(){
+  if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
+  const today = DEMO_TODAY;
+  const totalPages = BOOK_TOTAL_PAGES;
+  const members = DEMO_MEMBERS.map(([n, , seedPage]) => {
+    const hasBook = DEMO_BOOK_ON[n] || 'N';
+    const page = DEMO_BOOK_PAGES[n] === undefined ? seedPage : DEMO_BOOK_PAGES[n];
+    const map = DEMO_DAYS[n] || {};
+    const list = Object.keys(map).sort();
+    let cpa = 0, homefeed = 0, search = 0, posts = 0;
+    list.forEach(d => {
+      const arr = parseTypes(map[d]);
+      posts += arr.length;
+      if (arr.indexOf('CPA') >= 0) cpa++;
+      if (arr.indexOf('홈피드') >= 0) homefeed++;
+      if (arr.indexOf('검색형') >= 0) search++;
+    });
+    const p = hasBook === 'Y' ? page : 0;
+    return { nickname:n, blog_url:DEMO_BLOG, days:map, cpa, homefeed, search,
+             total:posts, checkdays:list.length,
+             last_checkin: list[list.length-1] || '', rate: cpa / 10,
+             has_book: hasBook, book_page: p, book_percent: pctOf(p, totalPages),
+             book_updated_at: '2026-12-10T09:00:00+09:00' };
+  }).sort((a,b) => b.cpa - a.cpa || b.total - a.total || (a.nickname < b.nickname ? -1 : 1));
+  return { ok:true, action:'summary',
+    generated_at: new Date().toISOString(),
+    study:{ month:FALLBACK_MONTH, start:`${FALLBACK_MONTH}-01`, end:`${FALLBACK_MONTH}-31`,
+            today, weekStart:'2026-12-07', weekEnd:'2026-12-13',
+            daysTotal:31, daysElapsed:10, bookTotal:totalPages, timezone:'Asia/Seoul' },
+    book:{ total_pages: totalPages, readers: DEMO_MEMBERS.filter(m => (DEMO_BOOK_ON[m[0]] || 'N') === 'Y').length },
+    count: members.length,
+    members };
+}
+function demoApi(action, p){
+  return new Promise((resolve) => setTimeout(() => {
+    if (action === 'summary') return resolve(demoSummary());
+    if (action === 'login') {
+      const hasBook = DEMO_BOOK_ON[p.nickname] || 'N';
+      return resolve({ok:true, nickname:p.nickname, blogUrl:DEMO_BLOG,
+        hasBook, bookPage: hasBook === 'Y' ? DEMO_BOOK_PAGES[p.nickname] : 0,
+        bookTotalPages:BOOK_TOTAL_PAGES, message:'미리보기 모드예요.'});
+    }
+    if (action === 'register') {
+      const hasBook = p.has_book === 'Y' ? 'Y' : 'N';
+      DEMO_BOOK_ON[p.nickname] = hasBook;
+      DEMO_BOOK_PAGES[p.nickname] = hasBook === 'Y' ? (Number(p.book_page) || 0) : 0;
+      if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
+      DEMO_DAYS[p.nickname] = DEMO_DAYS[p.nickname] || {};
+      if (!DEMO_MEMBERS.some(m => m[0] === p.nickname)) {
+        DEMO_MEMBERS.push([p.nickname, hasBook, DEMO_BOOK_PAGES[p.nickname]]);
+      }
+      return resolve({ok:true, nickname:p.nickname, blogUrl:p.blog_url, hasBook,
+        bookPage: DEMO_BOOK_PAGES[p.nickname], message:'미리보기 모드예요. 실제 저장은 안 됩니다.'});
+    }
+    if (action === 'checkin') {
+      if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
+      if (!DEMO_DAYS[p.nickname]) DEMO_DAYS[p.nickname] = {};
+      const arr = parseTypes(p.types || p.type);
+      DEMO_DAYS[p.nickname][p.date] = arr.join('+');
+      return resolve({ok:true, mode:'created', date:p.date, type:arr.join('+'), types:arr,
+        count:arr.length, message:'미리보기 모드: ' + p.date + ' 체크!'});
+    }
+    if (action === 'delete_checkin') {
+      if (DEMO_DAYS && DEMO_DAYS[p.nickname]) delete DEMO_DAYS[p.nickname][p.date];
+      return resolve({ok:true, message:'미리보기 모드: 체크 취소'});
+    }
+    if (action === 'update_book_page') {
+      const n = Number(p.page);
+      if (!DEMO_BOOK_ON[p.nickname] || DEMO_BOOK_ON[p.nickname] !== 'Y') {
+        return resolve({ok:false, error:'NO_BOOK', message:'케넨 책 "있음"으로 설정한 멤버만 저장할 수 있어요.'});
+      }
+      if (!isFinite(n) || n < 0 || n > BOOK_TOTAL_PAGES) {
+        return resolve({ok:false, error:'BAD_BOOK_PAGE', message:'0~' + BOOK_TOTAL_PAGES + ' 사이로 넣어 주세요.'});
+      }
+      DEMO_BOOK_PAGES[p.nickname] = Math.round(n);
+      return resolve({ok:true, page:DEMO_BOOK_PAGES[p.nickname], percent:pctOf(n, BOOK_TOTAL_PAGES),
+        message:'미리보기 모드: 독서 진도 저장'});
+    }
+    if (action === 'update_profile') {
+      if (!DEMO_MEMBERS.some(m => m[0] === p.nickname)) {
+        DEMO_MEMBERS.push([p.nickname, DEMO_BOOK_ON[p.nickname] || 'N', DEMO_BOOK_PAGES[p.nickname] || 0]);
+      }
+      if (p.has_book !== undefined) {
+        DEMO_BOOK_ON[p.nickname] = (String(p.has_book).toUpperCase() === 'Y') ? 'Y' : 'N';
+        if (DEMO_BOOK_ON[p.nickname] === 'N') DEMO_BOOK_PAGES[p.nickname] = 0;
+      }
+      if (p.book_page !== undefined && p.book_page !== '') {
+        DEMO_BOOK_PAGES[p.nickname] = Number(p.book_page) || 0;
+        DEMO_BOOK_ON[p.nickname] = 'Y';
+      }
+      const hasBook = DEMO_BOOK_ON[p.nickname] || 'N';
+      return resolve({ok:true, hasBook, bookPage: hasBook === 'Y' ? DEMO_BOOK_PAGES[p.nickname] : 0,
+        message:'미리보기 모드: 내 정보 저장'});
+    }
+    resolve({ok:false, message:'미리보기 모드에서는 지원하지 않아요.'});
+  }, 250));
+}
+
+/* ───────────── 인증 저장 ───────────── */
+const LS_KEY = 'study_checkin_v2';
+function saveMe(me, pin){ try{ localStorage.setItem(LS_KEY, JSON.stringify({me, pin})); }catch(e){} }
+function loadMe(){ try{ return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); }catch(e){ return null; } }
+function clearMe(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
+
+/* ───────────── 부팅 ───────────── */
+async function boot(){
+  if (state.demo) {
+    showBanner('🔍 <b>미리보기(체험) 모드</b> — 지금 보이는 이름·하트·독서 진도는 전부 예시이고, 저장되지 않아요. 서버 주소를 넣으면 진짜로 동작해요.');
+  }
+  const saved = loadMe();
+  if (saved && saved.me && saved.pin) {
+    state.me = saved.me; state.pin = saved.pin;
+    await enterApp(true);
+  } else {
+    $('#authView').hidden = false;
+  }
+  if (!state.summary) loadSummary();
+}
+
+async function enterApp(silent){
+  $('#authView').hidden = true;
+  $('#appView').hidden = false;
+  $('#whoName').textContent = state.me.nickname;
+  const myBlog = (state.me.blogUrl || '').replace(/\/+$/, '');
+  $('#whoBlog').textContent = (!myBlog || myBlog === BLOG_PLACEHOLDER) ? '블로그 주소 없음' : myBlog;
+  $('#avatar').textContent = state.me.nickname.slice(0,1);
+  $('#dateInput').min = monthStart();
+  $('#dateInput').max = monthEnd();
+  state.types = [];
+  // 미리보기 모드: 이 브라우저에 저장된 닉네임도 예시 명단에 넣어 준다 (새로고침해도 내 줄이 보이게)
+  if (state.demo && state.me && !DEMO_MEMBERS.some(m => m[0] === state.me.nickname)) {
+    DEMO_MEMBERS.push([state.me.nickname, DEMO_BOOK_ON[state.me.nickname] || 'N', DEMO_BOOK_PAGES[state.me.nickname] || 0]);
+  }
+  await loadSummary();
+  // 서버 요약을 받은 뒤에 '오늘'을 확정한다 (저장된 세션으로 바로 들어오면 요약이 아직 없어 12/1로 밀리는 문제 방지)
+  state.date = clampDate(studyToday());
+  $('#dateInput').value = state.date;
+  syncBookFromMe();
+  state.types = typesOfDay(meMember(), state.date);
+  renderAll();
+}
+
+/* ───────────── 요약 로드 ───────────── */
+async function loadSummary(){
+  try {
+    const res = await api('summary');
+    if (!res || res.ok !== true) throw new Error(res?.message || '요약을 불러오지 못했어요');
+    state.summary = res;
+  } catch (e) {
+    if (!state.summary) {
+      showBanner('⚠️ 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.<br><span style="font-weight:600">' + esc(e.message) + '</span>', true);
+    }
+  }
+}
+
+/* ───────────── 렌더 ───────────── */
+
+/* ───────────── 👑 상단 전체글 TOP 3 배너 ───────────── */
+function t3Rows(){
+  const s = state.summary;
+  if (!s || !Array.isArray(s.members)) return [];
+  const start = (s.study && s.study.start) || '';
+  const end = (s.study && s.study.end) || '';
+  const rows = s.members.map(m => {
+    let total = 0, counted = false;
+    const days = m.days || {};
+    for (const d in days) {
+      if (start && d < start) continue;
+      if (end && d > end) continue;
+      counted = true;
+      total += parseTypes(days[d]).length;
+    }
+    if (!counted) total = Number(m.total) || 0;   // 일자 데이터가 없으면 집계값 사용
+    return {nickname: m.nickname, total};
+  }).filter(r => r.total > 0);
+
+  rows.sort((a,b) => b.total - a.total || a.nickname.localeCompare(b.nickname, 'ko'));
+
+  const same = {};
+  rows.forEach(r => { same[r.total] = (same[r.total] || 0) + 1; });
+  let place = 0, prev = null;
+  rows.forEach((r, i) => {
+    if (prev === null || r.total !== prev) place = i + 1;
+    r.place = place;
+    r.tie = same[r.total] > 1;
+    prev = r.total;
+  });
+  return rows;
+}
+
+function renderTop3(){
+  const box = $('#t3podium');
+  if (!box) return;
+  const rows = t3Rows();
+  const meta = $('#t3meta');
+  const month = (state.summary && state.summary.study && state.summary.study.month) || FALLBACK_MONTH;
+  const mm = Number(String(month).slice(5,7)) || 12;
+  const n = (state.summary && state.summary.count) || rows.length;
+  if (meta) meta.textContent = `${mm}월 전체 · ${n}명`;
+
+  if (!state.summary) {
+    box.className = 't3podium';
+    box.innerHTML = '<div class="t3zero loading">전체글 순위를 불러오는 중…</div>';
+    return;
+  }
+
+  if (!rows.length) {
+    box.className = 't3podium';
+    box.innerHTML = '<div class="t3zero">아직 인증한 글이 없어요<br>첫 1등의 주인공이 되어 보세요! ✍️</div>';
+    syncSticky();
+    return;
+  }
+
+  const medal = (p) => p === 1 ? '👑' : p === 2 ? '🥈' : p === 3 ? '🥉' : '🏅';
+  const card = (r) => {
+    const p1 = r.place === 1;
+    const lb = (r.tie ? '공동 ' : '') + r.place + '위';
+    return `<div class="t3c ${p1 ? 'p1' : ''}">
+      <span class="md">${medal(r.place)}</span>
+      <span class="lb">${lb}</span>
+      <span class="nm">${esc(r.nickname)}</span>
+      <span class="ct"><b>${r.total}</b><i>편</i></span>
+    </div>`;
+  };
+  const emptyCard = (place) => `<div class="t3c empty">
+      <span class="md">🏅</span>
+      <span class="lb">${place}위</span>
+      <span class="nm">비어 있어요</span>
+      <span class="ct"><b>0</b><i>편</i></span>
+    </div>`;
+
+  // 1등을 가운데 세우는 포디움 (2 · 1 · 3)
+  const top = rows.slice(0, 3);
+  if (top.length === 1) {
+    box.className = 't3podium single';
+    box.innerHTML = card(top[0]);
+  } else if (top.length === 2) {
+    box.className = 't3podium';
+    box.innerHTML = card(top[1]) + card(top[0]) + emptyCard(3);
+  } else {
+    box.className = 't3podium';
+    box.innerHTML = card(top[1]) + card(top[0]) + card(top[2]);
+  }
+  syncSticky();
+}
+
+/** 배너 높이만큼 탭바를 아래로 붙이고, 스크롤로 상단에 고정되면 그림자를 준다 */
+function syncSticky(){
+  const bar = $('#topBar');
+  if (!bar) return;
+  const r = bar.getBoundingClientRect();
+  const h = Math.round(r.height);
+  const tabs = document.querySelector('.tabs');
+  if (tabs && syncSticky._h !== h) { tabs.style.top = h + 'px'; syncSticky._h = h; }
+  const stuck = r.top <= 1;
+  if (stuck !== syncSticky._stuck) { bar.classList.toggle('stuck', stuck); syncSticky._stuck = stuck; }
+}
+
+function renderAll(){
+  renderTop3();
+  renderCheckin();
+  renderBook();
+  renderBoard();
+  renderReadingBoard();
+  renderRank();
+}
+
+function meMember(){
+  if (!state.summary || !state.me) return null;
+  return state.summary.members.find(m => m.nickname.toLowerCase() === state.me.nickname.toLowerCase()) || null;
+}
+
+function bookTotal(){ return (state.summary?.book?.total_pages) || (state.summary?.study?.bookTotal) || BOOK_TOTAL_PAGES; }
+
+/** 내 책 상태를 요약 데이터에서 맞춘다 (서버가 진짜 소스) */
+function syncBookFromMe(){
+  const mine = meMember();
+  const total = bookTotal();
+  if (mine) {
+    state.book = { hasBook: mine.has_book === 'Y' ? 'Y' : 'N',
+                   page: Number(mine.book_page) || 0,
+                   total, updatedAt: mine.book_updated_at || '' };
+    return;
+  }
+  state.book = {
+    hasBook: state.book.hasBook || 'N',
+    page: Number(state.book.page) || 0,
+    total: state.book.total || total,
+    updatedAt: state.book.updatedAt || ''
+  };
+}
+
+/* --- 포스팅 체크 탭 --- */
+function renderCheckin(){
+  const today = studyToday();
+  const start = monthStart(), end = monthEnd();
+  const before = today < start;
+
+  $('#todayLbl').textContent = before
+    ? `${fmtMD(start)} 시작 · 오늘 ${fmtMDW(today)}`
+    : `오늘 ${fmtMDW(today)}`;
+
+  // 이번 주 칩
+  const chips = $('#chipRow');
+  const base = state.date || clampDate(today);
+  const mon = addDays(base, -(dowOf(base) === 0 ? 6 : dowOf(base)-1));
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(mon, i);
+    if (d < start || d > end) continue;
+    const future = d > today;
+    const arr = typesOfDay(meMember(), d);
+    const mark = arr.length ? comboGlyph(arr.length) : '';
+    html += `<button class="chip ${d === state.date ? 'on' : ''}" data-date="${d}" ${future?'disabled':''}>${fmtMDW(d)} ${mark}</button>`;
+  }
+  chips.innerHTML = html;
+
+  // 날짜 입력 상태
+  $('#dateInput').value = state.date;
+
+  // 현재 체크 상태
+  const mine = meMember();
+  const saved = typesOfDay(mine, state.date);
+  const box = $('#statusBox');
+  const btnCheck = $('#btnCheckin');
+  const btnUn = $('#btnUncheck');
+  const future = state.date > today;
+  const picked = state.types || [];
+
+  if (saved.length) {
+    box.className = 'statusBox hit';
+    box.innerHTML = `<span class="big dot ic v${saved.length >= 3 ? 3 : saved.length} ${comboCls(saved)}">${comboGlyph(saved.length)}${markSvg(saved.length)}</span>
+      <span class="txt">${fmtMDW(state.date)} 체크 완료 · <b style="color:var(--cpa)">${esc(comboLabel(saved))}</b>
+      <small>${saved.length}개 완료${saved.length===3?' · ❤️ 하트!':saved.length===2?' · ✓✓ 더블체크':' · ✓ 체크'} · 다시 저장하면 수정돼요</small></span>`;
+    btnCheck.textContent = '이 내용으로 수정';
+    btnCheck.disabled = future;
+    btnUn.hidden = false;
+  } else {
+    box.className = 'statusBox';
+    box.innerHTML = before
+      ? `<span class="big">🎉</span><span class="txt">${fmtMD(start)}부터 시작이에요
+         <small>${fmtMD(start)}이 되면 여기서 포스팅을 체크할 수 있어요</small></span>`
+      : `<span class="big">${future ? '🗓️' : '⬜'}</span>
+         <span class="txt">${future ? '아직 오지 않은 날짜예요' : '아직 체크 안 했어요'}
+         <small>${future ? '날짜가 지나면 체크할 수 있어요' : '종류를 고르고 아래 버튼을 눌러 주세요'}</small></span>`;
+    btnCheck.textContent = '포스팅 체크 저장!';
+    btnCheck.disabled = future || before;
+    btnUn.hidden = true;
+  }
+
+  // 선택 상태·미리보기
+  $$('#typeRow .type').forEach(el => el.classList.toggle('on', picked.indexOf(el.dataset.type) >= 0));
+  const pv = $('#previewMark');
+  if (pv) {
+    pv.textContent = picked.length ? comboGlyph(picked.length) : '✓';
+    pv.className = 'pv' + (picked.length ? ' dot ic v' + Math.min(picked.length, 3) + ' ' + comboCls(picked) : '');
+    if (picked.length && pv.insertAdjacentHTML) pv.insertAdjacentHTML('beforeend', markSvg(picked.length));
+  }
+
+  // 내 통계
+  const cpa = mine?.cpa || 0, total = mine?.total || 0;
+  const elapsed = state.summary?.study?.daysElapsed ?? 0;
+  $('#myCpa').textContent = cpa;
+  if ($('#myHome')) $('#myHome').textContent = mine?.homefeed || 0;
+  if ($('#mySearch')) $('#mySearch').textContent = mine?.search || 0;
+  $('#myTotal').textContent = total;
+  $('#myRate').textContent = elapsed > 0 ? Math.round(cpa / elapsed * 100) + '%' : '-';
+  if ($('#myBookStat')) {
+    $('#myBookStat').textContent = (mine && mine.has_book === 'Y')
+      ? pctOf(mine.book_page || 0, bookTotal()) + '%' : '-';
+  }
+}
+
+/* --- 케넨 책 진도 카드 --- */
+function renderBook(){
+  const on = state.book.hasBook === 'Y';
+  const total = bookTotal();
+  const page = Math.max(0, Math.min(total, Number(state.book.page) || 0));
+  const pct = pctOf(page, total);
+
+  $('#bookOn').hidden = !on;
+  $('#bookOff').hidden = on;
+
+  if (on) {
+    const input = $('#bookPage');
+    if (input && document.activeElement !== input) input.value = String(page);
+    $('#bookBar').style.width = pct + '%';
+    $('#bookPct').textContent = pct + '%';
+    $('#bookPts').textContent = `${page}p / ${total}p · 남은 ${Math.max(0, total - page)}p`;
+  }
+  if ($('#myBookStat')) {
+    const mine = meMember();
+    $('#myBookStat').textContent = (mine && mine.has_book === 'Y') ? pctOf(mine.book_page || 0, total) + '%' : '-';
+  }
+}
+
+function bookPreview(){
+  const total = bookTotal();
+  const raw = $('#bookPage') ? $('#bookPage').value.trim() : '';
+  const n = raw === '' ? 0 : Math.max(0, Math.min(total, Number(raw) || 0));
+  const pct = pctOf(n, total);
+  if ($('#bookBar')) $('#bookBar').style.width = pct + '%';
+  if ($('#bookPct')) $('#bookPct').textContent = pct + '%';
+  if ($('#bookPts')) $('#bookPts').textContent = `${n}p / ${total}p · 남은 ${Math.max(0, total - n)}p`;
+}
+
+/* --- 전체 출석부 탭 --- */
+function renderBoard(){
+  const s = state.summary;
+  if (!s) { $('#gridScroll').innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+
+  const start = s.study.start, end = s.study.end;
+  const daysTotal = Number(end.slice(8));
+  const today = s.study.today;
+  const members = s.members.slice().sort((a,b) => b.cpa - a.cpa || b.total - a.total || (a.nickname < b.nickname ? -1 : 1));
+
+  let head = '<table class="grid"><thead><tr><th class="nick">스터디원</th>';
+  for (let d = 1; d <= daysTotal; d++) {
+    const date = `${s.study.month}-${pad2(d)}`;
+    head += `<th><span class="d">${d}</span><span class="w">${WEEK_KO[dowOf(date)]}</span></th>`;
+  }
+  head += '<th class="tot">글</th></tr></thead><tbody>';
+
+  let body = '';
+  members.forEach(m => {
+    const isMe = state.me && m.nickname.toLowerCase() === state.me.nickname.toLowerCase();
+    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}">${esc(m.nickname)}</td>`;
+    for (let d = 1; d <= daysTotal; d++) {
+      const date = `${s.study.month}-${pad2(d)}`;
+      const arr = typesOfDay(m, date);
+      const future = date > today;
+      if (arr.length) {
+        const mark = comboGlyph(arr.length);
+        const cls = arr.length >= 3 ? 'v3' : arr.length === 2 ? 'v2' : 'v1';
+        const tip = `${fmtMDW(date)} ${comboLabel(arr)}`;
+        body += `<td class="day"><span class="dot ic ${cls} ${comboCls(arr)}" title="${esc(tip)}">${mark}${markSvg(arr.length)}</span></td>`;
+      } else {
+        body += `<td class="day ${future?'future':''}"></td>`;
+      }
+    }
+    body += `<td class="tot">${m.total}</td></tr>`;
+  });
+
+  $('#gridScroll').innerHTML = head + body + '</tbody></table>';
+  $('#boardSide').textContent = `${members.length}명`;
+  const elapsed = s.study.daysElapsed;
+  $('#boardNote').innerHTML = elapsed > 0
+    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · ❤️ 3개 다 / ✓✓ 2개 / ✓ 1개`
+    : `${fmtMD(start)} 시작 전이에요 · 12월 1일부터 체크할 수 있어요`;
+}
+
+/* --- 📚 12월 독서 상황판 --- */
+function renderReadingBoard(){
+  const s = state.summary;
+  const box = $('#readingBoard');
+  if (!box) return;
+  if (!s) { box.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+
+  const total = bookTotal();
+  const readers = s.members
+    .filter(m => m.has_book === 'Y')
+    .map(m => ({...m, pct: pctOf(Number(m.book_page) || 0, total)}))
+    .sort((a,b) => b.pct - a.pct || b.book_page - a.book_page || (a.nickname < b.nickname ? -1 : 1));
+
+  const side = $('#readingSide');
+  if (side) side.textContent = readers.length ? `${readers.length}명 · 전체 ${total}p` : `전체 ${total}p`;
+
+  if (!readers.length) {
+    box.innerHTML = '<div class="empty">아직 케넨 책 진도를 켠 스터디원이 없어요.<br>‘책 있음’으로 설정하면 여기에 게이지가 나와요 📚</div>';
+    return;
+  }
+
+  const rows = readers.map(m => {
+    const isMe = state.me && m.nickname.toLowerCase() === state.me.nickname.toLowerCase();
+    const page = Math.max(0, Math.min(total, Number(m.book_page) || 0));
+    const pct = pctOf(page, total);
+    return `<div class="rbitem ${isMe?'me':''}">
+      <div class="rbtop"><b>${esc(m.nickname)}${isMe?' (나)':''}</b><span class="pct">${pct}%</span></div>
+      <div class="rbspan"><i class="${pct >= 100 ? 'done' : ''}" style="width:${pct}%"></i></div>
+      <div class="rbbot"><span><b>${page}p</b> / ${total}p</span><span>${pct >= 100 ? '완독! 🎉' : '남은 ' + (total - page) + 'p'}</span></div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = `<div class="rboardhead"><b>📚 12월 독서 상황판 · 케넨 528p</b><span>${readers.length}명 참여</span></div>${rows}`;
+}
+
+/* --- 왕관 랭킹 탭 --- */
+function weekWindow(offset){
+  const s = state.summary;
+  const start = s?.study.start || monthStart();
+  const end = s?.study.end || monthEnd();
+  const today = s?.study.today || todayStr();
+  let base = s?.study.weekStart || today;
+  if (offset === 0 && s?.study.weekStart) base = s.study.weekStart;
+  else if (offset !== 0) {
+    const cur = s?.study.weekStart || today;
+    base = addDays(cur, offset * 7);
+  }
+  let wStart = base, wEnd = addDays(base, 6);
+  // 스터디 기간 밖이면 잘라내기
+  if (wEnd < start || wStart > end) return null;
+  wStart = wStart < start ? start : wStart;
+  wEnd = wEnd > end ? end : wEnd;
+  return {start: wStart, end: wEnd};
+}
+
+function rankRows(){
+  const s = state.summary;
+  if (!s) return {rows: [], win: null};
+  const win = weekWindow(state.weekOffset);
+  if (!win) return {rows: [], win: null};
+  const basis = state.rankBasis;
+  const rows = s.members.map(m => {
+    let cpa = 0, total = 0;
+    for (const date in (m.days || {})) {
+      if (date < win.start || date > win.end) continue;
+      const arr = parseTypes(m.days[date]);
+      total += arr.length;                       // CPA+홈피드+검색형 = 3편
+      if (arr.indexOf('CPA') >= 0) cpa++;
+    }
+    return {nickname: m.nickname, cpa, total, last: m.last_checkin};
+  });
+  rows.sort((a,b) => basis === 'cpa'
+    ? (b.cpa - a.cpa || b.total - a.total || a.nickname.localeCompare(b.nickname))
+    : (b.total - a.total || b.cpa - a.cpa || a.nickname.localeCompare(b.nickname)));
+  return {rows, win};
+}
+
+function renderRank(){
+  const s = state.summary;
+  if (!s) { $('#podium').innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+
+  const {rows, win} = rankRows();
+  const basis = state.rankBasis;
+  const val = (r) => basis === 'cpa' ? r.cpa : r.total;
+  const unit = basis === 'cpa' ? '일' : '편';
+
+  $('#weekLbl').textContent = win ? `${fmtMD(win.start)}(${WEEK_KO[dowOf(win.start)]}) ~ ${fmtMD(win.end)}(${WEEK_KO[dowOf(win.end)]})` : '주간 집계 없음';
+  $$('.basis button').forEach(b => b.classList.toggle('on', b.dataset.basis === basis));
+  $('#wkNext').disabled = !weekWindow(state.weekOffset + 1);
+  $('#wkPrev').disabled = !weekWindow(state.weekOffset - 1);
+
+  if (!win) {
+    $('#podium').innerHTML = '<div class="empty">이 주는 스터디 기간(12월) 밖이에요.</div>';
+    $('#rankList').innerHTML = '';
+    $('#rankNote').textContent = '';
+    return;
+  }
+
+  const top = rows.filter(r => val(r) > 0);
+  const medals = ['👑','🥈','🥉'];
+  const cls = ['p1','p2','p3'];
+
+  $('#podium').innerHTML = top.slice(0,3).map((r,i) => {
+    const other = basis === 'cpa' ? `전체 ${r.total}편` : `CPA ${r.cpa}일`;
+    return `<div class="pcard ${cls[i]}">
+      <span class="medal">${medals[i]}</span>
+      <span class="info"><b>${esc(r.nickname)}</b><span>${i===0?'이번 주 1위!':'·'} ${other}</span></span>
+      <span class="num"><b>${val(r)}</b><span>${unit}</span></span>
+    </div>`;
+  }).join('') || '<div class="empty">이번 주는 아직 인증이 없어요.<br>첫 체크의 주인공이 되어 보세요! ✍️</div>';
+
+  let list = '';
+  rows.forEach((r, i) => {
+    const isMe = state.me && r.nickname.toLowerCase() === state.me.nickname.toLowerCase();
+    const v = val(r);
+    list += `<div class="rrow ${isMe?'me':''}">
+      <span class="rk">${i+1}</span>
+      <span class="nm ${v===0?'zero':''}">${esc(r.nickname)}${isMe?' (나)':''}</span>
+      <span class="n">${v}${unit} <small>· 전체 ${r.total}편</small></span>
+    </div>`;
+  });
+  $('#rankList').innerHTML = list || '<div class="empty">아직 스터디원이 없어요.</div>';
+
+  const gen = s.generated_at ? new Date(s.generated_at) : new Date();
+  const hh = pad2(gen.getHours()), mm = pad2(gen.getMinutes());
+  $('#rankNote').innerHTML = `${basis === 'cpa' ? 'CPA 포함 일수' : '전체 업로드 글 수'} 기준 · ${s.count}명 · ${hh}:${mm} 기준`;
+}
+
+/* ───────────── 복사 ───────────── */
+function buildCopyText(){
+  const s = state.summary;
+  const {rows, win} = rankRows();
+  if (!s || !win) return '';
+  const basis = state.rankBasis;
+  const val = (r) => basis === 'cpa' ? r.cpa : r.total;
+  const top = rows.filter(r => val(r) > 0);
+  const medals = ['👑','🥈','🥉'];
+  const gen = new Date();
+  let out = '👑 12월 블로그 스터디 주간 랭킹\n';
+  out += `📅 ${fmtMD(win.start)}(${WEEK_KO[dowOf(win.start)]}) ~ ${fmtMD(win.end)}(${WEEK_KO[dowOf(win.end)]}) · ${basis === 'cpa' ? 'CPA 기준' : '전체 글 기준'}\n\n`;
+  if (!top.length) {
+    out += '이번 주는 아직 인증이 없어요 🥲\n';
+  } else {
+    top.slice(0,3).forEach((r,i) => {
+      const main = basis === 'cpa' ? `CPA ${r.cpa}일` : `${r.total}편`;
+      out += `${medals[i]} ${i+1}위 ${r.nickname} — ${main} (전체 ${r.total}편 · CPA ${r.cpa}일)\n`;
+    });
+  }
+  out += `\n총 ${s.count}명 · ${pad2(gen.getHours())}:${pad2(gen.getMinutes())} 기준`;
+  return out;
+}
+
+async function copyText(text){
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
+
+/* ───────────── 이벤트: 로그인/가입 ───────────── */
+$$('#modeLogin, #modeJoin').forEach(b => b.addEventListener('click', () => {
+  const mode = b.dataset.mode;
+  $('#modeLogin').classList.toggle('on', mode === 'login');
+  $('#modeJoin').classList.toggle('on', mode === 'join');
+  $('#loginPane').hidden = mode !== 'login';
+  $('#joinPane').hidden = mode !== 'join';
+}));
+
+let joinBook = 'N';
+$$('#rgBookN, #rgBookY').forEach(b => b.addEventListener('click', () => {
+  joinBook = b.dataset.book;
+  $('#rgBookN').classList.toggle('on', joinBook === 'N');
+  $('#rgBookY').classList.toggle('on', joinBook === 'Y');
+  $('#rgBookPane').hidden = joinBook !== 'Y';
+}));
+
+$('#btnLogin').addEventListener('click', async () => {
+  const nickname = $('#lgNick').value.trim();
+  const pin = $('#lgPin').value.trim();
+  if (!nickname || !/^\d{4}$/.test(pin)) { $('#loginMsg').textContent = '닉네임과 4자리 비밀번호를 넣어 주세요.'; return; }
+  const btn = $('#btnLogin'); btn.disabled = true; $('#loginMsg').textContent = '';
+  try {
+    const res = await api('login', {nickname, pin});
+    if (!res.ok) { $('#loginMsg').textContent = res.message || '로그인 실패'; return; }
+    state.me = {nickname: res.nickname, blogUrl: res.blogUrl || res.blog_url || ''};
+    state.pin = pin;
+    state.book = { hasBook: res.hasBook === 'Y' ? 'Y' : 'N',
+                   page: Number(res.bookPage) || 0,
+                   total: Number(res.bookTotalPages) || BOOK_TOTAL_PAGES,
+                   updatedAt: res.bookUpdatedAt || '' };
+    saveMe(state.me, pin);
+    $('#lgPin').value = '';
+    await enterApp();
+  } catch (e) {
+    $('#loginMsg').textContent = '연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
+  } finally { btn.disabled = false; }
+});
+
+$('#btnJoin').addEventListener('click', async () => {
+  const nickname = $('#rgNick').value.trim();
+  const pin = $('#rgPin').value.trim();
+  const msg = $('#joinMsg');
+  if (!nickname) { msg.textContent = '닉네임을 넣어 주세요.'; return; }
+  if (!/^\d{4}$/.test(pin)) { msg.textContent = '비밀번호는 숫자 4자리예요.'; return; }
+  let bookPage = 0;
+  if (joinBook === 'Y') {
+    bookPage = Number($('#rgBookPage').value.trim() || 0);
+    if (!isFinite(bookPage) || bookPage < 0 || bookPage > BOOK_TOTAL_PAGES) {
+      msg.textContent = '읽은 페이지는 0~' + BOOK_TOTAL_PAGES + ' 사이로 넣어 주세요.'; return;
+    }
+  }
+  const btn = $('#btnJoin'); btn.disabled = true; msg.textContent = '';
+  try {
+    const res = await api('register', {nickname, blog_url: BLOG_PLACEHOLDER, pin, has_book: joinBook, book_page: bookPage});
+    if (!res.ok) { msg.textContent = res.message || '가입 실패'; return; }
+    state.me = {nickname: res.nickname || nickname, blogUrl: res.blogUrl || BLOG_PLACEHOLDER};
+    state.pin = pin;
+    state.book = { hasBook: res.hasBook === 'Y' ? 'Y' : 'N',
+                   page: Number(res.bookPage) || 0,
+                   total: Number(res.bookTotalPages) || BOOK_TOTAL_PAGES,
+                   updatedAt: '' };
+    saveMe(state.me, pin);
+    $('#rgPin').value = '';
+    await enterApp();
+    toast('가입 완료! 이제 포스팅을 체크해 보세요 ✍️');
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
+  } finally { btn.disabled = false; }
+});
+
+$('#btnLogout').addEventListener('click', () => {
+  clearMe(); state.me = null; state.pin = '';
+  $('#appView').hidden = true; $('#authView').hidden = false;
+});
+
+/* ───────────── 이벤트: 탭 ───────────── */
+$$('.tab').forEach(b => b.addEventListener('click', () => {
+  state.tab = b.dataset.tab;
+  $$('.tab').forEach(x => x.classList.toggle('on', x === b));
+  ['checkin','board','rank'].forEach(t => { $('#tab-' + t).hidden = (t !== state.tab); });
+  if (state.tab === 'board') { renderBoard(); renderReadingBoard(); }
+  if (state.tab === 'rank') renderRank();
+  syncSticky();
+}));
+
+/* ───────────── 이벤트: 포스팅 체크 ───────────── */
+$('#dateInput').addEventListener('change', () => {
+  const v = $('#dateInput').value;
+  if (!v) return;
+  state.date = clampDate(v);
+  state.types = typesOfDay(meMember(), state.date);
+  renderCheckin();
+});
+
+$('#chipRow').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b || b.disabled) return;
+  state.date = b.dataset.date;
+  state.types = typesOfDay(meMember(), state.date);
+  renderCheckin();
+});
+
+$('#btnToday').addEventListener('click', () => {
+  state.date = clampDate(studyToday());
+  state.types = typesOfDay(meMember(), state.date);
+  renderCheckin();
+});
+
+$('#typeRow').addEventListener('click', (e) => {
+  const b = e.target.closest('.type');
+  if (!b) return;
+  const t = b.dataset.type;
+  const i = state.types.indexOf(t);
+  if (i >= 0) state.types.splice(i, 1); else state.types.push(t);
+  state.types = TYPES.filter(x => state.types.indexOf(x) >= 0);
+  renderCheckin();
+});
+
+$('#btnCheckin').addEventListener('click', async () => {
+  if (state.busy) return;
+  const msg = $('#checkinMsg');
+  if (!state.types.length) { msg.textContent = '종류를 하나 이상 골라 주세요. (CPA / 홈피드 / 검색형)'; return; }
+  if (state.date > studyToday()) { msg.textContent = '아직 오지 않은 날짜예요.'; return; }
+  if (state.date < monthStart()) { msg.textContent = monthStart() + '부터 체크할 수 있어요.'; return; }
+  state.busy = true;
+  const btn = $('#btnCheckin'); const old = btn.textContent;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> 저장 중…'; msg.textContent = '';
+  try {
+    const res = await api('checkin', {
+      nickname: state.me.nickname, pin: state.pin,
+      date: state.date, types: state.types.join('+'), post_url: $('#postUrl').value.trim()
+    });
+    if (!res.ok) { msg.textContent = res.message || '체크 실패'; return; }
+    $('#postUrl').value = '';
+    await loadSummary();
+    renderAll();
+    toast(res.mode === 'updated' ? '수정했어요 ✍️' : '포스팅 체크 완료! 🎉');
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 눌러 주세요.';
+  } finally {
+    state.busy = false; btn.disabled = false; btn.textContent = old;
+    renderCheckin();
+  }
+});
+
+$('#btnUncheck').addEventListener('click', async () => {
+  if (!confirm(`${fmtMDW(state.date)} 체크를 취소할까요?`)) return;
+  const msg = $('#checkinMsg'); msg.textContent = '';
+  try {
+    const res = await api('delete_checkin', {nickname: state.me.nickname, pin: state.pin, date: state.date});
+    if (!res.ok) { msg.textContent = res.message || '취소 실패'; return; }
+    await loadSummary();
+    renderAll();
+    toast('체크를 취소했어요');
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요.';
+  }
+});
+
+/* ───────────── 이벤트: 케넨 책 진도 ───────────── */
+$('#bookPage').addEventListener('input', () => {
+  bookPreview();
+});
+$('#bookPage').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); $('#btnBookSave').click(); }
+});
+
+$('#btnBookSave').addEventListener('click', async () => {
+  const msg = $('#bookMsg'); msg.textContent = '';
+  const raw = $('#bookPage').value.trim();
+  const page = raw === '' ? 0 : Number(raw);
+  const total = bookTotal();
+  if (!isFinite(page) || page < 0 || page > total) {
+    msg.textContent = `0 ~ ${total} 사이 페이지로 넣어 주세요.`; return;
+  }
+  const btn = $('#btnBookSave'); btn.disabled = true; const old = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>';
+  try {
+    const res = await api('update_book_page', {nickname: state.me.nickname, pin: state.pin, page: Math.round(page)});
+    if (!res.ok) { msg.textContent = res.message || '저장 실패'; return; }
+    state.book.hasBook = 'Y';
+    state.book.page = res.page;
+    await loadSummary();
+    syncBookFromMe();
+    renderAll();
+    toast(`📚 ${res.page}p · ${pctOf(res.page, total)}% 저장했어요`);
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 눌러 주세요.';
+  } finally {
+    btn.disabled = false; btn.textContent = old;
+    renderBook();
+  }
+});
+
+$('#btnBookOff').addEventListener('click', async () => {
+  if (!confirm('케넨 책 진도를 끌까요? 독서 상황판에서 내 게이지가 사라져요.')) return;
+  const msg = $('#bookMsg'); msg.textContent = '';
+  try {
+    const res = await api('update_profile', {nickname: state.me.nickname, pin: state.pin, has_book: 'N'});
+    if (!res.ok) { msg.textContent = res.message || '변경 실패'; return; }
+    state.book.hasBook = 'N';
+    state.book.page = 0;
+    await loadSummary();
+    syncBookFromMe();
+    renderAll();
+    toast('책 없음으로 바꿨어요');
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요.';
+  }
+});
+
+$('#btnBookOn').addEventListener('click', async () => {
+  const msg = $('#bookOffMsg'); msg.textContent = '';
+  try {
+    const res = await api('update_profile', {nickname: state.me.nickname, pin: state.pin, has_book: 'Y'});
+    if (!res.ok) { msg.textContent = res.message || '변경 실패'; return; }
+    state.book.hasBook = 'Y';
+    state.book.page = Number(res.bookPage) || 0;
+    await loadSummary();
+    syncBookFromMe();
+    renderAll();
+    toast('📚 독서 진도를 켰어요. 오늘 읽은 페이지를 넣어 보세요');
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요.';
+  }
+});
+
+/* ───────────── 이벤트: 랭킹 ───────────── */
+$('#wkPrev').addEventListener('click', () => { state.weekOffset -= 1; renderRank(); });
+$('#wkNext').addEventListener('click', () => { state.weekOffset += 1; renderRank(); });
+$$('.basis button').forEach(b => b.addEventListener('click', () => {
+  state.rankBasis = b.dataset.basis; renderRank();
+}));
+$('#btnCopy').addEventListener('click', async () => {
+  const text = buildCopyText();
+  if (!text) { toast('복사할 순위가 없어요'); return; }
+  const ok = await copyText(text);
+  toast(ok ? '순위를 복사했어요! 단톡방에 붙여넣기 📋' : '복사가 안 됐어요. 길게 눌러 복사해 주세요');
+});
+$('#btnRefresh').addEventListener('click', async () => {
+  toast('새로 불러오는 중…');
+  await loadSummary();
+  syncBookFromMe();
+  renderAll();
+  toast('최신 상태예요 ✨');
+});
+
+/* iOS 16px 미만 입력 확대 방지용 포커스 처리 */
+$$('input').forEach(i => i.addEventListener('focus', () => {
+  if (window.scrollY > 0) setTimeout(() => i.scrollIntoView({block:'center', behavior:'smooth'}), 120);
+}));
+
+/* 다른 사람이 체크한 걸 1분마다·화면 돌아올 때 조용히 새로 받아옴 */
+async function refreshQuietly(){
+  if (!state.me || state.busy) return;
+  await loadSummary();
+  syncBookFromMe();
+  renderAll();
+}
+if (document.addEventListener) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshQuietly();
+  });
+}
+setInterval(() => {
+  if (document.visibilityState === 'visible') refreshQuietly();
+}, 60000);
+
+window.addEventListener('scroll', syncSticky, {passive:true});
+window.addEventListener('resize', syncSticky);
+if (window.ResizeObserver) { try { new ResizeObserver(syncSticky).observe(document.querySelector('.wrap')); } catch(e){} }
+paintLegendMarks();
+boot();
+
+</script>
+</body>
+</html>
