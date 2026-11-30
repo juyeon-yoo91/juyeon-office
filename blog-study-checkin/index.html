@@ -305,7 +305,7 @@
         <div class="field">
           <label for="rgNick">닉네임 (랭킹판에 보일 이름)</label>
           <input id="rgNick" type="text" autocomplete="nickname" maxlength="12" placeholder="예: 마솜">
-          <p class="hint">한글·영문·숫자 1~12자</p>
+          <p class="hint">공백 없이 1~12자 (한글·영문·이모지 다 돼요)</p>
         </div>
         <div class="field">
           <label for="rgBlog">네이버 블로그 주소</label>
@@ -690,7 +690,7 @@ function renderCheckin(){
     btnCheck.textContent = '이 내용으로 수정';
     btnCheck.disabled = future;
     btnUn.hidden = false;
-    state.type = rec;
+    if (!TYPES.includes(state.type)) state.type = rec;   // 사용자가 방금 고른 유형은 유지
   } else {
     box.className = 'statusBox';
     box.innerHTML = before
@@ -808,7 +808,7 @@ function renderRank(){
   const basis = state.rankBasis;
   const val = (r) => basis === 'cpa' ? r.cpa : r.total;
 
-  $('#weekLbl').textContent = win ? `${fmtMD(win.start)}( ${WEEK_KO[dowOf(win.start)]} ) ~ ${fmtMD(win.end)}( ${WEEK_KO[dowOf(win.end)]} )` : '주간 집계 없음';
+  $('#weekLbl').textContent = win ? `${fmtMD(win.start)}(${WEEK_KO[dowOf(win.start)]}) ~ ${fmtMD(win.end)}(${WEEK_KO[dowOf(win.end)]})` : '주간 집계 없음';
   $$('.basis button').forEach(b => b.classList.toggle('on', b.dataset.basis === basis));
   $('#wkNext').disabled = !weekWindow(state.weekOffset + 1);
   $('#wkPrev').disabled = !weekWindow(state.weekOffset - 1);
