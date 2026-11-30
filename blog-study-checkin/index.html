@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#faf6ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="스터디 출석">
+<meta name="apple-mobile-web-app-title" content="포스팅 체크">
 <meta name="robots" content="noindex, nofollow">
-<title>📚 12월 블로그 스터디 출석부</title>
+<title>📚 12월 블로그 스터디 포스팅 체크</title>
 <style>
   :root{
     --bg:#faf6ef; --bg2:#f2eadd; --card:#fffefb; --ink:#2f2a24; --ink2:#5b5348;
@@ -16,7 +16,8 @@
     --gold:#d9a327; --gold-d:#a97c12; --gold-l:#fbecc4;
     --cpa:#2f7d5d; --cpa-l:#e2f3ea;
     --home:#4a6fa5; --home-l:#e6eef9;
-    --both:#7a5aa8; --both-l:#ece5f8;
+    --search:#b8792a; --search-l:#fbefdd;
+    --heart:#e0324f; --heart-l:#ffe6ec;
     --danger:#b4553f;
     --shadow:0 2px 10px rgba(93,74,44,.07), 0 12px 26px rgba(93,74,44,.06);
     --radius:18px;
@@ -72,7 +73,7 @@
   .field{margin:0 0 12px;}
   .field label{display:block; font-size:12.5px; font-weight:700; color:var(--ink2); margin:0 0 6px;}
   .field .hint{font-size:11.5px; color:var(--muted); font-weight:500; margin:5px 0 0;}
-  input[type=text], input[type=tel], input[type=url], input[type=password], input[type=date]{
+  input[type=text], input[type=tel], input[type=url], input[type=password], input[type=date], input[type=number]{
     width:100%; font-family:inherit; font-size:16px; line-height:1.4; color:var(--ink);
     border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#fffdf8;
     outline:none; -webkit-appearance:none; appearance:none;
@@ -123,7 +124,7 @@
   }
   .tab{
     flex:1; appearance:none; border:0; background:transparent; color:var(--ink2);
-    font-size:13.5px; font-weight:800; letter-spacing:-0.03em; padding:10px 4px;
+    font-size:13px; font-weight:800; letter-spacing:-0.04em; padding:10px 2px;
     border-radius:10px; cursor:pointer; transition:background .15s, color .15s, box-shadow .15s;
   }
   .tab.on{background:#fffdf8; color:var(--ink); box-shadow:0 1px 4px rgba(93,74,44,.12);}
@@ -144,33 +145,55 @@
   .chip.on{background:#3a342c; border-color:#3a342c; color:#fdf9f1;}
   .chip[disabled]{opacity:.4;}
 
-  .types{display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin:0 0 12px;}
+  .types{display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin:0 0 6px;}
   .type{
-    appearance:none; border:1.5px solid var(--line); background:#fffdf8; border-radius:14px;
+    position:relative; appearance:none; border:1.5px solid var(--line); background:#fffdf8; border-radius:14px;
     padding:12px 4px 10px; cursor:pointer; text-align:center; transition:border-color .15s, background .15s, box-shadow .15s;
   }
   .type .em{display:block; font-size:19px; line-height:1.2; margin-bottom:4px;}
   .type .nm{display:block; font-size:13px; font-weight:800; letter-spacing:-0.03em; color:var(--ink);}
   .type .dc{display:block; font-size:10.5px; color:var(--muted); margin-top:2px; font-weight:600;}
-  .type.on{border-color:#3a342c; box-shadow:0 0 0 3px rgba(58,52,44,.07); background:#fffdf8;}
+  .type .ck{
+    position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%;
+    background:#e7ddcb; color:#fffdf8; font-size:11px; line-height:16px; font-weight:800; text-align:center;
+  }
+  .type.on{box-shadow:0 0 0 3px rgba(58,52,44,.07);}
+  .type.on .ck{background:#3a342c;}
   .type.on[data-type="CPA"]{border-color:var(--cpa); background:var(--cpa-l);}
   .type.on[data-type="홈피드"]{border-color:var(--home); background:var(--home-l);}
-  .type.on[data-type="둘다"]{border-color:var(--both); background:var(--both-l);}
+  .type.on[data-type="검색형"]{border-color:var(--search); background:var(--search-l);}
+  .typehint{display:flex; align-items:center; gap:7px; margin:0 0 12px; font-size:11.5px; color:var(--muted); font-weight:700;}
+  .typehint .pv{display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px;
+    border-radius:6px; font-size:11px; color:#fff; font-weight:800; background:#e7ddcb;}
 
   .statusBox{
     display:flex; align-items:center; gap:10px; border:1px dashed #e2d7c3; background:#fffcf5;
     border-radius:14px; padding:11px 12px; margin:0 0 12px; font-size:13px; font-weight:700; color:var(--ink2);
   }
-  .statusBox.hit{border-style:solid; border-color:#d8ecf0; background:#fbfefd;}
+  .statusBox.hit{border-style:solid; border-color:#f4cfd8; background:#fffafb;}
   .statusBox .big{font-size:18px;}
   .statusBox .txt{flex:1; min-width:0;}
   .statusBox .txt small{display:block; font-size:11.5px; color:var(--muted); font-weight:600; margin-top:1px;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 
   .mystat{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 0;}
-  .mystat div{background:#fffdf8; border:1px solid var(--line2); border-radius:13px; padding:10px 6px; text-align:center;}
-  .mystat b{display:block; font-size:18px; font-weight:800; letter-spacing:-0.03em;}
-  .mystat span{display:block; font-size:11px; color:var(--muted); font-weight:700; margin-top:2px;}
+  .mystat div{background:#fffdf8; border:1px solid var(--line2); border-radius:13px; padding:10px 4px; text-align:center;}
+  .mystat b{display:block; font-size:17px; font-weight:800; letter-spacing:-0.03em;}
+  .mystat span{display:block; font-size:10.5px; color:var(--muted); font-weight:700; margin-top:2px;}
+
+  /* book card */
+  .bookcard{border-color:#f0e0b8; background:linear-gradient(180deg,#fffdf6,#fffefb);}
+  .bookrow{display:flex; gap:8px; align-items:stretch; margin:0 0 10px;}
+  .bookrow input{flex:1; text-align:center; font-weight:800; font-size:18px;}
+  .bookbar{height:12px; border-radius:999px; background:#f0e7d5; overflow:hidden; border:1px solid #eadfc6;}
+  .bookbar i{display:block; height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#f3ce6d,#d9a327); transition:width .35s ease;}
+  .bookmeta{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:7px 0 0;}
+  .bookmeta b{font-size:15px; font-weight:800; color:var(--gold-d); letter-spacing:-0.02em;}
+  .bookmeta span{font-size:11.5px; color:var(--muted); font-weight:700;}
+  .bookoff{font-size:12.5px; color:var(--ink2); font-weight:600; line-height:1.5; margin:0 0 10px;}
+  .bookacts{display:flex; gap:8px; margin:10px 0 0;}
+  .bookacts .btn{flex:1;}
 
   /* attendance grid */
   .gridwrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
@@ -186,29 +209,57 @@
   table.grid thead th .w{display:block; font-size:9.5px; color:#b3a894; margin-top:1px;}
   table.grid th.nick{
     position:sticky; left:0; z-index:3; background:#fbf6ec; text-align:left;
-    padding:0 9px; min-width:96px; max-width:96px; font-size:12px; font-weight:800; color:var(--ink);
+    padding:0 8px; min-width:92px; max-width:92px; font-size:12px; font-weight:800; color:var(--ink);
     overflow:hidden; text-overflow:ellipsis;
   }
   table.grid thead th.nick{z-index:4;}
   table.grid td.nick{
     position:sticky; left:0; z-index:1; background:#fffefb; text-align:left;
-    padding:0 9px; min-width:96px; max-width:96px; font-size:12px; font-weight:700;
+    padding:0 8px; min-width:92px; max-width:92px; font-size:12px; font-weight:700;
     overflow:hidden; text-overflow:ellipsis;
   }
   table.grid tr.me td.nick{background:#fffaea; color:#8a6407;}
   table.grid tr.me td.nick::before{content:"★ "; font-size:9px;}
-  table.grid td.day{width:22px; min-width:22px; height:30px; font-size:0;}
-  table.grid td.day .dot{display:inline-block; width:16px; height:16px; line-height:16px; border-radius:5px;
-    font-size:10px; color:#fff; font-weight:800;}
+  table.grid td.day{width:26px; min-width:26px; height:32px; font-size:0;}
+  .dot{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px; border-radius:6px; font-size:11px; color:#fff; font-weight:800; line-height:1;
+  }
+  .dot.v2{font-size:9.5px; letter-spacing:-0.6px;}
+  .dot.v3{font-size:12px;}
+  .c-cpa{background:var(--cpa);}
+  .c-home{background:var(--home);}
+  .c-search{background:var(--search);}
+  .c-cpa-home{background:linear-gradient(135deg,var(--cpa) 50%,var(--home) 50%);}
+  .c-cpa-search{background:linear-gradient(135deg,var(--cpa) 50%,var(--search) 50%);}
+  .c-home-search{background:linear-gradient(135deg,var(--home) 50%,var(--search) 50%);}
+  .c-all{background:#ffe3ea; box-shadow:inset 0 0 0 1px #f7cbd8;}
   table.grid td.day.future{background:repeating-linear-gradient(135deg,#fbf8f1,#fbf8f1 3px,#f6f1e6 3px,#f6f1e6 6px);}
   table.grid td.tot{width:44px; font-size:11px; font-weight:800; color:var(--ink2); background:#fdfaf3;}
-  .t-CPA{background:var(--cpa);}
-  .t-홈피드{background:var(--home);}
-  .t-둘다{background:var(--both);}
-  .legend{display:flex; gap:12px; flex-wrap:wrap; padding:11px 14px; border-top:1px solid var(--line2);
+  .legend{display:flex; gap:11px; flex-wrap:wrap; padding:11px 14px; border-top:1px solid var(--line2);
     font-size:11.5px; color:var(--ink2); font-weight:700; background:#fffdf8;}
-  .legend i{display:inline-block; width:11px; height:11px; border-radius:4px; margin-right:5px; vertical-align:-1px;}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
   .gridnote{padding:10px 14px; font-size:11.5px; color:var(--muted); font-weight:600; border-top:1px solid var(--line2);}
+
+  /* reading board */
+  .rboardwrap{background:var(--card); border:1px solid #f0e0b8; border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;}
+  .rboardhead{display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    padding:13px 14px; background:linear-gradient(180deg,#fff9ea,#fffdf7); border-bottom:1px solid #f4e8cd;}
+  .rboardhead b{font-size:13.5px; font-weight:800; letter-spacing:-0.02em;}
+  .rboardhead span{font-size:11.5px; color:var(--muted); font-weight:700;}
+  .rbitem{padding:12px 14px; border-bottom:1px solid var(--line2);}
+  .rbitem:last-child{border-bottom:0;}
+  .rbitem.me{background:#fffdf0;}
+  .rbtop{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 6px;}
+  .rbtop b{font-size:13.5px; font-weight:800; letter-spacing:-0.02em;}
+  .rbtop .pct{font-size:13px; font-weight:800; color:var(--gold-d); white-space:nowrap;}
+  .rbspan{height:10px; border-radius:999px; background:#f2e9d6; overflow:hidden; border:1px solid #ecdfc4;}
+  .rbspan i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#f6d67a,#d9a327);}
+  .rbspan i.done{background:linear-gradient(90deg,#8fd6a8,#2f7d5d);}
+  .rbbot{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:6px 0 0;
+    font-size:11.5px; color:var(--muted); font-weight:700;}
+  .rbbot b{color:var(--ink2); font-weight:800;}
 
   /* ranking */
   .rankctl{display:flex; gap:8px; align-items:center; margin:0 0 12px;}
@@ -270,7 +321,7 @@
 
   <div class="hd">
     <h1>📚 12월 블로그 스터디</h1>
-    <p class="sub">CPA 1일 1포 · 자율 출석 체크 · 주간 왕관 랭킹</p>
+    <p class="sub">CPA · 홈피드 · 검색형 포스팅 체크 · 하트 출석부 · 528p 독서 상황판</p>
   </div>
 
   <div id="banner" class="banner" hidden></div>
@@ -284,7 +335,7 @@
       </div>
 
       <div id="loginPane">
-        <h2 class="lgTitle">내 숙제 체크하러 가기</h2>
+        <h2 class="lgTitle">내 포스팅 체크하러 가기</h2>
         <p class="lgDesc">닉네임과 4자리 비밀번호만 넣으면 돼요. 한 번 넣으면 이 폰에서는 기억해 둬요.</p>
         <div class="field">
           <label for="lgNick">닉네임</label>
@@ -317,6 +368,18 @@
                  maxlength="4" placeholder="••••">
           <p class="hint">잊어버리면 관리자에게 말해 주세요. 다른 사람에게는 보이지 않아요.</p>
         </div>
+        <div class="field">
+          <label>케넨 책(528p) 읽고 있나요?</label>
+          <div class="seg" style="margin:0 0 8px">
+            <button class="segbtn on" id="rgBookN" data-book="N">책 없음</button>
+            <button class="segbtn" id="rgBookY" data-book="Y">📚 책 있음</button>
+          </div>
+          <div id="rgBookPane" hidden>
+            <label for="rgBookPage">오늘까지 읽은 페이지 (0 ~ 528p)</label>
+            <input id="rgBookPage" type="number" inputmode="numeric" min="0" max="528" placeholder="예: 120">
+            <p class="hint">진도는 <b>🗓️ 전체 출석부</b> 맨 아래 ‘12월 독서 상황판’에 게이지로 보여요.</p>
+          </div>
+        </div>
         <button class="btn gold full" id="btnJoin">가입하고 시작하기</button>
         <p class="msg" id="joinMsg"></p>
       </div>
@@ -335,16 +398,16 @@
     </div>
 
     <div class="tabs">
-      <button class="tab on" data-tab="checkin">✍️ 숙제 체크</button>
+      <button class="tab on" data-tab="checkin">✍️ 포스팅 체크</button>
       <button class="tab" data-tab="board">🗓️ 전체 출석부</button>
       <button class="tab" data-tab="rank">👑 왕관 랭킹</button>
     </div>
 
-    <!-- 숙제 체크 -->
+    <!-- 포스팅 체크 -->
     <section id="tab-checkin">
       <div class="card">
         <div class="sectTitle" style="margin-top:0">
-          <h2>오늘의 숙제</h2>
+          <h2>오늘의 포스팅</h2>
           <span class="side" id="todayLbl"></span>
         </div>
 
@@ -355,9 +418,13 @@
         <div class="chiprow" id="chipRow"></div>
 
         <div class="types" id="typeRow">
-          <button class="type" data-type="CPA"><span class="em">💰</span><span class="nm">CPA 1포</span><span class="dc">제휴 글 1개</span></button>
-          <button class="type" data-type="홈피드"><span class="em">💬</span><span class="nm">홈피드</span><span class="dc">일반 글</span></button>
-          <button class="type" data-type="둘다"><span class="em">🔥</span><span class="nm">둘 다</span><span class="dc">CPA + 홈피드</span></button>
+          <button class="type" data-type="CPA"><span class="ck">✓</span><span class="em">💰</span><span class="nm">CPA</span><span class="dc">제휴 글</span></button>
+          <button class="type" data-type="홈피드"><span class="ck">✓</span><span class="em">💬</span><span class="nm">홈피드</span><span class="dc">일반 글</span></button>
+          <button class="type" data-type="검색형"><span class="ck">✓</span><span class="em">🔍</span><span class="nm">검색형</span><span class="dc">검색 최적화</span></button>
+        </div>
+        <div class="typehint">
+          <span>쓴 글 종류를 <b>여러 개</b> 고를 수 있어요</span>
+          <span id="previewMark" class="pv">✓</span>
         </div>
 
         <div class="field">
@@ -367,19 +434,54 @@
 
         <div class="statusBox" id="statusBox">
           <span class="big">⬜</span>
-          <span class="txt">아직 체크 안 했어요<small>유형을 고르고 아래 버튼을 눌러 주세요</small></span>
+          <span class="txt">아직 체크 안 했어요<small>종류를 고르고 아래 버튼을 눌러 주세요</small></span>
         </div>
 
-        <button class="btn gold full" id="btnCheckin">숙제 완료 체크!</button>
+        <button class="btn gold full" id="btnCheckin">포스팅 체크 저장!</button>
         <button class="btn danger full" id="btnUncheck" style="margin-top:8px" hidden>이 날짜 체크 취소</button>
         <p class="msg" id="checkinMsg"></p>
 
         <div class="mystat">
-          <div><b id="myCpa">0</b><span>12월 CPA</span></div>
-          <div><b id="myTotal">0</b><span>전체 인증</span></div>
+          <div><b id="myCpa">0</b><span>CPA 일수</span></div>
+          <div><b id="myHome">0</b><span>홈피드 일수</span></div>
+          <div><b id="mySearch">0</b><span>검색형 일수</span></div>
+          <div><b id="myTotal">0</b><span>전체 글</span></div>
           <div><b id="myRate">-</b><span>1일 1포 달성률</span></div>
+          <div><b id="myBookStat">-</b><span>케넨 독서율</span></div>
         </div>
       </div>
+
+      <!-- 케넨 책 진도 -->
+      <div class="card bookcard" id="bookCard">
+        <div class="sectTitle" style="margin-top:0">
+          <h2>📚 케넨 책 읽기</h2>
+          <span class="side">전체 528p</span>
+        </div>
+        <div id="bookOn">
+          <div class="field" style="margin-bottom:8px">
+            <label for="bookPage">📚 오늘까지 읽은 케넨 책 페이지 (0 ~ 528p)</label>
+            <div class="bookrow">
+              <input id="bookPage" type="number" inputmode="numeric" min="0" max="528" placeholder="0">
+              <button class="btn gold" id="btnBookSave">저장</button>
+            </div>
+          </div>
+          <div class="bookbar"><i id="bookBar"></i></div>
+          <div class="bookmeta">
+            <b id="bookPct">0%</b>
+            <span id="bookPts">0p / 528p · 남은 528p</span>
+          </div>
+          <div class="bookacts">
+            <button class="btn ghost mini" id="btnBookOff">책 없음으로 바꾸기</button>
+          </div>
+          <p class="msg" id="bookMsg"></p>
+        </div>
+        <div id="bookOff" hidden>
+          <p class="bookoff">케넨 책(528p)도 같이 읽고 있다면 진도를 켜 두세요. <b>🗓️ 전체 출석부</b> 맨 아래 ‘12월 독서 상황판’에 게이지로 나와요.</p>
+          <button class="btn ghost full" id="btnBookOn">📚 책 있음으로 설정하기</button>
+          <p class="msg" id="bookOffMsg"></p>
+        </div>
+      </div>
+
       <p class="gridnote" style="text-align:center;border:0;padding-top:12px">
         체크는 스터디원 모두에게 바로 보여요 · 같은 날 다시 체크하면 수정돼요
       </p>
@@ -394,13 +496,22 @@
       <div class="gridwrap">
         <div class="scroll" id="gridScroll"></div>
         <div class="legend">
-          <span><i class="t-CPA"></i>CPA</span>
-          <span><i class="t-홈피드"></i>홈피드</span>
-          <span><i class="t-둘다"></i>둘 다</span>
-          <span><i style="background:#f3eee4"></i>미체크</span>
+          <span><span class="dot v3 c-all" style="width:18px;height:18px">❤️</span> 3개 다</span>
+          <span><span class="dot v2 c-cpa-home" style="width:18px;height:18px">✓✓</span> 2개</span>
+          <span><span class="dot v1 c-cpa" style="width:18px;height:18px">✓</span> 1개</span>
+          <span><i style="display:inline-block;width:11px;height:11px;border-radius:4px;background:#f3eee4"></i> 미체크</span>
         </div>
         <div class="gridnote" id="boardNote"></div>
       </div>
+
+      <div class="sectTitle">
+        <h2>📚 12월 독서 상황판</h2>
+        <span class="side" id="readingSide"></span>
+      </div>
+      <div class="rboardwrap" id="readingBoard"></div>
+      <p class="gridnote" style="text-align:center;border:0;padding-top:10px">
+        케넨 책 528p = 100% · 진도는 ‘✍️ 포스팅 체크’에서 저장해요
+      </p>
     </section>
 
     <!-- 왕관 랭킹 -->
@@ -427,7 +538,7 @@
   </section>
 
   <footer>
-    <b>12월 블로그 스터디 출석부</b><br>
+    <b>12월 블로그 스터디 포스팅 체크</b><br>
     아이폰은 공유 → <b>홈 화면에 추가</b> 하면 앱처럼 열려요
   </footer>
 </div>
@@ -443,8 +554,14 @@
 const SCRIPT_URL = '';
 
 const FALLBACK_MONTH = '2026-12';
-const TYPES = ['CPA','홈피드','둘다'];
-const TYPE_LABEL = {CPA:'CPA 1포', '홈피드':'홈피드', '둘다':'둘 다'};
+const BOOK_TOTAL_PAGES = 528;
+const TYPES = ['CPA','홈피드','검색형'];
+const TYPE_EMOJI = {CPA:'💰', '홈피드':'💬', '검색형':'🔍'};
+const COMBO_CLS = {
+  'CPA':'c-cpa', '홈피드':'c-home', '검색형':'c-search',
+  'CPA+홈피드':'c-cpa-home', 'CPA+검색형':'c-cpa-search', '홈피드+검색형':'c-home-search',
+  'CPA+홈피드+검색형':'c-all'
+};
 const WEEK_KO = ['일','월','화','수','목','금','토'];
 
 const $ = (s) => document.querySelector(s);
@@ -456,10 +573,11 @@ const state = {
   summary: null,
   tab: 'checkin',
   date: '',
-  type: '',
+  types: [],           // 이 날짜에 고른 체크 항목
   rankBasis: 'cpa',
   weekOffset: 0,
   busy: false,
+  book: {hasBook:'N', page:0, total:BOOK_TOTAL_PAGES, updatedAt:''},
   demo: !SCRIPT_URL || new URLSearchParams(location.search).has('demo'),
 };
 
@@ -478,6 +596,34 @@ function fmtMD(s){ const d = parseYmd(s); return `${d.getMonth()+1}/${d.getDate(
 function fmtMDW(s){ return `${fmtMD(s)}(${WEEK_KO[dowOf(s)]})`; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 2200); }
+
+/** 'CPA+홈피드' / '둘다' / ['CPA','검색형'] → ['CPA','홈피드'] (CPA→홈피드→검색형 순서, 중복 제거) */
+function parseTypes(v){
+  let parts = [];
+  if (Array.isArray(v)) parts = v.slice();
+  else {
+    let s = String(v == null ? '' : v).replace(/둘\s*다/g, 'CPA+홈피드');
+    parts = s.split(/[,+/|·\s]+/);
+  }
+  const found = [];
+  parts.forEach(p => {
+    const t = String(p || '').trim();
+    if (!t) return;
+    const low = t.toLowerCase();
+    const hit = TYPES.find(c => t === c || low === c.toLowerCase() ||
+      (c === 'CPA' && low === 'cpa') ||
+      (c === '홈피드' && (low === 'homefeed' || low === 'home')) ||
+      (c === '검색형' && (low === 'search' || low === 'seo')));
+    if (hit && found.indexOf(hit) < 0) found.push(hit);
+  });
+  return TYPES.filter(t => found.indexOf(t) >= 0);
+}
+function typesOfDay(member, date){ return member && member.days && member.days[date] ? parseTypes(member.days[date]) : []; }
+function comboLabel(types){ return (types || []).join(' + '); }
+function comboCls(types){ return COMBO_CLS[(types||[]).join('+')] || 'c-cpa'; }
+function comboGlyph(n){ return n >= 3 ? '❤️' : n === 2 ? '✓✓' : '✓'; }
+function daysWith(member, t){ return member && typeof member[t] === 'number' ? member[t] : null; }
+function pctOf(page, total){ return Math.max(0, Math.min(100, Math.round(page / total * 1000) / 10)); }
 
 function showBanner(text, isErr){
   const b = $('#banner');
@@ -527,66 +673,131 @@ function jsonp(payload) {
 }
 
 /* ───────────── 미리보기(체험) 모드 ───────────── */
-const DEMO_MEMBERS = ['마솜','하쿠나마타타','디제이','홍달리','여행하는곰','봄이맘','제이','달빛'];
 const DEMO_TODAY = '2026-12-10';   // 미리보기에서는 12/10인 것처럼 보여 줌
+const DEMO_BLOG = 'https://blog.naver.com/demo';
+// [닉네임, 케넨 책 있음, 읽은 페이지]
+const DEMO_MEMBERS = [
+  ['마솜', 'Y', 128],
+  ['하쿠나마타타', 'Y', 402],
+  ['홍달리', 'Y', 512],
+  ['달빛', 'Y', 236],
+  ['봄이맘', 'Y', 64],
+  ['디제이', 'N', 0],
+  ['여행하는곰', 'N', 0],
+  ['제이', 'N', 0],
+];
+const DEMO_BOOK_PAGES = {};
+const DEMO_BOOK_ON = {};
+DEMO_MEMBERS.forEach(m => { DEMO_BOOK_ON[m[0]] = m[1]; DEMO_BOOK_PAGES[m[0]] = m[2]; });
+
 function demoSeed(){
-  const days = {};
-  DEMO_MEMBERS.forEach((n, idx) => {
-    const map = {};
-    for (let d = 1; d <= 10; d++) {
-      const date = `${FALLBACK_MONTH}-${pad2(d)}`;
-      const pick = (d * 7 + idx * 3) % 11;
-      if (pick < 4) map[date] = 'CPA';
-      else if (pick < 6) map[date] = '둘다';
-      else if (pick < 8) map[date] = '홈피드';
-    }
-    days[n] = map;
-  });
-  days['마솜'] = {'2026-12-01':'CPA','2026-12-02':'CPA','2026-12-03':'둘다','2026-12-05':'홈피드','2026-12-08':'CPA','2026-12-09':'CPA'};
-  days['하쿠나마타타'] = {'2026-12-01':'CPA','2026-12-02':'CPA','2026-12-03':'CPA','2026-12-04':'CPA','2026-12-05':'CPA','2026-12-06':'CPA','2026-12-07':'CPA','2026-12-08':'CPA','2026-12-09':'CPA','2026-12-10':'CPA'};
-  return days;
+  return {
+    '마솜': {'2026-12-01':'CPA','2026-12-02':'CPA+홈피드','2026-12-03':'CPA+홈피드+검색형',
+             '2026-12-05':'홈피드','2026-12-08':'CPA','2026-12-09':'CPA+홈피드+검색형'},
+    '하쿠나마타타': {'2026-12-01':'CPA','2026-12-02':'CPA','2026-12-03':'CPA','2026-12-04':'CPA',
+                 '2026-12-05':'CPA','2026-12-06':'CPA','2026-12-07':'CPA','2026-12-08':'CPA',
+                 '2026-12-09':'CPA','2026-12-10':'CPA'},
+    '홍달리': {'2026-12-05':'CPA+홈피드+검색형','2026-12-06':'CPA+홈피드+검색형',
+             '2026-12-07':'CPA+홈피드+검색형','2026-12-08':'CPA+홈피드+검색형'},
+    '달빛': {'2026-12-01':'홈피드','2026-12-02':'검색형','2026-12-05':'홈피드+검색형',
+            '2026-12-08':'CPA+검색형'},
+    '봄이맘': {'2026-12-03':'CPA','2026-12-08':'CPA+홈피드'},
+    '디제이': {'2026-12-02':'CPA','2026-12-04':'홈피드','2026-12-06':'검색형',
+             '2026-12-09':'CPA+검색형'},
+    '여행하는곰': {'2026-12-05':'CPA','2026-12-07':'홈피드+검색형'},
+    '제이': {},
+  };
 }
 let DEMO_DAYS = null;
 function demoSummary(){
   if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
   const today = DEMO_TODAY;
-  const members = DEMO_MEMBERS.map(n => {
+  const totalPages = BOOK_TOTAL_PAGES;
+  const members = DEMO_MEMBERS.map(([n, hasBook, page]) => {
     const map = DEMO_DAYS[n] || {};
     const list = Object.keys(map).sort();
-    const cpa = list.filter(d => map[d] !== '홈피드').length;
-    return { nickname:n, blog_url:'https://blog.naver.com/demo', days:map, cpa, total:list.length,
-             last_checkin: list[list.length-1] || '', rate: null };
-  }).sort((a,b)=> b.cpa - a.cpa || b.total - a.total);
+    let cpa = 0, homefeed = 0, search = 0, posts = 0;
+    list.forEach(d => {
+      const arr = parseTypes(map[d]);
+      posts += arr.length;
+      if (arr.indexOf('CPA') >= 0) cpa++;
+      if (arr.indexOf('홈피드') >= 0) homefeed++;
+      if (arr.indexOf('검색형') >= 0) search++;
+    });
+    const p = hasBook === 'Y' ? page : 0;
+    return { nickname:n, blog_url:DEMO_BLOG, days:map, cpa, homefeed, search,
+             total:posts, checkdays:list.length,
+             last_checkin: list[list.length-1] || '', rate: cpa / 10,
+             has_book: hasBook, book_page: p, book_percent: pctOf(p, totalPages),
+             book_updated_at: '2026-12-10T09:00:00+09:00' };
+  }).sort((a,b) => b.cpa - a.cpa || b.total - a.total || (a.nickname < b.nickname ? -1 : 1));
   return { ok:true, action:'summary',
     generated_at: new Date().toISOString(),
     study:{ month:FALLBACK_MONTH, start:`${FALLBACK_MONTH}-01`, end:`${FALLBACK_MONTH}-31`,
             today, weekStart:'2026-12-07', weekEnd:'2026-12-13',
-            daysTotal:31, daysElapsed:10, timezone:'Asia/Seoul' },
-    count: members.length, members };
+            daysTotal:31, daysElapsed:10, bookTotal:totalPages, timezone:'Asia/Seoul' },
+    book:{ total_pages: totalPages, readers: DEMO_MEMBERS.filter(m => m[1] === 'Y').length },
+    count: members.length,
+    members };
 }
 function demoApi(action, p){
   return new Promise((resolve) => setTimeout(() => {
     if (action === 'summary') return resolve(demoSummary());
     if (action === 'login') {
-      return resolve({ok:true, nickname:p.nickname, blogUrl:'https://blog.naver.com/demo'});
+      const hasBook = DEMO_BOOK_ON[p.nickname] || 'N';
+      return resolve({ok:true, nickname:p.nickname, blogUrl:DEMO_BLOG,
+        hasBook, bookPage: hasBook === 'Y' ? DEMO_BOOK_PAGES[p.nickname] : 0,
+        bookTotalPages:BOOK_TOTAL_PAGES, message:'미리보기 모드예요.'});
     }
-    if (action === 'register') return resolve({ok:true, nickname:p.nickname, blogUrl:p.blog_url, message:'미리보기 모드예요. 실제 저장은 안 됩니다.'});
+    if (action === 'register') {
+      const hasBook = p.has_book === 'Y' ? 'Y' : 'N';
+      DEMO_BOOK_ON[p.nickname] = hasBook;
+      DEMO_BOOK_PAGES[p.nickname] = hasBook === 'Y' ? (Number(p.book_page) || 0) : 0;
+      if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
+      DEMO_DAYS[p.nickname] = DEMO_DAYS[p.nickname] || {};
+      return resolve({ok:true, nickname:p.nickname, blogUrl:p.blog_url, hasBook,
+        bookPage: DEMO_BOOK_PAGES[p.nickname], message:'미리보기 모드예요. 실제 저장은 안 됩니다.'});
+    }
     if (action === 'checkin') {
       if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
       if (!DEMO_DAYS[p.nickname]) DEMO_DAYS[p.nickname] = {};
-      DEMO_DAYS[p.nickname][p.date] = p.type;
-      return resolve({ok:true, mode:'created', date:p.date, type:p.type, message:'미리보기 모드: ' + p.date + ' 체크!'});
+      const arr = parseTypes(p.types || p.type);
+      DEMO_DAYS[p.nickname][p.date] = arr.join('+');
+      return resolve({ok:true, mode:'created', date:p.date, type:arr.join('+'), types:arr,
+        count:arr.length, message:'미리보기 모드: ' + p.date + ' 체크!'});
     }
     if (action === 'delete_checkin') {
       if (DEMO_DAYS && DEMO_DAYS[p.nickname]) delete DEMO_DAYS[p.nickname][p.date];
       return resolve({ok:true, message:'미리보기 모드: 체크 취소'});
+    }
+    if (action === 'update_book_page') {
+      const n = Number(p.page);
+      if (!DEMO_BOOK_ON[p.nickname] || DEMO_BOOK_ON[p.nickname] !== 'Y') {
+        return resolve({ok:false, error:'NO_BOOK', message:'케넨 책 "있음"으로 설정한 멤버만 저장할 수 있어요.'});
+      }
+      if (!isFinite(n) || n < 0 || n > BOOK_TOTAL_PAGES) {
+        return resolve({ok:false, error:'BAD_BOOK_PAGE', message:'0~' + BOOK_TOTAL_PAGES + ' 사이로 넣어 주세요.'});
+      }
+      DEMO_BOOK_PAGES[p.nickname] = Math.round(n);
+      return resolve({ok:true, page:DEMO_BOOK_PAGES[p.nickname], percent:pctOf(n, BOOK_TOTAL_PAGES),
+        message:'미리보기 모드: 독서 진도 저장'});
+    }
+    if (action === 'update_profile') {
+      if (p.has_book !== undefined) DEMO_BOOK_ON[p.nickname] = (String(p.has_book).toUpperCase() === 'Y') ? 'Y' : 'N';
+      if (p.book_page !== undefined && p.book_page !== '') {
+        DEMO_BOOK_PAGES[p.nickname] = Number(p.book_page) || 0;
+        DEMO_BOOK_ON[p.nickname] = 'Y';
+      }
+      const hasBook = DEMO_BOOK_ON[p.nickname] || 'N';
+      return resolve({ok:true, hasBook, bookPage: hasBook === 'Y' ? DEMO_BOOK_PAGES[p.nickname] : 0,
+        message:'미리보기 모드: 내 정보 저장'});
     }
     resolve({ok:false, message:'미리보기 모드에서는 지원하지 않아요.'});
   }, 250));
 }
 
 /* ───────────── 인증 저장 ───────────── */
-const LS_KEY = 'study_checkin_v1';
+const LS_KEY = 'study_checkin_v2';
 function saveMe(me, pin){ try{ localStorage.setItem(LS_KEY, JSON.stringify({me, pin})); }catch(e){} }
 function loadMe(){ try{ return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); }catch(e){ return null; } }
 function clearMe(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
@@ -594,7 +805,7 @@ function clearMe(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
 /* ───────────── 부팅 ───────────── */
 async function boot(){
   if (state.demo) {
-    showBanner('🔍 <b>미리보기(체험) 모드</b> — 지금 보이는 이름과 기록은 전부 예시이고, 저장되지 않아요. 서버 주소를 넣으면 진짜로 동작해요.');
+    showBanner('🔍 <b>미리보기(체험) 모드</b> — 지금 보이는 이름·하트·독서 진도는 전부 예시이고, 저장되지 않아요. 서버 주소를 넣으면 진짜로 동작해요.');
   }
   const saved = loadMe();
   if (saved && saved.me && saved.pin) {
@@ -616,7 +827,10 @@ async function enterApp(silent){
   $('#dateInput').min = monthStart();
   $('#dateInput').max = monthEnd();
   $('#dateInput').value = state.date;
+  state.types = [];
   await loadSummary();
+  syncBookFromMe();
+  state.types = typesOfDay(meMember(), state.date);
   renderAll();
 }
 
@@ -636,7 +850,9 @@ async function loadSummary(){
 /* ───────────── 렌더 ───────────── */
 function renderAll(){
   renderCheckin();
+  renderBook();
   renderBoard();
+  renderReadingBoard();
   renderRank();
 }
 
@@ -645,7 +861,27 @@ function meMember(){
   return state.summary.members.find(m => m.nickname.toLowerCase() === state.me.nickname.toLowerCase()) || null;
 }
 
-/* --- 숙제 체크 탭 --- */
+function bookTotal(){ return (state.summary?.book?.total_pages) || (state.summary?.study?.bookTotal) || BOOK_TOTAL_PAGES; }
+
+/** 내 책 상태를 요약 데이터에서 맞춘다 (서버가 진짜 소스) */
+function syncBookFromMe(){
+  const mine = meMember();
+  const total = bookTotal();
+  if (mine) {
+    state.book = { hasBook: mine.has_book === 'Y' ? 'Y' : 'N',
+                   page: Number(mine.book_page) || 0,
+                   total, updatedAt: mine.book_updated_at || '' };
+    return;
+  }
+  state.book = {
+    hasBook: state.book.hasBook || 'N',
+    page: Number(state.book.page) || 0,
+    total: state.book.total || total,
+    updatedAt: state.book.updatedAt || ''
+  };
+}
+
+/* --- 포스팅 체크 탭 --- */
 function renderCheckin(){
   const today = studyToday();
   const start = monthStart(), end = monthEnd();
@@ -664,8 +900,8 @@ function renderCheckin(){
     const d = addDays(mon, i);
     if (d < start || d > end) continue;
     const future = d > today;
-    const map = meMember()?.days || {};
-    const mark = map[d] ? (map[d] === '홈피드' ? '📝' : map[d] === '둘다' ? '🔥' : '✅') : '';
+    const arr = typesOfDay(meMember(), d);
+    const mark = arr.length ? comboGlyph(arr.length) : '';
     html += `<button class="chip ${d === state.date ? 'on' : ''}" data-date="${d}" ${future?'disabled':''}>${fmtMDW(d)} ${mark}</button>`;
   }
   chips.innerHTML = html;
@@ -675,44 +911,87 @@ function renderCheckin(){
 
   // 현재 체크 상태
   const mine = meMember();
-  const rec = mine?.days?.[state.date];
+  const saved = typesOfDay(mine, state.date);
   const box = $('#statusBox');
   const btnCheck = $('#btnCheckin');
   const btnUn = $('#btnUncheck');
   const future = state.date > today;
+  const picked = state.types || [];
 
-  if (rec) {
-    const cls = rec === 'CPA' ? 't-CPA' : rec === '홈피드' ? 't-홈피드' : 't-둘다';
+  if (saved.length) {
     box.className = 'statusBox hit';
-    box.innerHTML = `<span class="big dot ${cls}" style="display:inline-block;width:20px;height:20px;border-radius:6px"></span>
-      <span class="txt">${fmtMDW(state.date)} 체크 완료 · <b style="color:var(--cpa)">${esc(TYPE_LABEL[rec]||rec)}</b>
-      <small>다시 체크하면 수정돼요</small></span>`;
+    box.innerHTML = `<span class="big dot v${saved.length >= 3 ? 3 : saved.length} ${comboCls(saved)}">${comboGlyph(saved.length)}</span>
+      <span class="txt">${fmtMDW(state.date)} 체크 완료 · <b style="color:var(--cpa)">${esc(comboLabel(saved))}</b>
+      <small>${saved.length}개 완료${saved.length===3?' · ❤️ 하트!':saved.length===2?' · ✓✓ 더블체크':' · ✓ 체크'} · 다시 저장하면 수정돼요</small></span>`;
     btnCheck.textContent = '이 내용으로 수정';
     btnCheck.disabled = future;
     btnUn.hidden = false;
-    if (!TYPES.includes(state.type)) state.type = rec;   // 사용자가 방금 고른 유형은 유지
   } else {
     box.className = 'statusBox';
     box.innerHTML = before
       ? `<span class="big">🎉</span><span class="txt">${fmtMD(start)}부터 시작이에요
-         <small>${fmtMD(start)}이 되면 여기서 하루 1포를 체크할 수 있어요</small></span>`
+         <small>${fmtMD(start)}이 되면 여기서 포스팅을 체크할 수 있어요</small></span>`
       : `<span class="big">${future ? '🗓️' : '⬜'}</span>
          <span class="txt">${future ? '아직 오지 않은 날짜예요' : '아직 체크 안 했어요'}
-         <small>${future ? '날짜가 지나면 체크할 수 있어요' : '유형을 고르고 아래 버튼을 눌러 주세요'}</small></span>`;
-    btnCheck.textContent = '숙제 완료 체크!';
+         <small>${future ? '날짜가 지나면 체크할 수 있어요' : '종류를 고르고 아래 버튼을 눌러 주세요'}</small></span>`;
+    btnCheck.textContent = '포스팅 체크 저장!';
     btnCheck.disabled = future || before;
     btnUn.hidden = true;
-    if (!TYPES.includes(state.type)) state.type = 'CPA';
   }
 
-  $$('#typeRow .type').forEach(el => el.classList.toggle('on', el.dataset.type === state.type));
+  // 선택 상태·미리보기
+  $$('#typeRow .type').forEach(el => el.classList.toggle('on', picked.indexOf(el.dataset.type) >= 0));
+  const pv = $('#previewMark');
+  if (pv) {
+    pv.textContent = picked.length ? comboGlyph(picked.length) : '✓';
+    pv.className = 'pv' + (picked.length ? ' dot v' + Math.min(picked.length, 3) + ' ' + comboCls(picked) : '');
+  }
 
   // 내 통계
   const cpa = mine?.cpa || 0, total = mine?.total || 0;
   const elapsed = state.summary?.study?.daysElapsed ?? 0;
   $('#myCpa').textContent = cpa;
+  if ($('#myHome')) $('#myHome').textContent = mine?.homefeed || 0;
+  if ($('#mySearch')) $('#mySearch').textContent = mine?.search || 0;
   $('#myTotal').textContent = total;
   $('#myRate').textContent = elapsed > 0 ? Math.round(cpa / elapsed * 100) + '%' : '-';
+  if ($('#myBookStat')) {
+    $('#myBookStat').textContent = (mine && mine.has_book === 'Y')
+      ? pctOf(mine.book_page || 0, bookTotal()) + '%' : '-';
+  }
+}
+
+/* --- 케넨 책 진도 카드 --- */
+function renderBook(){
+  const on = state.book.hasBook === 'Y';
+  const total = bookTotal();
+  const page = Math.max(0, Math.min(total, Number(state.book.page) || 0));
+  const pct = pctOf(page, total);
+
+  $('#bookOn').hidden = !on;
+  $('#bookOff').hidden = on;
+
+  if (on) {
+    const input = $('#bookPage');
+    if (input && document.activeElement !== input) input.value = String(page);
+    $('#bookBar').style.width = pct + '%';
+    $('#bookPct').textContent = pct + '%';
+    $('#bookPts').textContent = `${page}p / ${total}p · 남은 ${Math.max(0, total - page)}p`;
+  }
+  if ($('#myBookStat')) {
+    const mine = meMember();
+    $('#myBookStat').textContent = (mine && mine.has_book === 'Y') ? pctOf(mine.book_page || 0, total) + '%' : '-';
+  }
+}
+
+function bookPreview(){
+  const total = bookTotal();
+  const raw = $('#bookPage') ? $('#bookPage').value.trim() : '';
+  const n = raw === '' ? 0 : Math.max(0, Math.min(total, Number(raw) || 0));
+  const pct = pctOf(n, total);
+  if ($('#bookBar')) $('#bookBar').style.width = pct + '%';
+  if ($('#bookPct')) $('#bookPct').textContent = pct + '%';
+  if ($('#bookPts')) $('#bookPts').textContent = `${n}p / ${total}p · 남은 ${Math.max(0, total - n)}p`;
 }
 
 /* --- 전체 출석부 탭 --- */
@@ -723,14 +1002,14 @@ function renderBoard(){
   const start = s.study.start, end = s.study.end;
   const daysTotal = Number(end.slice(8));
   const today = s.study.today;
-  const members = s.members.slice().sort((a,b) => b.cpa - a.cpa || b.total - a.total);
+  const members = s.members.slice().sort((a,b) => b.cpa - a.cpa || b.total - a.total || (a.nickname < b.nickname ? -1 : 1));
 
   let head = '<table class="grid"><thead><tr><th class="nick">스터디원</th>';
   for (let d = 1; d <= daysTotal; d++) {
     const date = `${s.study.month}-${pad2(d)}`;
     head += `<th><span class="d">${d}</span><span class="w">${WEEK_KO[dowOf(date)]}</span></th>`;
   }
-  head += '<th class="tot">CPA</th></tr></thead><tbody>';
+  head += '<th class="tot">글</th></tr></thead><tbody>';
 
   let body = '';
   members.forEach(m => {
@@ -738,24 +1017,61 @@ function renderBoard(){
     body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}">${esc(m.nickname)}</td>`;
     for (let d = 1; d <= daysTotal; d++) {
       const date = `${s.study.month}-${pad2(d)}`;
-      const t = m.days?.[date];
+      const arr = typesOfDay(m, date);
       const future = date > today;
-      if (t) {
-        const mark = t === 'CPA' ? '✓' : t === '홈피드' ? '·' : '✓✓';
-        body += `<td class="day"><span class="dot t-${esc(t)}" title="${fmtMDW(date)} ${esc(TYPE_LABEL[t]||t)}">${mark}</span></td>`;
+      if (arr.length) {
+        const mark = comboGlyph(arr.length);
+        const cls = arr.length >= 3 ? 'v3' : arr.length === 2 ? 'v2' : 'v1';
+        const tip = `${fmtMDW(date)} ${comboLabel(arr)}`;
+        body += `<td class="day"><span class="dot ${cls} ${comboCls(arr)}" title="${esc(tip)}">${mark}</span></td>`;
       } else {
         body += `<td class="day ${future?'future':''}"></td>`;
       }
     }
-    body += `<td class="tot">${m.cpa}</td></tr>`;
+    body += `<td class="tot">${m.total}</td></tr>`;
   });
 
   $('#gridScroll').innerHTML = head + body + '</tbody></table>';
   $('#boardSide').textContent = `${members.length}명`;
   const elapsed = s.study.daysElapsed;
   $('#boardNote').innerHTML = elapsed > 0
-    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과`
+    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · ❤️ 3개 다 / ✓✓ 2개 / ✓ 1개`
     : `${fmtMD(start)} 시작 전이에요 · 12월 1일부터 체크할 수 있어요`;
+}
+
+/* --- 📚 12월 독서 상황판 --- */
+function renderReadingBoard(){
+  const s = state.summary;
+  const box = $('#readingBoard');
+  if (!box) return;
+  if (!s) { box.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+
+  const total = bookTotal();
+  const readers = s.members
+    .filter(m => m.has_book === 'Y')
+    .map(m => ({...m, pct: pctOf(Number(m.book_page) || 0, total)}))
+    .sort((a,b) => b.pct - a.pct || b.book_page - a.book_page || (a.nickname < b.nickname ? -1 : 1));
+
+  const side = $('#readingSide');
+  if (side) side.textContent = readers.length ? `${readers.length}명 · 전체 ${total}p` : `전체 ${total}p`;
+
+  if (!readers.length) {
+    box.innerHTML = '<div class="empty">아직 케넨 책 진도를 켠 스터디원이 없어요.<br>‘책 있음’으로 설정하면 여기에 게이지가 나와요 📚</div>';
+    return;
+  }
+
+  const rows = readers.map(m => {
+    const isMe = state.me && m.nickname.toLowerCase() === state.me.nickname.toLowerCase();
+    const page = Math.max(0, Math.min(total, Number(m.book_page) || 0));
+    const pct = pctOf(page, total);
+    return `<div class="rbitem ${isMe?'me':''}">
+      <div class="rbtop"><b>${esc(m.nickname)}${isMe?' (나)':''}</b><span class="pct">${pct}%</span></div>
+      <div class="rbspan"><i class="${pct >= 100 ? 'done' : ''}" style="width:${pct}%"></i></div>
+      <div class="rbbot"><span><b>${page}p</b> / ${total}p</span><span>${pct >= 100 ? '완독! 🎉' : '남은 ' + (total - page) + 'p'}</span></div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = `<div class="rboardhead"><b>📚 12월 독서 상황판 · 케넨 528p</b><span>${readers.length}명 참여</span></div>${rows}`;
 }
 
 /* --- 왕관 랭킹 탭 --- */
@@ -788,9 +1104,9 @@ function rankRows(){
     let cpa = 0, total = 0;
     for (const date in (m.days || {})) {
       if (date < win.start || date > win.end) continue;
-      const t = m.days[date];
-      total++;
-      if (t === 'CPA' || t === '둘다') cpa++;
+      const arr = parseTypes(m.days[date]);
+      total += arr.length;                       // CPA+홈피드+검색형 = 3편
+      if (arr.indexOf('CPA') >= 0) cpa++;
     }
     return {nickname: m.nickname, cpa, total, last: m.last_checkin};
   });
@@ -807,6 +1123,7 @@ function renderRank(){
   const {rows, win} = rankRows();
   const basis = state.rankBasis;
   const val = (r) => basis === 'cpa' ? r.cpa : r.total;
+  const unit = basis === 'cpa' ? '일' : '편';
 
   $('#weekLbl').textContent = win ? `${fmtMD(win.start)}(${WEEK_KO[dowOf(win.start)]}) ~ ${fmtMD(win.end)}(${WEEK_KO[dowOf(win.end)]})` : '주간 집계 없음';
   $$('.basis button').forEach(b => b.classList.toggle('on', b.dataset.basis === basis));
@@ -823,10 +1140,9 @@ function renderRank(){
   const top = rows.filter(r => val(r) > 0);
   const medals = ['👑','🥈','🥉'];
   const cls = ['p1','p2','p3'];
-  const unit = basis === 'cpa' ? '일' : '건';
 
   $('#podium').innerHTML = top.slice(0,3).map((r,i) => {
-    const other = basis === 'cpa' ? `전체 ${r.total}건` : `CPA ${r.cpa}일`;
+    const other = basis === 'cpa' ? `전체 ${r.total}편` : `CPA ${r.cpa}일`;
     return `<div class="pcard ${cls[i]}">
       <span class="medal">${medals[i]}</span>
       <span class="info"><b>${esc(r.nickname)}</b><span>${i===0?'이번 주 1위!':'·'} ${other}</span></span>
@@ -841,14 +1157,14 @@ function renderRank(){
     list += `<div class="rrow ${isMe?'me':''}">
       <span class="rk">${i+1}</span>
       <span class="nm ${v===0?'zero':''}">${esc(r.nickname)}${isMe?' (나)':''}</span>
-      <span class="n">${v}${unit} <small>· 전체 ${r.total}</small></span>
+      <span class="n">${v}${unit} <small>· 전체 ${r.total}편</small></span>
     </div>`;
   });
   $('#rankList').innerHTML = list || '<div class="empty">아직 스터디원이 없어요.</div>';
 
   const gen = s.generated_at ? new Date(s.generated_at) : new Date();
   const hh = pad2(gen.getHours()), mm = pad2(gen.getMinutes());
-  $('#rankNote').innerHTML = `${basis === 'cpa' ? 'CPA 1일 1포' : '전체 업로드'} 기준 · ${s.count}명 · ${hh}:${mm} 기준`;
+  $('#rankNote').innerHTML = `${basis === 'cpa' ? 'CPA 포함 일수' : '전체 업로드 글 수'} 기준 · ${s.count}명 · ${hh}:${mm} 기준`;
 }
 
 /* ───────────── 복사 ───────────── */
@@ -867,7 +1183,8 @@ function buildCopyText(){
     out += '이번 주는 아직 인증이 없어요 🥲\n';
   } else {
     top.slice(0,3).forEach((r,i) => {
-      out += `${medals[i]} ${i+1}위 ${r.nickname} — ${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : r.total + '건'} (전체 ${r.total}건)\n`;
+      const main = basis === 'cpa' ? `CPA ${r.cpa}일` : `${r.total}편`;
+      out += `${medals[i]} ${i+1}위 ${r.nickname} — ${main} (전체 ${r.total}편 · CPA ${r.cpa}일)\n`;
     });
   }
   out += `\n총 ${s.count}명 · ${pad2(gen.getHours())}:${pad2(gen.getMinutes())} 기준`;
@@ -895,6 +1212,14 @@ $$('#modeLogin, #modeJoin').forEach(b => b.addEventListener('click', () => {
   $('#joinPane').hidden = mode !== 'join';
 }));
 
+let joinBook = 'N';
+$$('#rgBookN, #rgBookY').forEach(b => b.addEventListener('click', () => {
+  joinBook = b.dataset.book;
+  $('#rgBookN').classList.toggle('on', joinBook === 'N');
+  $('#rgBookY').classList.toggle('on', joinBook === 'Y');
+  $('#rgBookPane').hidden = joinBook !== 'Y';
+}));
+
 $('#btnLogin').addEventListener('click', async () => {
   const nickname = $('#lgNick').value.trim();
   const pin = $('#lgPin').value.trim();
@@ -905,6 +1230,10 @@ $('#btnLogin').addEventListener('click', async () => {
     if (!res.ok) { $('#loginMsg').textContent = res.message || '로그인 실패'; return; }
     state.me = {nickname: res.nickname, blogUrl: res.blogUrl || res.blog_url || ''};
     state.pin = pin;
+    state.book = { hasBook: res.hasBook === 'Y' ? 'Y' : 'N',
+                   page: Number(res.bookPage) || 0,
+                   total: Number(res.bookTotalPages) || BOOK_TOTAL_PAGES,
+                   updatedAt: res.bookUpdatedAt || '' };
     saveMe(state.me, pin);
     $('#lgPin').value = '';
     await enterApp();
@@ -921,16 +1250,27 @@ $('#btnJoin').addEventListener('click', async () => {
   if (!nickname) { msg.textContent = '닉네임을 넣어 주세요.'; return; }
   if (!blog) { msg.textContent = '블로그 주소를 넣어 주세요.'; return; }
   if (!/^\d{4}$/.test(pin)) { msg.textContent = '비밀번호는 숫자 4자리예요.'; return; }
+  let bookPage = 0;
+  if (joinBook === 'Y') {
+    bookPage = Number($('#rgBookPage').value.trim() || 0);
+    if (!isFinite(bookPage) || bookPage < 0 || bookPage > BOOK_TOTAL_PAGES) {
+      msg.textContent = '읽은 페이지는 0~' + BOOK_TOTAL_PAGES + ' 사이로 넣어 주세요.'; return;
+    }
+  }
   const btn = $('#btnJoin'); btn.disabled = true; msg.textContent = '';
   try {
-    const res = await api('register', {nickname, blog_url: blog, pin});
+    const res = await api('register', {nickname, blog_url: blog, pin, has_book: joinBook, book_page: bookPage});
     if (!res.ok) { msg.textContent = res.message || '가입 실패'; return; }
     state.me = {nickname: res.nickname || nickname, blogUrl: res.blogUrl || blog};
     state.pin = pin;
+    state.book = { hasBook: res.hasBook === 'Y' ? 'Y' : 'N',
+                   page: Number(res.bookPage) || 0,
+                   total: Number(res.bookTotalPages) || BOOK_TOTAL_PAGES,
+                   updatedAt: '' };
     saveMe(state.me, pin);
     $('#rgPin').value = '';
     await enterApp();
-    toast('가입 완료! 이제 숙제를 체크해 보세요 ✍️');
+    toast('가입 완료! 이제 포스팅을 체크해 보세요 ✍️');
   } catch (e) {
     msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
   } finally { btn.disabled = false; }
@@ -946,16 +1286,16 @@ $$('.tab').forEach(b => b.addEventListener('click', () => {
   state.tab = b.dataset.tab;
   $$('.tab').forEach(x => x.classList.toggle('on', x === b));
   ['checkin','board','rank'].forEach(t => { $('#tab-' + t).hidden = (t !== state.tab); });
-  if (state.tab === 'board') renderBoard();
+  if (state.tab === 'board') { renderBoard(); renderReadingBoard(); }
   if (state.tab === 'rank') renderRank();
 }));
 
-/* ───────────── 이벤트: 숙제 체크 ───────────── */
+/* ───────────── 이벤트: 포스팅 체크 ───────────── */
 $('#dateInput').addEventListener('change', () => {
   const v = $('#dateInput').value;
   if (!v) return;
   state.date = clampDate(v);
-  state.type = '';
+  state.types = typesOfDay(meMember(), state.date);
   renderCheckin();
 });
 
@@ -963,27 +1303,30 @@ $('#chipRow').addEventListener('click', (e) => {
   const b = e.target.closest('.chip');
   if (!b || b.disabled) return;
   state.date = b.dataset.date;
-  state.type = '';
+  state.types = typesOfDay(meMember(), state.date);
   renderCheckin();
 });
 
 $('#btnToday').addEventListener('click', () => {
   state.date = clampDate(studyToday());
-  state.type = '';
+  state.types = typesOfDay(meMember(), state.date);
   renderCheckin();
 });
 
 $('#typeRow').addEventListener('click', (e) => {
   const b = e.target.closest('.type');
   if (!b) return;
-  state.type = b.dataset.type;
-  $$('#typeRow .type').forEach(el => el.classList.toggle('on', el === b));
+  const t = b.dataset.type;
+  const i = state.types.indexOf(t);
+  if (i >= 0) state.types.splice(i, 1); else state.types.push(t);
+  state.types = TYPES.filter(x => state.types.indexOf(x) >= 0);
+  renderCheckin();
 });
 
 $('#btnCheckin').addEventListener('click', async () => {
   if (state.busy) return;
   const msg = $('#checkinMsg');
-  if (!state.type) { msg.textContent = '유형을 골라 주세요.'; return; }
+  if (!state.types.length) { msg.textContent = '종류를 하나 이상 골라 주세요. (CPA / 홈피드 / 검색형)'; return; }
   if (state.date > studyToday()) { msg.textContent = '아직 오지 않은 날짜예요.'; return; }
   if (state.date < monthStart()) { msg.textContent = monthStart() + '부터 체크할 수 있어요.'; return; }
   state.busy = true;
@@ -992,13 +1335,13 @@ $('#btnCheckin').addEventListener('click', async () => {
   try {
     const res = await api('checkin', {
       nickname: state.me.nickname, pin: state.pin,
-      date: state.date, type: state.type, post_url: $('#postUrl').value.trim()
+      date: state.date, types: state.types.join('+'), post_url: $('#postUrl').value.trim()
     });
     if (!res.ok) { msg.textContent = res.message || '체크 실패'; return; }
     $('#postUrl').value = '';
     await loadSummary();
     renderAll();
-    toast(res.mode === 'updated' ? '수정했어요 ✍️' : '숙제 체크 완료! 🎉');
+    toast(res.mode === 'updated' ? '수정했어요 ✍️' : '포스팅 체크 완료! 🎉');
   } catch (e) {
     msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 눌러 주세요.';
   } finally {
@@ -1021,6 +1364,70 @@ $('#btnUncheck').addEventListener('click', async () => {
   }
 });
 
+/* ───────────── 이벤트: 케넨 책 진도 ───────────── */
+$('#bookPage').addEventListener('input', () => {
+  bookPreview();
+});
+$('#bookPage').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); $('#btnBookSave').click(); }
+});
+
+$('#btnBookSave').addEventListener('click', async () => {
+  const msg = $('#bookMsg'); msg.textContent = '';
+  const raw = $('#bookPage').value.trim();
+  const page = raw === '' ? 0 : Number(raw);
+  const total = bookTotal();
+  if (!isFinite(page) || page < 0 || page > total) {
+    msg.textContent = `0 ~ ${total} 사이 페이지로 넣어 주세요.`; return;
+  }
+  const btn = $('#btnBookSave'); btn.disabled = true; const old = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>';
+  try {
+    const res = await api('update_book_page', {nickname: state.me.nickname, pin: state.pin, page: Math.round(page)});
+    if (!res.ok) { msg.textContent = res.message || '저장 실패'; return; }
+    state.book.hasBook = 'Y';
+    state.book.page = res.page;
+    await loadSummary();
+    syncBookFromMe();
+    renderAll();
+    toast(`📚 ${res.page}p · ${pctOf(res.page, total)}% 저장했어요`);
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 눌러 주세요.';
+  } finally {
+    btn.disabled = false; btn.textContent = old;
+    renderBook();
+  }
+});
+
+$('#btnBookOff').addEventListener('click', async () => {
+  if (!confirm('케넨 책 진도를 끌까요? 독서 상황판에서 내 게이지가 사라져요.')) return;
+  const msg = $('#bookMsg'); msg.textContent = '';
+  try {
+    const res = await api('update_profile', {nickname: state.me.nickname, pin: state.pin, has_book: 'N'});
+    if (!res.ok) { msg.textContent = res.message || '변경 실패'; return; }
+    await loadSummary();
+    syncBookFromMe();
+    renderAll();
+    toast('책 없음으로 바꿨어요');
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요.';
+  }
+});
+
+$('#btnBookOn').addEventListener('click', async () => {
+  const msg = $('#bookOffMsg'); msg.textContent = '';
+  try {
+    const res = await api('update_profile', {nickname: state.me.nickname, pin: state.pin, has_book: 'Y'});
+    if (!res.ok) { msg.textContent = res.message || '변경 실패'; return; }
+    await loadSummary();
+    syncBookFromMe();
+    renderAll();
+    toast('📚 독서 진도를 켰어요. 오늘 읽은 페이지를 넣어 보세요');
+  } catch (e) {
+    msg.textContent = '연결에 실패했어요.';
+  }
+});
+
 /* ───────────── 이벤트: 랭킹 ───────────── */
 $('#wkPrev').addEventListener('click', () => { state.weekOffset -= 1; renderRank(); });
 $('#wkNext').addEventListener('click', () => { state.weekOffset += 1; renderRank(); });
@@ -1036,6 +1443,7 @@ $('#btnCopy').addEventListener('click', async () => {
 $('#btnRefresh').addEventListener('click', async () => {
   toast('새로 불러오는 중…');
   await loadSummary();
+  syncBookFromMe();
   renderAll();
   toast('최신 상태예요 ✨');
 });
@@ -1049,6 +1457,7 @@ $$('input').forEach(i => i.addEventListener('focus', () => {
 async function refreshQuietly(){
   if (!state.me || state.busy) return;
   await loadSummary();
+  syncBookFromMe();
   renderAll();
 }
 if (document.addEventListener) {
