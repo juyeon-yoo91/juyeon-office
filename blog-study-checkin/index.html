@@ -824,12 +824,13 @@ async function enterApp(silent){
   $('#whoName').textContent = state.me.nickname;
   $('#whoBlog').textContent = state.me.blogUrl || '블로그 주소 없음';
   $('#avatar').textContent = state.me.nickname.slice(0,1);
-  state.date = clampDate(studyToday());
   $('#dateInput').min = monthStart();
   $('#dateInput').max = monthEnd();
-  $('#dateInput').value = state.date;
   state.types = [];
   await loadSummary();
+  // 서버 요약을 받은 뒤에 '오늘'을 확정한다 (저장된 세션으로 바로 들어오면 요약이 아직 없어 12/1로 밀리는 문제 방지)
+  state.date = clampDate(studyToday());
+  $('#dateInput').value = state.date;
   syncBookFromMe();
   state.types = typesOfDay(meMember(), state.date);
   renderAll();
