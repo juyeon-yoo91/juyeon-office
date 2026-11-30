@@ -413,7 +413,7 @@
 
   <div class="hd">
     <h1>📚 12월 블로그 스터디</h1>
-    <p class="sub">CPA · 홈피드 · 검색형 포스팅 체크 · 하트 출석부 · 528p 독서 상황판</p>
+    <p class="sub">CPA · 홈피드 · 검색형 포스팅 체크 · 🎄 출석부 · 528p 독서 상황판</p>
   </div>
 
   <div id="banner" class="banner" hidden></div>
@@ -931,7 +931,7 @@ function clearMe(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
 /* ───────────── 부팅 ───────────── */
 async function boot(){
   if (state.demo) {
-    showBanner('🔍 <b>미리보기(체험) 모드</b> — 지금 보이는 이름·하트·독서 진도는 전부 예시이고, 저장되지 않아요. 서버 주소를 넣으면 진짜로 동작해요.');
+    showBanner('🔍 <b>미리보기(체험) 모드</b> — 지금 보이는 이름·트리·독서 진도는 전부 예시이고, 저장되지 않아요. 서버 주소를 넣으면 진짜로 동작해요.');
   }
   const saved = loadMe();
   if (saved && saved.me && saved.pin) {
