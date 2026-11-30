@@ -156,9 +156,10 @@
   .type .ck{
     position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%;
     background:#e7ddcb; color:#fffdf8; font-size:11px; line-height:16px; font-weight:800; text-align:center;
+    opacity:0; transition:opacity .12s;
   }
   .type.on{box-shadow:0 0 0 3px rgba(58,52,44,.07);}
-  .type.on .ck{background:#3a342c;}
+  .type.on .ck{background:#3a342c; opacity:1;}
   .type.on[data-type="CPA"]{border-color:var(--cpa); background:var(--cpa-l);}
   .type.on[data-type="홈피드"]{border-color:var(--home); background:var(--home-l);}
   .type.on[data-type="검색형"]{border-color:var(--search); background:var(--search-l);}
