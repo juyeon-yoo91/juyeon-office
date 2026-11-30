@@ -164,7 +164,7 @@
   .type.on[data-type="홈피드"]{border-color:var(--home); background:var(--home-l);}
   .type.on[data-type="검색형"]{border-color:var(--search); background:var(--search-l);}
   .typehint{display:flex; align-items:center; gap:7px; margin:0 0 12px; font-size:11.5px; color:var(--muted); font-weight:700;}
-  .typehint .pv{display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px;
+  .typehint .pv{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px;
     border-radius:6px; font-size:11px; color:#fff; font-weight:800; background:#e7ddcb;}
 
   .statusBox{
@@ -221,15 +221,20 @@
   }
   table.grid tr.me td.nick{background:#fffaea; color:#8a6407;}
   table.grid tr.me td.nick::before{content:"★ "; font-size:9px;}
-  table.grid td.day{width:26px; min-width:26px; height:32px; padding:0; font-size:0; line-height:0; vertical-align:middle;}
+  table.grid td.day{width:31px; min-width:31px; height:34px; padding:0; font-size:0; line-height:0; vertical-align:middle;}
+  /* 칸 안 라벨: C(CPA) · 홈(홈피드) · 검(검색형) · 두 개면 C홈처럼 붙여서 · 세 개면 ❤️ */
   .dot{
     display:inline-flex; align-items:center; justify-content:center;
-    width:20px; height:20px; border-radius:6px; font-size:11px; color:#fff; font-weight:800; line-height:1;
+    width:25px; height:25px; border-radius:7px; font-size:12px; color:#fff; font-weight:800; line-height:1;
     padding:0; margin:0; vertical-align:middle; text-align:center; box-sizing:border-box; flex:0 0 auto;
+    -webkit-font-smoothing:antialiased; font-kerning:none;
   }
-  .dot.v2{font-size:9.5px; letter-spacing:-0.6px;}
-  .dot.v3{font-size:12px;}
-  /* 마크는 기종(폰트)에 상관없이 칩 정중앙에 오도록 SVG로 그리고, 글자는 스크린리더·검색용으로만 남긴다 */
+  .dot.v1{font-size:12px; letter-spacing:0;}
+  .dot.v2{font-size:10.5px; letter-spacing:-0.5px;}
+  .dot.v3{font-size:0; letter-spacing:0; line-height:0;}
+  /* 그라데이션 두 색 위에서도 흰 글씨가 또렷하게 */
+  .dot.v1, .dot.v2{text-shadow:0 1px 1.5px rgba(0,0,0,.32);}
+  /* 마크는 기종(폰트)에 상관없이 칩 정중앙에 오도록 SVG로 그린다 */
   .dot > svg.mk{display:block; width:100%; height:100%; flex:0 0 auto; pointer-events:none;}
   .dot.ic{font-size:0; letter-spacing:0; line-height:0;}
   .c-cpa{background:var(--cpa);}
@@ -241,10 +246,18 @@
   .c-all{background:#ffe3ea; box-shadow:inset 0 0 0 1px #f7cbd8;}
   table.grid td.day.future{background:repeating-linear-gradient(135deg,#fbf8f1,#fbf8f1 3px,#f6f1e6 3px,#f6f1e6 6px);}
   table.grid td.tot{width:44px; font-size:11px; font-weight:800; color:var(--ink2); background:#fdfaf3;}
-  .legend{display:flex; gap:11px; flex-wrap:wrap; padding:11px 14px; border-top:1px solid var(--line2);
+  .legend{padding:11px 14px; border-top:1px solid var(--line2);
     font-size:11.5px; color:var(--ink2); font-weight:700; background:#fffdf8;}
-  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .lgrow{display:flex; gap:9px 12px; flex-wrap:wrap; align-items:center;}
+  .lgrow + .lgrow{margin-top:9px; padding-top:9px; border-top:1px dashed var(--line2);}
+  .lgrow .lg{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+  .legend .dot{width:22px; height:22px; font-size:11.5px; border-radius:6px; box-shadow:0 0 0 1px rgba(93,74,44,.10);}
+  .legend .dot.v2{font-size:9.5px; letter-spacing:-0.5px;}
+  .lgrow.sub{font-size:11px; color:var(--muted); font-weight:700;}
+  .lgrow.sub b{color:var(--ink2); font-weight:800;}
+  .sw{display:inline-block; width:13px; height:13px; border-radius:4px; background:repeating-linear-gradient(135deg,#fbf8f1,#fbf8f1 3px,#f0e8da 3px,#f0e8da 6px); box-shadow:inset 0 0 0 1px rgba(93,74,44,.12);}
   .gridnote{padding:10px 14px; font-size:11.5px; color:var(--muted); font-weight:600; border-top:1px solid var(--line2);}
+  .gridnote b{color:var(--ink); font-weight:800;}
 
   /* reading board */
   .rboardwrap{background:var(--card); border:1px solid #f0e0b8; border-radius:var(--radius);
@@ -497,10 +510,19 @@
       <div class="gridwrap">
         <div class="scroll" id="gridScroll"></div>
         <div class="legend">
-          <span><span class="dot ic v3 c-all" style="width:18px;height:18px" data-mark="3">❤️</span> 3개 다</span>
-          <span><span class="dot ic v2 c-cpa-home" style="width:18px;height:18px" data-mark="2">✓✓</span> 2개</span>
-          <span><span class="dot ic v1 c-cpa" style="width:18px;height:18px" data-mark="1">✓</span> 1개</span>
-          <span><i style="display:inline-block;width:11px;height:11px;border-radius:4px;background:#f3eee4"></i> 미체크</span>
+          <div class="lgrow">
+            <span class="lg"><span class="dot v3 c-all" data-mark="3"></span>3개 다</span>
+            <span class="lg"><span class="dot v1 c-cpa">C</span>CPA</span>
+            <span class="lg"><span class="dot v1 c-home">홈</span>홈피드</span>
+            <span class="lg"><span class="dot v1 c-search">검</span>검색형</span>
+            <span class="lg"><i class="sw"></i>미체크</span>
+          </div>
+          <div class="lgrow sub">
+            두 개면 반반 칸에
+            <span class="lg"><span class="dot v2 c-cpa-home">C홈</span><b>CPA+홈피드</b></span>
+            <span class="lg"><span class="dot v2 c-cpa-search">C검</span><b>CPA+검색형</b></span>
+            <span class="lg"><span class="dot v2 c-home-search">홈검</span><b>홈피드+검색형</b></span>
+          </div>
         </div>
         <div class="gridnote" id="boardNote"></div>
       </div>
@@ -622,19 +644,28 @@ function parseTypes(v){
 function typesOfDay(member, date){ return member && member.days && member.days[date] ? parseTypes(member.days[date]) : []; }
 function comboLabel(types){ return (types || []).join(' + '); }
 function comboCls(types){ return COMBO_CLS[(types||[]).join('+')] || 'c-cpa'; }
-function comboGlyph(n){ return n >= 3 ? '❤️' : n === 2 ? '✓✓' : '✓'; }
-/* 셀 안 마크를 20x20 칩 안에서 픽셀 단위로 정중앙에 그리는 SVG (이모지 폰트 메트릭에 휘둘리지 않게) */
+/* 칸 안에 바로 보이는 글자표: C(CPA) · 홈(홈피드) · 검(검색형) — 두 개면 붙여서 C홈 · 세 개면 ❤️ */
+const SHORT_LABEL = {CPA:'C', '홈피드':'홈', '검색형':'검'};
+function cellLabel(types){
+  return (types || []).slice()
+    .sort((a,b) => TYPES.indexOf(a) - TYPES.indexOf(b))
+    .map(t => SHORT_LABEL[t] || '').join('');
+}
+function cellV(types){ return 'v' + Math.min(3, (types||[]).length || 1); }
+function markText(types){ const arr = types || []; return arr.length >= 3 ? '❤️' : cellLabel(arr); }
+function markHtml(types){ const arr = types || []; return arr.length >= 3 ? MARK_SVG[3] : esc(cellLabel(arr)); }
+/* 셀 안 체크마크를 20x20 칩 안에서 픽셀 단위로 정중앙에 그리는 SVG (이모지 폰트 메트릭에 휘둘리지 않게) */
 const MARK_SVG = {
   1: '<svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.4 10.1 8.6 13.2 14.6 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   2: '<svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.3 6.9 12.7 11 7.3M9 10.3 11.4 12.7 15.5 7.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   3: '<svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path transform="translate(10 10) scale(0.63) translate(-12 -12.175)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#dd2e44"/></svg>'
 };
-function markSvg(n){ return MARK_SVG[n >= 3 ? 3 : n === 2 ? 2 : 1]; }
 function paintLegendMarks(){
+  // 범례의 하트 칩만 SVG로 채운다 (글자 칩은 HTML에 그대로 쓴다)
   $$('.dot[data-mark]').forEach(el => {
-    if (el.querySelector('svg')) return;
-    const n = Math.min(3, Math.max(1, Number(el.dataset.mark) || 1));
-    el.innerHTML = comboGlyph(n) + markSvg(n);
+    const n = Number(el.dataset.mark) || 0;
+    if (n < 3 || el.querySelector('svg')) return;
+    el.innerHTML = MARK_SVG[3];
   });
 }
 function daysWith(member, t){ return member && typeof member[t] === 'number' ? member[t] : null; }
@@ -935,7 +966,7 @@ function renderCheckin(){
     if (d < start || d > end) continue;
     const future = d > today;
     const arr = typesOfDay(meMember(), d);
-    const mark = arr.length ? comboGlyph(arr.length) : '';
+    const mark = arr.length ? markText(arr) : '';
     html += `<button class="chip ${d === state.date ? 'on' : ''}" data-date="${d}" ${future?'disabled':''}>${fmtMDW(d)} ${mark}</button>`;
   }
   chips.innerHTML = html;
@@ -954,9 +985,9 @@ function renderCheckin(){
 
   if (saved.length) {
     box.className = 'statusBox hit';
-    box.innerHTML = `<span class="big dot ic v${saved.length >= 3 ? 3 : saved.length} ${comboCls(saved)}">${comboGlyph(saved.length)}${markSvg(saved.length)}</span>
+    box.innerHTML = `<span class="big dot ${cellV(saved)} ${comboCls(saved)}">${markHtml(saved)}</span>
       <span class="txt">${fmtMDW(state.date)} 체크 완료 · <b style="color:var(--cpa)">${esc(comboLabel(saved))}</b>
-      <small>${saved.length}개 완료${saved.length===3?' · ❤️ 하트!':saved.length===2?' · ✓✓ 더블체크':' · ✓ 체크'} · 다시 저장하면 수정돼요</small></span>`;
+      <small>${saved.length}개 완료${saved.length===3?' · ❤️ 3개 다!':''} · 다시 저장하면 수정돼요</small></span>`;
     btnCheck.textContent = '이 내용으로 수정';
     btnCheck.disabled = future;
     btnUn.hidden = false;
@@ -977,9 +1008,13 @@ function renderCheckin(){
   $$('#typeRow .type').forEach(el => el.classList.toggle('on', picked.indexOf(el.dataset.type) >= 0));
   const pv = $('#previewMark');
   if (pv) {
-    pv.textContent = picked.length ? comboGlyph(picked.length) : '✓';
-    pv.className = 'pv' + (picked.length ? ' dot ic v' + Math.min(picked.length, 3) + ' ' + comboCls(picked) : '');
-    if (picked.length && pv.insertAdjacentHTML) pv.insertAdjacentHTML('beforeend', markSvg(picked.length));
+    if (picked.length) {
+      pv.className = 'pv dot ' + cellV(picked) + ' ' + comboCls(picked);
+      pv.innerHTML = markHtml(picked);
+    } else {
+      pv.className = 'pv';
+      pv.textContent = '✓';
+    }
   }
 
   // 내 통계
@@ -1055,10 +1090,8 @@ function renderBoard(){
       const arr = typesOfDay(m, date);
       const future = date > today;
       if (arr.length) {
-        const mark = comboGlyph(arr.length);
-        const cls = arr.length >= 3 ? 'v3' : arr.length === 2 ? 'v2' : 'v1';
         const tip = `${fmtMDW(date)} ${comboLabel(arr)}`;
-        body += `<td class="day"><span class="dot ic ${cls} ${comboCls(arr)}" title="${esc(tip)}">${mark}${markSvg(arr.length)}</span></td>`;
+        body += `<td class="day"><span class="dot ${cellV(arr)} ${comboCls(arr)}" title="${esc(tip)}">${markHtml(arr)}</span></td>`;
       } else {
         body += `<td class="day ${future?'future':''}"></td>`;
       }
@@ -1070,8 +1103,8 @@ function renderBoard(){
   $('#boardSide').textContent = `${members.length}명`;
   const elapsed = s.study.daysElapsed;
   $('#boardNote').innerHTML = elapsed > 0
-    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · ❤️ 3개 다 / ✓✓ 2개 / ✓ 1개`
-    : `${fmtMD(start)} 시작 전이에요 · 12월 1일부터 체크할 수 있어요`;
+    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · 칸 글자: <b>C</b> CPA · <b>홈</b> 홈피드 · <b>검</b> 검색형 · 두 개면 붙여서 <b>C홈</b> · 세 개면 ❤️`
+    : `${fmtMD(start)} 시작 전이에요 · 12월 1일부터 체크할 수 있어요 · 칸 글자 <b>C</b> CPA · <b>홈</b> 홈피드 · <b>검</b> 검색형`;
 }
 
 /* --- 📚 12월 독서 상황판 --- */
