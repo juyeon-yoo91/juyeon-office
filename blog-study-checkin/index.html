@@ -714,7 +714,9 @@ function demoSummary(){
   if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
   const today = DEMO_TODAY;
   const totalPages = BOOK_TOTAL_PAGES;
-  const members = DEMO_MEMBERS.map(([n, hasBook, page]) => {
+  const members = DEMO_MEMBERS.map(([n, , seedPage]) => {
+    const hasBook = DEMO_BOOK_ON[n] || 'N';
+    const page = DEMO_BOOK_PAGES[n] === undefined ? seedPage : DEMO_BOOK_PAGES[n];
     const map = DEMO_DAYS[n] || {};
     const list = Object.keys(map).sort();
     let cpa = 0, homefeed = 0, search = 0, posts = 0;
@@ -737,7 +739,7 @@ function demoSummary(){
     study:{ month:FALLBACK_MONTH, start:`${FALLBACK_MONTH}-01`, end:`${FALLBACK_MONTH}-31`,
             today, weekStart:'2026-12-07', weekEnd:'2026-12-13',
             daysTotal:31, daysElapsed:10, bookTotal:totalPages, timezone:'Asia/Seoul' },
-    book:{ total_pages: totalPages, readers: DEMO_MEMBERS.filter(m => m[1] === 'Y').length },
+    book:{ total_pages: totalPages, readers: DEMO_MEMBERS.filter(m => (DEMO_BOOK_ON[m[0]] || 'N') === 'Y').length },
     count: members.length,
     members };
 }
@@ -784,7 +786,10 @@ function demoApi(action, p){
         message:'미리보기 모드: 독서 진도 저장'});
     }
     if (action === 'update_profile') {
-      if (p.has_book !== undefined) DEMO_BOOK_ON[p.nickname] = (String(p.has_book).toUpperCase() === 'Y') ? 'Y' : 'N';
+      if (p.has_book !== undefined) {
+        DEMO_BOOK_ON[p.nickname] = (String(p.has_book).toUpperCase() === 'Y') ? 'Y' : 'N';
+        if (DEMO_BOOK_ON[p.nickname] === 'N') DEMO_BOOK_PAGES[p.nickname] = 0;
+      }
       if (p.book_page !== undefined && p.book_page !== '') {
         DEMO_BOOK_PAGES[p.nickname] = Number(p.book_page) || 0;
         DEMO_BOOK_ON[p.nickname] = 'Y';
