@@ -236,13 +236,14 @@
   .dot.v1, .dot.v2{text-shadow:0 1px 1.5px rgba(0,0,0,.32);}
   /* 마크는 기종(폰트)에 상관없이 칩 정중앙에 오도록 SVG로 그린다 */
   .dot > svg.mk{display:block; width:100%; height:100%; flex:0 0 auto; pointer-events:none;}
+  .dot.v3 > svg.mk{width:72%; height:72%;}
   .dot.ic{font-size:0; letter-spacing:0; line-height:0;}
   .c-cpa{background:var(--cpa);}
   .c-home{background:var(--home);}
   .c-search{background:var(--search);}
-  .c-cpa-home{background:linear-gradient(135deg,var(--cpa) 50%,var(--home) 50%);}
-  .c-cpa-search{background:linear-gradient(135deg,var(--cpa) 50%,var(--search) 50%);}
-  .c-home-search{background:linear-gradient(135deg,var(--home) 50%,var(--search) 50%);}
+  .c-cpa-home{background:linear-gradient(90deg,var(--cpa) 50%,var(--home) 50%);}
+  .c-cpa-search{background:linear-gradient(90deg,var(--cpa) 50%,var(--search) 50%);}
+  .c-home-search{background:linear-gradient(90deg,var(--home) 50%,var(--search) 50%);}
   .c-all{background:#ffe3ea; box-shadow:inset 0 0 0 1px #f7cbd8;}
   table.grid td.day.future{background:repeating-linear-gradient(135deg,#fbf8f1,#fbf8f1 3px,#f6f1e6 3px,#f6f1e6 6px);}
   table.grid td.tot{width:44px; font-size:11px; font-weight:800; color:var(--ink2); background:#fdfaf3;}
