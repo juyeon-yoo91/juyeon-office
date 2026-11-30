@@ -164,8 +164,8 @@
   .type.on[data-type="홈피드"]{border-color:var(--home); background:var(--home-l);}
   .type.on[data-type="검색형"]{border-color:var(--search); background:var(--search-l);}
   .typehint{display:flex; align-items:center; gap:7px; margin:0 0 12px; font-size:11.5px; color:var(--muted); font-weight:700;}
-  .typehint .pv{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px;
-    border-radius:6px; font-size:11px; color:#fff; font-weight:800; background:#e7ddcb;}
+  .typehint .pv{display:inline-flex; align-items:center; justify-content:center; width:27px; height:27px;
+    border-radius:8px; font-size:11px; color:#fff; font-weight:800; background:#e7ddcb;}
 
   .statusBox{
     display:flex; align-items:center; gap:10px; border:1px dashed #e2d7c3; background:#fffcf5;
@@ -221,16 +221,16 @@
   }
   table.grid tr.me td.nick{background:#fffaea; color:#8a6407;}
   table.grid tr.me td.nick::before{content:"★ "; font-size:9px;}
-  table.grid td.day{width:31px; min-width:31px; height:34px; padding:0; font-size:0; line-height:0; vertical-align:middle;}
+  table.grid td.day{width:33px; min-width:33px; height:36px; padding:0; font-size:0; line-height:0; vertical-align:middle;}
   /* 칸 안 라벨: C(CPA) · 홈(홈피드) · 검(검색형) · 두 개면 C홈처럼 붙여서 · 세 개면 ❤️ */
   .dot{
     display:inline-flex; align-items:center; justify-content:center;
-    width:25px; height:25px; border-radius:7px; font-size:12px; color:#fff; font-weight:800; line-height:1;
+    width:27px; height:27px; border-radius:8px; font-size:12.5px; color:#fff; font-weight:800; line-height:1;
     padding:0; margin:0; vertical-align:middle; text-align:center; box-sizing:border-box; flex:0 0 auto;
     -webkit-font-smoothing:antialiased; font-kerning:none;
   }
-  .dot.v1{font-size:12px; letter-spacing:0;}
-  .dot.v2{font-size:10.5px; letter-spacing:-0.5px;}
+  .dot.v1{font-size:12.5px; letter-spacing:0;}
+  .dot.v2{font-size:10.5px; letter-spacing:-0.2px;}
   .dot.v3{font-size:0; letter-spacing:0; line-height:0;}
   /* 그라데이션 두 색 위에서도 흰 글씨가 또렷하게 */
   .dot.v1, .dot.v2{text-shadow:0 1px 1.5px rgba(0,0,0,.32);}
@@ -251,8 +251,8 @@
   .lgrow{display:flex; gap:9px 12px; flex-wrap:wrap; align-items:center;}
   .lgrow + .lgrow{margin-top:9px; padding-top:9px; border-top:1px dashed var(--line2);}
   .lgrow .lg{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
-  .legend .dot{width:22px; height:22px; font-size:11.5px; border-radius:6px; box-shadow:0 0 0 1px rgba(93,74,44,.10);}
-  .legend .dot.v2{font-size:9.5px; letter-spacing:-0.5px;}
+  .legend .dot{width:24px; height:24px; font-size:11.5px; border-radius:7px; box-shadow:0 0 0 1px rgba(93,74,44,.10);}
+  .legend .dot.v2{font-size:9.5px; letter-spacing:-0.2px;}
   .lgrow.sub{font-size:11px; color:var(--muted); font-weight:700;}
   .lgrow.sub b{color:var(--ink2); font-weight:800;}
   .sw{display:inline-block; width:13px; height:13px; border-radius:4px; background:repeating-linear-gradient(135deg,#fbf8f1,#fbf8f1 3px,#f0e8da 3px,#f0e8da 6px); box-shadow:inset 0 0 0 1px rgba(93,74,44,.12);}
