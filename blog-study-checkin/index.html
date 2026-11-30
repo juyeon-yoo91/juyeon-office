@@ -979,7 +979,8 @@ function renderCheckin(){
   const pv = $('#previewMark');
   if (pv) {
     pv.textContent = picked.length ? comboGlyph(picked.length) : '✓';
-    pv.className = 'pv' + (picked.length ? ' dot v' + Math.min(picked.length, 3) + ' ' + comboCls(picked) : '');
+    pv.className = 'pv' + (picked.length ? ' dot ic v' + Math.min(picked.length, 3) + ' ' + comboCls(picked) : '');
+    if (picked.length && pv.insertAdjacentHTML) pv.insertAdjacentHTML('beforeend', markSvg(picked.length));
   }
 
   // 내 통계
