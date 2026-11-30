@@ -758,6 +758,9 @@ function demoApi(action, p){
       DEMO_BOOK_PAGES[p.nickname] = hasBook === 'Y' ? (Number(p.book_page) || 0) : 0;
       if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
       DEMO_DAYS[p.nickname] = DEMO_DAYS[p.nickname] || {};
+      if (!DEMO_MEMBERS.some(m => m[0] === p.nickname)) {
+        DEMO_MEMBERS.push([p.nickname, hasBook, DEMO_BOOK_PAGES[p.nickname]]);
+      }
       return resolve({ok:true, nickname:p.nickname, blogUrl:p.blog_url, hasBook,
         bookPage: DEMO_BOOK_PAGES[p.nickname], message:'미리보기 모드예요. 실제 저장은 안 됩니다.'});
     }
