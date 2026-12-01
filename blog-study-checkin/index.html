@@ -182,6 +182,24 @@
   .mystat b{display:block; font-size:17px; font-weight:800; letter-spacing:-0.03em;}
   .mystat span{display:block; font-size:10.5px; color:var(--muted); font-weight:700; margin-top:2px;}
 
+  /* 내가 그 날 올린 포스팅 목록 */
+  .items{margin:14px 0 0; border-top:1px dashed var(--line); padding-top:12px;}
+  .itemsHead{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 8px;}
+  .itemsHead b{font-size:13.5px; font-weight:800; letter-spacing:-0.02em;}
+  .itemsHead span{font-size:11.5px; color:var(--muted); font-weight:700;}
+  .irow{display:flex; align-items:center; gap:9px; background:#fffdf8; border:1px solid var(--line2);
+    border-radius:13px; padding:8px 9px; margin:0 0 7px;}
+  .irow .dot{width:26px; height:26px; border-radius:8px; font-size:12px; flex:0 0 auto;}
+  .irow .dot.v2{font-size:9.5px;}
+  .irow .itxt{flex:1; min-width:0;}
+  .irow .itxt b{display:block; font-size:12px; font-weight:800; color:var(--ink2); letter-spacing:-0.02em;}
+  .irow .itxt a, .irow .itxt span.lnk{display:block; font-size:11.5px; color:#4a6fa5; font-weight:600;
+    text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .irow .itxt small{display:block; font-size:10.5px; color:var(--muted); font-weight:700;}
+  .irow .ix{flex:0 0 auto; appearance:none; border:1px solid #eed6cd; background:#fff6f3; color:var(--danger);
+    width:28px; height:28px; border-radius:9px; font-size:15px; font-weight:800; line-height:1; cursor:pointer;}
+  .irow .ix:active{transform:scale(.94);}
+
   /* book card */
   .bookcard{border-color:#f0e0b8; background:linear-gradient(180deg,#fffdf6,#fffefb);}
   .bookrow{display:flex; gap:8px; align-items:stretch; margin:0 0 10px;}
@@ -523,8 +541,19 @@
         </div>
 
         <button class="btn gold full" id="btnCheckin">포스팅 체크 저장!</button>
-        <button class="btn danger full" id="btnUncheck" style="margin-top:8px" hidden>이 날짜 체크 취소</button>
+        <button class="btn danger full" id="btnUncheck" style="margin-top:8px" hidden>이 날짜 체크 전부 취소</button>
         <p class="msg" id="checkinMsg"></p>
+
+        <!-- 이 날 내가 올린 포스팅 목록 (여러 번 순차 제출) -->
+        <div class="items" id="itemWrap" hidden>
+          <div class="itemsHead">
+            <b>이 날 제출한 포스팅</b>
+            <span id="itemSum"></span>
+          </div>
+          <div id="itemList"></div>
+          <button class="btn ghost full" id="btnAddMore" style="margin-top:9px">＋ 포스팅 추가</button>
+          <p class="msg" id="itemMsg"></p>
+        </div>
 
         <div class="mystat">
           <div><b id="myCpa">0</b><span>CPA 일수</span></div>
@@ -568,7 +597,7 @@
       </div>
 
       <p class="gridnote" style="text-align:center;border:0;padding-top:12px">
-        체크는 스터디원 모두에게 바로 보여요 · 같은 날 다시 체크하면 수정돼요
+        체크는 스터디원 모두에게 바로 보여요 · 하루에 여러 번 올려도 합쳐서 집계돼요
       </p>
     </section>
 
@@ -667,7 +696,9 @@ const state = {
   summary: null,
   tab: 'checkin',
   date: '',
-  types: [],           // 이 날짜에 고른 체크 항목
+  types: [],           // 이번에 추가할 체크 항목
+  items: [],           // 이 날 내가 올린 포스팅 (한 건 = 한 행)
+  day: null,           // 그 날 합산 결과 {types, type, total, items}
   rankBasis: 'cpa',
   weekOffset: 0,
   busy: false,
@@ -809,27 +840,65 @@ const DEMO_BOOK_PAGES = {};
 const DEMO_BOOK_ON = {};
 DEMO_MEMBERS.forEach(m => { DEMO_BOOK_ON[m[0]] = m[1]; DEMO_BOOK_PAGES[m[0]] = m[2]; });
 
-function demoSeed(){
-  return {
-    '마솜': {'2026-12-01':'CPA','2026-12-02':'CPA+홈피드','2026-12-03':'CPA+홈피드+검색형',
-             '2026-12-05':'홈피드','2026-12-08':'CPA','2026-12-09':'CPA+홈피드+검색형'},
-    '하쿠나마타타': {'2026-12-01':'CPA','2026-12-02':'CPA','2026-12-03':'CPA','2026-12-04':'CPA',
-                 '2026-12-05':'CPA','2026-12-06':'CPA','2026-12-07':'CPA','2026-12-08':'CPA',
-                 '2026-12-09':'CPA','2026-12-10':'CPA'},
-    '홍달리': {'2026-12-05':'CPA+홈피드+검색형','2026-12-06':'CPA+홈피드+검색형',
-             '2026-12-07':'CPA+홈피드+검색형','2026-12-08':'CPA+홈피드+검색형'},
-    '달빛': {'2026-12-01':'홈피드','2026-12-02':'검색형','2026-12-05':'홈피드+검색형',
-            '2026-12-08':'CPA+검색형'},
-    '봄이맘': {'2026-12-03':'CPA','2026-12-08':'CPA+홈피드'},
-    '디제이': {'2026-12-02':'CPA','2026-12-04':'홈피드','2026-12-06':'검색형',
-             '2026-12-09':'CPA+검색형'},
-    '여행하는곰': {'2026-12-05':'CPA','2026-12-07':'홈피드+검색형'},
-    '제이': {},
-  };
+let DEMO_SEQ = 500;
+// 예시 출석 (한 칸에 여러 종류는 한 줄로 저장된 예전 데이터)
+const DEMO_SEED = {
+  '마솜': {'2026-12-01':'CPA','2026-12-02':'CPA+홈피드','2026-12-03':'CPA+홈피드+검색형',
+           '2026-12-05':'홈피드','2026-12-08':'CPA','2026-12-09':'CPA+홈피드+검색형'},
+  '하쿠나마타타': {'2026-12-01':'CPA','2026-12-02':'CPA','2026-12-03':'CPA','2026-12-04':'CPA',
+               '2026-12-05':'CPA','2026-12-06':'CPA','2026-12-07':'CPA','2026-12-08':'CPA',
+               '2026-12-09':'CPA','2026-12-10':'CPA'},
+  '홍달리': {'2026-12-05':'CPA+홈피드+검색형','2026-12-06':'CPA+홈피드+검색형',
+           '2026-12-07':'CPA+홈피드+검색형','2026-12-08':'CPA+홈피드+검색형'},
+  '달빛': {'2026-12-01':'홈피드','2026-12-02':'검색형','2026-12-05':'홈피드+검색형',
+          '2026-12-08':'CPA+검색형'},
+  '봄이맘': {'2026-12-03':'CPA','2026-12-08':'CPA+홈피드'},
+  '디제이': {'2026-12-02':'CPA','2026-12-04':'홈피드','2026-12-06':'검색형',
+           '2026-12-09':'CPA+검색형'},
+  '여행하는곰': {'2026-12-05':'CPA','2026-12-07':'홈피드+검색형'},
+  '제이': {},
+};
+
+/** 미리보기용 데이터를 '제출 한 건 = 한 행'으로 만든다 (실제 시트와 같은 구조) */
+function demoSeedRows(){
+  const out = {};
+  Object.keys(DEMO_SEED).forEach(n => {
+    out[n] = {};
+    Object.keys(DEMO_SEED[n]).forEach(d => {
+      out[n][d] = String(DEMO_SEED[n][d]).split('+').map((t, i) => ({
+        row: ++DEMO_SEQ, type: t, post_url: '', created_at: `${d}T0${9 + i}:10:00+09:00`
+      }));
+    });
+  });
+  // 하루에 나눠 올린 예시 — 순차 제출하면 이렇게 합산된다
+  out['마솜']['2026-12-09'] = [
+    {row: ++DEMO_SEQ, type: 'CPA', post_url: 'https://blog.naver.com/demo/1209a', created_at: '2026-12-09T08:40:00+09:00'},
+    {row: ++DEMO_SEQ, type: '홈피드', post_url: 'https://blog.naver.com/demo/1209b', created_at: '2026-12-09T21:15:00+09:00'}
+  ];
+  out['홍달리']['2026-12-08'] = [
+    {row: ++DEMO_SEQ, type: 'CPA', post_url: '', created_at: '2026-12-08T09:05:00+09:00'},
+    {row: ++DEMO_SEQ, type: '홈피드', post_url: '', created_at: '2026-12-08T13:20:00+09:00'},
+    {row: ++DEMO_SEQ, type: '검색형', post_url: '', created_at: '2026-12-08T22:10:00+09:00'}
+  ];
+  return out;
 }
+
+/** 그 날 여러 행 → {types, type, total, items} */
+function demoDay(rows){
+  const types = [];
+  let posts = 0;
+  (rows || []).forEach(r => {
+    const arr = parseTypes(r.type);
+    posts += arr.length;
+    arr.forEach(t => { if (types.indexOf(t) < 0) types.push(t); });
+  });
+  const ordered = TYPES.filter(t => types.indexOf(t) >= 0);
+  return { types: ordered, type: ordered.join('+'), total: posts, items: (rows || []).length };
+}
+
 let DEMO_DAYS = null;
 function demoSummary(){
-  if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
+  if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
   const today = DEMO_TODAY;
   const totalPages = BOOK_TOTAL_PAGES;
   const members = DEMO_MEMBERS.map(([n, , seedPage]) => {
@@ -838,15 +907,19 @@ function demoSummary(){
     const map = DEMO_DAYS[n] || {};
     const list = Object.keys(map).sort();
     let cpa = 0, homefeed = 0, search = 0, posts = 0;
+    const days = {};
+    const dayPosts = {};
     list.forEach(d => {
-      const arr = parseTypes(map[d]);
-      posts += arr.length;
-      if (arr.indexOf('CPA') >= 0) cpa++;
-      if (arr.indexOf('홈피드') >= 0) homefeed++;
-      if (arr.indexOf('검색형') >= 0) search++;
+      const day = demoDay(map[d]);
+      days[d] = day.type;
+      dayPosts[d] = day.total;
+      posts += day.total;
+      if (day.types.indexOf('CPA') >= 0) cpa++;
+      if (day.types.indexOf('홈피드') >= 0) homefeed++;
+      if (day.types.indexOf('검색형') >= 0) search++;
     });
     const p = hasBook === 'Y' ? page : 0;
-    return { nickname:n, blog_url:DEMO_BLOG, days:map, cpa, homefeed, search,
+    return { nickname:n, blog_url:DEMO_BLOG, days, day_posts:dayPosts, cpa, homefeed, search,
              total:posts, checkdays:list.length,
              last_checkin: list[list.length-1] || '', rate: cpa / 10,
              has_book: hasBook, book_page: p, book_percent: pctOf(p, totalPages),
@@ -861,9 +934,21 @@ function demoSummary(){
     count: members.length,
     members };
 }
+function demoDayResponse(action, p, extra){
+  if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
+  if (!DEMO_DAYS[p.nickname]) DEMO_DAYS[p.nickname] = {};
+  const rows = DEMO_DAYS[p.nickname][p.date] || [];
+  const day = demoDay(rows);
+  return Object.assign({ ok:true, action, date:p.date, nickname:p.nickname,
+    type: day.type, types: day.types, count: day.types.length,
+    day, items: rows.slice().sort((a,b)=>a.row-b.row), item_count: rows.length }, extra || {});
+}
 function demoApi(action, p){
   return new Promise((resolve) => setTimeout(() => {
     if (action === 'summary') return resolve(demoSummary());
+    if (action === 'items' || action === 'me' || action === 'my_items') {
+      return resolve(demoDayResponse('items', p, { message: '' }));
+    }
     if (action === 'login') {
       const hasBook = DEMO_BOOK_ON[p.nickname] || 'N';
       return resolve({ok:true, nickname:p.nickname, blogUrl:DEMO_BLOG,
@@ -874,7 +959,7 @@ function demoApi(action, p){
       const hasBook = p.has_book === 'Y' ? 'Y' : 'N';
       DEMO_BOOK_ON[p.nickname] = hasBook;
       DEMO_BOOK_PAGES[p.nickname] = hasBook === 'Y' ? (Number(p.book_page) || 0) : 0;
-      if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
+      if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
       DEMO_DAYS[p.nickname] = DEMO_DAYS[p.nickname] || {};
       if (!DEMO_MEMBERS.some(m => m[0] === p.nickname)) {
         DEMO_MEMBERS.push([p.nickname, hasBook, DEMO_BOOK_PAGES[p.nickname]]);
@@ -882,17 +967,28 @@ function demoApi(action, p){
       return resolve({ok:true, nickname:p.nickname, blogUrl:p.blog_url, hasBook,
         bookPage: DEMO_BOOK_PAGES[p.nickname], message:'미리보기 모드예요. 실제 저장은 안 됩니다.'});
     }
-    if (action === 'checkin') {
-      if (!DEMO_DAYS) DEMO_DAYS = demoSeed();
+    if (action === 'checkin' || action === 'add_checkin') {
+      if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
       if (!DEMO_DAYS[p.nickname]) DEMO_DAYS[p.nickname] = {};
+      if (!DEMO_DAYS[p.nickname][p.date]) DEMO_DAYS[p.nickname][p.date] = [];
       const arr = parseTypes(p.types || p.type);
-      DEMO_DAYS[p.nickname][p.date] = arr.join('+');
-      return resolve({ok:true, mode:'created', date:p.date, type:arr.join('+'), types:arr,
-        count:arr.length, message:'미리보기 모드: ' + p.date + ' 체크!'});
+      const now = new Date();
+      DEMO_DAYS[p.nickname][p.date].push({
+        row: ++DEMO_SEQ, type: arr.join('+'), post_url: p.post_url || '',
+        created_at: `${p.date}T${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}+09:00`
+      });
+      return resolve(demoDayResponse('checkin', p, { mode:'created', message:'미리보기 모드: ' + p.date + ' 포스팅 추가!' }));
     }
     if (action === 'delete_checkin') {
-      if (DEMO_DAYS && DEMO_DAYS[p.nickname]) delete DEMO_DAYS[p.nickname][p.date];
-      return resolve({ok:true, message:'미리보기 모드: 체크 취소'});
+      if (DEMO_DAYS && DEMO_DAYS[p.nickname] && DEMO_DAYS[p.nickname][p.date]) {
+        const rows = DEMO_DAYS[p.nickname][p.date];
+        if (p.row !== undefined && p.row !== null && String(p.row) !== '') {
+          DEMO_DAYS[p.nickname][p.date] = rows.filter(r => String(r.row) !== String(p.row));
+        } else {
+          delete DEMO_DAYS[p.nickname][p.date];
+        }
+      }
+      return resolve(demoDayResponse('delete_checkin', p, { message:'미리보기 모드: 삭제' }));
     }
     if (action === 'update_book_page') {
       const n = Number(p.page);
@@ -966,7 +1062,8 @@ async function enterApp(silent){
   state.date = clampDate(studyToday());
   $('#dateInput').value = state.date;
   syncBookFromMe();
-  state.types = typesOfDay(meMember(), state.date);
+  await loadItems();
+  state.types = [];
   renderAll();
 }
 
@@ -983,6 +1080,67 @@ async function loadSummary(){
       showBanner('⚠️ 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.<br><span style="font-weight:600">' + esc(e.message) + '</span>', true);
     }
   }
+}
+
+/* ───────────── 그 날 내가 올린 포스팅 목록 ───────────── */
+async function loadItems(){
+  if (!state.me) return;
+  try {
+    const res = await api('items', {nickname: state.me.nickname, pin: state.pin, date: state.date});
+    if (res && res.ok) {
+      state.items = res.items || [];
+      state.day = res.day || { types: [], type: '', total: 0, items: state.items.length };
+    } else {
+      state.items = [];
+      state.day = { types: [], type: '', total: 0, items: 0 };
+    }
+  } catch (e) {
+    state.items = [];
+    state.day = { types: [], type: '', total: 0, items: 0 };
+  }
+}
+
+function itemTimeOf(iso){
+  const m = String(iso || '').match(/T(\d{2}):(\d{2})/);
+  if (!m) return '';
+  const h = Number(m[1]);
+  const ap = h < 12 ? '오전' : '오후';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${ap} ${hh}:${m[2]}`;
+}
+function shortUrl(u){
+  const s = String(u || '').replace(/^https?:\/\//, '');
+  return s.length > 38 ? s.slice(0, 37) + '…' : s;
+}
+
+/** 그 날 제출한 포스팅 카드 목록 */
+function renderItems(items, future){
+  const wrap = $('#itemWrap');
+  const list = $('#itemList');
+  if (!wrap || !list) return;
+  const arr = items || [];
+  wrap.hidden = !arr.length;
+  if (!arr.length) { list.innerHTML = ''; $('#itemSum').textContent = ''; return; }
+
+  const day = state.day || { total: 0, types: [] };
+  $('#itemSum').textContent = `${arr.length}건 · 합쳐 ${day.total}편`;
+
+  list.innerHTML = arr.map((it, i) => {
+    const types = (it.types && it.types.length) ? it.types : parseTypes(it.type);
+    const url = String(it.post_url || '').trim();
+    const link = url
+      ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(shortUrl(url))}</a>`
+      : `<span class="lnk" style="color:var(--muted)">링크 없음</span>`;
+    return `<div class="irow">
+      <span class="dot ${cellV(types)} ${comboCls(types)}" title="${esc(comboLabel(types))}">${markHtml(types)}</span>
+      <span class="itxt">
+        <b>${i + 1}번째 · ${esc(comboLabel(types))}</b>
+        ${link}
+        <small>${esc(itemTimeOf(it.created_at))}${it.created_at ? ' 제출' : ''}</small>
+      </span>
+      <button class="ix" data-row="${esc(it.row)}" aria-label="이 포스팅 삭제" ${future ? 'disabled' : ''}>×</button>
+    </div>`;
+  }).join('');
 }
 
 /* ───────────── 렌더 ───────────── */
@@ -1047,21 +1205,25 @@ function renderCheckin(){
   // 날짜 입력 상태
   $('#dateInput').value = state.date;
 
-  // 현재 체크 상태
+  // 현재 체크 상태 (그 날 올린 모든 포스팅 합산)
   const mine = meMember();
-  const saved = typesOfDay(mine, state.date);
+  const items = state.items || [];
+  const day = state.day || { types: [], type: '', total: 0 };
+  const saved = day.types || [];
   const box = $('#statusBox');
   const btnCheck = $('#btnCheckin');
   const btnUn = $('#btnUncheck');
   const future = state.date > today;
   const picked = state.types || [];
 
+  renderItems(items, future);
+
   if (saved.length) {
     box.className = 'statusBox hit';
     box.innerHTML = `<span class="big dot ${cellV(saved)} ${comboCls(saved)}">${markHtml(saved)}</span>
       <span class="txt">${fmtMDW(state.date)} 체크 완료 · <b style="color:var(--cpa)">${esc(comboLabel(saved))}</b>
-      <small>${saved.length}개 완료${saved.length===3?' · 🎄 3개 다!':''} · 다시 저장하면 수정돼요</small></span>`;
-    btnCheck.textContent = '이 내용으로 수정';
+      <small>${items.length}건 제출 · 합쳐 ${day.total}편${saved.length===3?' · 🎄 3개 다!':''}</small></span>`;
+    btnCheck.textContent = '＋ 포스팅 추가 저장';
     btnCheck.disabled = future;
     btnUn.hidden = false;
   } else {
@@ -1244,7 +1406,7 @@ function rankRows(win = weekWindow(state.weekOffset), basis = state.rankBasis){
     for (const date in (m.days || {})) {
       if (date < win.start || date > win.end) continue;
       const arr = parseTypes(m.days[date]);
-      total += arr.length;                       // CPA+홈피드+검색형 = 3편
+      total += (m.day_posts && typeof m.day_posts[date] === 'number') ? m.day_posts[date] : arr.length;
       if (arr.indexOf('CPA') >= 0) cpa++;
     }
     return {nickname: m.nickname, cpa, total, last: m.last_checkin};
@@ -1434,25 +1596,34 @@ $$('.tab').forEach(b => b.addEventListener('click', () => {
 }));
 
 /* ───────────── 이벤트: 포스팅 체크 ───────────── */
-$('#dateInput').addEventListener('change', () => {
+$('#dateInput').addEventListener('change', async () => {
   const v = $('#dateInput').value;
   if (!v) return;
   state.date = clampDate(v);
-  state.types = typesOfDay(meMember(), state.date);
+  state.types = [];
+  $('#postUrl').value = '';
+  $('#checkinMsg').textContent = '';
+  await loadItems();
   renderCheckin();
 });
 
-$('#chipRow').addEventListener('click', (e) => {
+$('#chipRow').addEventListener('click', async (e) => {
   const b = e.target.closest('.chip');
   if (!b || b.disabled) return;
   state.date = b.dataset.date;
-  state.types = typesOfDay(meMember(), state.date);
+  state.types = [];
+  $('#postUrl').value = '';
+  $('#checkinMsg').textContent = '';
+  await loadItems();
   renderCheckin();
 });
 
-$('#btnToday').addEventListener('click', () => {
+$('#btnToday').addEventListener('click', async () => {
   state.date = clampDate(studyToday());
-  state.types = typesOfDay(meMember(), state.date);
+  state.types = [];
+  $('#postUrl').value = '';
+  $('#checkinMsg').textContent = '';
+  await loadItems();
   renderCheckin();
 });
 
@@ -1477,14 +1648,19 @@ $('#btnCheckin').addEventListener('click', async () => {
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> 저장 중…'; msg.textContent = '';
   try {
     const res = await api('checkin', {
-      nickname: state.me.nickname, pin: state.pin,
+      nickname: state.me.nickname, pin: state.pin, mode: 'add',
       date: state.date, types: state.types.join('+'), post_url: $('#postUrl').value.trim()
     });
-    if (!res.ok) { msg.textContent = res.message || '체크 실패'; return; }
+    if (!res.ok) { msg.textContent = res.message || '저장에 실패했어요'; return; }
+    state.items = res.items || [];
+    state.day = res.day || null;
+    state.types = [];
     $('#postUrl').value = '';
     await loadSummary();
     renderAll();
-    toast(res.mode === 'updated' ? '수정했어요 ✍️' : '포스팅 체크 완료! 🎉');
+    const n = (res.day && res.day.total) || 0;
+    toast(res.mode === 'deduped' ? '방금 올린 포스팅이에요'
+      : (res.mode === 'updated' ? '수정했어요 ✍️' : `포스팅 추가! 이 날 합쳐 ${n}편 🎉`));
   } catch (e) {
     msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 눌러 주세요.';
   } finally {
@@ -1493,15 +1669,52 @@ $('#btnCheckin').addEventListener('click', async () => {
   }
 });
 
+/* ＋ 포스팅 추가 — 입력칸을 비우고 바로 다음 포스팅을 올릴 수 있게 */
+$('#btnAddMore').addEventListener('click', () => {
+  state.types = [];
+  $('#postUrl').value = '';
+  $('#checkinMsg').textContent = '';
+  $('#itemMsg').textContent = '';
+  renderCheckin();
+  const t = $('#typeRow');
+  if (t && t.scrollIntoView) t.scrollIntoView({block:'center', behavior:'smooth'});
+  toast('종류를 고르고 링크를 넣어 추가해 주세요');
+});
+
+/* 목록의 × — 그 포스팅 한 건만 삭제 */
+$('#itemList').addEventListener('click', async (e) => {
+  const b = e.target.closest('.ix');
+  if (!b || b.disabled) return;
+  const row = b.dataset.row;
+  if (!confirm('이 포스팅 한 건을 지울까요? 그 날 다른 포스팅은 그대로 남아요.')) return;
+  const msg = $('#itemMsg');
+  msg.textContent = '';
+  b.disabled = true;
+  try {
+    const res = await api('delete_checkin', {nickname: state.me.nickname, pin: state.pin, date: state.date, row});
+    if (!res.ok) { msg.textContent = res.message || '삭제에 실패했어요'; b.disabled = false; return; }
+    state.items = res.items || [];
+    state.day = res.day || null;
+    await loadSummary();
+    renderAll();
+    toast('포스팅 한 건을 지웠어요');
+  } catch (err) {
+    msg.textContent = '연결에 실패했어요.';
+    b.disabled = false;
+  }
+});
+
 $('#btnUncheck').addEventListener('click', async () => {
-  if (!confirm(`${fmtMDW(state.date)} 체크를 취소할까요?`)) return;
+  if (!confirm(`${fmtMDW(state.date)}에 올린 포스팅 ${state.items.length}건을 모두 취소할까요?`)) return;
   const msg = $('#checkinMsg'); msg.textContent = '';
   try {
     const res = await api('delete_checkin', {nickname: state.me.nickname, pin: state.pin, date: state.date});
     if (!res.ok) { msg.textContent = res.message || '취소 실패'; return; }
+    state.items = [];
+    state.day = { types: [], type: '', total: 0, items: 0 };
     await loadSummary();
     renderAll();
-    toast('체크를 취소했어요');
+    toast('그 날 체크를 모두 취소했어요');
   } catch (e) {
     msg.textContent = '연결에 실패했어요.';
   }
@@ -1591,6 +1804,7 @@ $('#btnRefresh').addEventListener('click', async () => {
   toast('새로 불러오는 중…');
   await loadSummary();
   syncBookFromMe();
+  await loadItems();
   renderAll();
   toast('최신 상태예요 ✨');
 });
@@ -1606,6 +1820,7 @@ async function refreshQuietly(){
   await loadSummary();
   if (!state.me) return;
   syncBookFromMe();
+  if (state.items) await loadItems();
   renderAll();
 }
 if (document.addEventListener) {
