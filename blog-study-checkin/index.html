@@ -1068,13 +1068,17 @@ async function enterApp(silent){
 }
 
 /* ───────────── 요약 로드 ───────────── */
+let summarySeq = 0;
 async function loadSummary(){
+  const seq = ++summarySeq;
   try {
     const res = await api('summary');
     if (!res || res.ok !== true) throw new Error(res?.message || '요약을 불러오지 못했어요');
+    if (seq !== summarySeq) return;   // 내가 보낸 더 새로운 요청이 있으면 이 응답은 버린다
     state.summary = res;
     renderOverallRanks();
   } catch (e) {
+    if (seq !== summarySeq) return;
     if (!state.summary) {
       renderOverallRanks(true);
       showBanner('⚠️ 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.<br><span style="font-weight:600">' + esc(e.message) + '</span>', true);
