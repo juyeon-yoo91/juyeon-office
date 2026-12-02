@@ -385,7 +385,7 @@
   .leader:nth-child(2){--height:49px;--paper:#c9e4e8;--ink-step:#355c66;grid-column:1}
   .leader:nth-child(3){--height:35px;--paper:#edc2b6;--ink-step:#723e36;grid-column:3}
   .leader-name{font-size:15px;line-height:1.3;padding:0 3px;overflow-wrap:anywhere}
-  .leader-score{min-height:19px;font-size:11px;color:var(--ink2);padding:1px 2px 3px}
+  .leader-score{min-height:19px;font-size:11px;color:var(--ink2);padding:1px 2px 3px;line-height:1.32;text-align:center;text-wrap:balance;word-break:keep-all;max-width:100%;}
   .leader-rank{order:1;display:grid;place-items:center;width:100%;height:var(--height);font:bold 24px Georgia,serif;color:var(--ink-step);background-color:var(--paper);background-image:repeating-linear-gradient(0deg,transparent 0 7px,#fff3 7px 14px),repeating-linear-gradient(90deg,transparent 0 7px,#fff3 7px 14px);border-top:3px solid var(--ink-step);border-radius:5px 5px 0 0}
   .leader:first-child .leader-name::before{content:"★";display:block;color:#a23d49;font:16px Georgia,serif}
   .podium.steps>.empty{grid-column:1/-1;width:100%}
@@ -1584,9 +1584,12 @@ function renderRank(){
   $('#podium').innerHTML = top.length ? [0,1,2].map(i => {
     const r = top[i];
     const detail = r ? (basis === 'cpa' ? '전체 ' + r.total + '편' : 'CPA ' + r.cpa + '일') : '';
+    const score = r ? (basis === 'cpa'
+      ? 'CPA ' + r.cpa + '일 · ' + detail
+      : '전체 ' + r.total + '편 · ' + detail) : '';
     return '<div class="leader"><span class="leader-rank">' + (i+1) + '등</span><strong class="leader-name">' +
       (r ? esc(r.nickname) : '아직 없어요') + '</strong><span class="leader-score">' +
-      (r ? val(r) + unit + ' · ' + detail : '') + '</span></div>';
+      score + '</span></div>';
   }).join('') : '<div class="empty">이번 주는 아직 인증이 없어요.</div>';
 
   let list = '';
@@ -1596,7 +1599,7 @@ function renderRank(){
     list += `<div class="rrow ${isMe?'me':''}">
       <span class="rk">${i+1}</span>
       <span class="nm ${v===0?'zero':''}">${esc(r.nickname)}${isMe?' (나)':''}</span>
-      <span class="n">${v}${unit} <small>· 전체 ${r.total}편</small></span>
+      <span class="n">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : '전체 ' + r.total + '편'} <small>· ${basis === 'cpa' ? '전체 ' + r.total + '편' : 'CPA ' + r.cpa + '일'}</small></span>
     </div>`;
   });
   $('#rankList').innerHTML = list || '<div class="empty">아직 스터디원이 없어요.</div>';
