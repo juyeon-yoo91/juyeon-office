@@ -397,6 +397,48 @@
   .bookcard{background:#f6faf6;border-color:#cbdad4}
   .bookbar i{background:#51877e}
   button:focus-visible,input:focus-visible{outline:3px solid #427b7b;outline-offset:2px}
+
+  /* 오늘의 순위 (일간 랭킹) — 월간 시상대 바로 아래, 프로필 카드 위 */
+  .daily-panel{margin:0 0 12px;background:var(--card);border:1px solid #ded3c2;border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden}
+  .daily-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 13px 0}
+  .daily-head h2{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.045em;color:var(--ink);display:flex;align-items:center;gap:5px}
+  .daily-head h2 .dttl-em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:0;color:#fffdf6;
+    background:var(--berry);border-radius:999px;padding:2px 5px;line-height:1.3}
+  .daily-head .dttl-side{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .daily-list{list-style:none;margin:0;padding:8px 12px 11px;display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .daily-list[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+  .daily-list[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dcard{--paper:#fbf7ee;--edge:#e2d8c8;position:relative;min-width:0;display:flex;flex-direction:column;
+    align-items:center;gap:1px;padding:6px 4px 7px;text-align:center;border:1px solid var(--edge);border-radius:12px;
+    background-color:var(--paper);
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.66) 0 5px,rgba(255,255,255,0) 5px 10px),
+                     repeating-linear-gradient(90deg,rgba(255,255,255,.66) 0 5px,rgba(255,255,255,0) 5px 10px)}
+  .dcard.d1{--paper:#fdf1d3;--edge:#eccf85}
+  .dcard.d2{--paper:#e3eef6;--edge:#c3d8e6}
+  .dcard.d3{--paper:#fbe6d8;--edge:#ecc9b6}
+  .dtop{display:flex;align-items:center;justify-content:center;gap:2px;height:15px;line-height:1}
+  .dcrown{font-size:11px;line-height:1}
+  .drank{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;flex:0 0 auto;
+    font:800 9.5px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+    color:#fffdf6;background:#b9a893;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+  .dcard.d1 .drank{background:var(--berry)}
+  .dcard.d2 .drank{background:#5d88a8}
+  .dcard.d3 .drank{background:#b5784a}
+  .dnick{display:block;max-width:100%;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dcnt{display:block;font-size:10px;font-weight:800;color:var(--ink2);letter-spacing:-.01em;line-height:1.25}
+  .dcnt b{font-size:15px;font-weight:800;letter-spacing:-.03em;margin-right:1px}
+  .dcard.d1 .dcnt b{color:#9d3443}
+  .dempty{grid-column:1/-1;margin:0;padding:9px 4px 10px;text-align:center;font-size:11.5px;font-weight:700;
+    color:var(--muted);line-height:1.5}
+  @media(max-width:500px){
+    .daily-head{padding:9px 12px 0}.daily-head h2{font-size:14px}
+    .daily-list{padding:7px 11px 10px;gap:5px}
+    .dcard{padding:6px 3px}
+    .dnick{font-size:12px}
+  }
   @media(max-width:500px){
     .wrap{padding-top:calc(10px + env(safe-area-inset-top))}
     .hd{min-height:157px;padding:15px 4%}
@@ -430,6 +472,19 @@
       </ol>
     </section>
   </header>
+
+  <!-- ───── 오늘의 순위 (일간) ───── -->
+  <section class="daily-panel" aria-labelledby="dailyTitle">
+    <div class="daily-head">
+      <h2 id="dailyTitle">오늘의 순위 <em class="dttl-em">TOP 3</em></h2>
+      <span class="dttl-side" id="dailyDate">오늘 포스팅 수 기준</span>
+    </div>
+    <ol class="daily-list" id="dailyRanks" data-n="3" aria-live="polite">
+      <li class="dcard d1"><span class="dtop"><span class="drank">1</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
+      <li class="dcard d2"><span class="dtop"><span class="drank">2</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
+      <li class="dcard d3"><span class="dtop"><span class="drank">3</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
+    </ol>
+  </section>
 
   <div id="banner" class="banner" hidden></div>
 
@@ -713,6 +768,11 @@ function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(
 function addDays(s, n){ const d = parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); }
 function dowOf(s){ return parseYmd(s).getDay(); }
 function todayStr(){ return ymd(new Date()); }
+/* 오늘의 순위는 기기 시간대와 상관없이 한국 시간(KST) 자정에 날짜가 바뀝니다 */
+function kstToday(){
+  const now = new Date();
+  return ymd(new Date(now.getTime() + (540 + now.getTimezoneOffset()) * 60000));
+}
 function monthStart(){ return (state.summary?.study?.start) || (FALLBACK_MONTH + '-01'); }
 function monthEnd(){ return (state.summary?.study?.end) || (FALLBACK_MONTH + '-31'); }
 function studyToday(){ return (state.summary && state.summary.study && state.summary.study.today) || todayStr(); }
@@ -1077,10 +1137,12 @@ async function loadSummary(){
     if (seq !== summarySeq) return;   // 내가 보낸 더 새로운 요청이 있으면 이 응답은 버린다
     state.summary = res;
     renderOverallRanks();
+    renderDailyRanks();
   } catch (e) {
     if (seq !== summarySeq) return;
     if (!state.summary) {
       renderOverallRanks(true);
+      renderDailyRanks(true);
       showBanner('⚠️ 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.<br><span style="font-weight:600">' + esc(e.message) + '</span>', true);
     }
   }
@@ -1154,6 +1216,7 @@ function renderAll(){
   renderBoard();
   renderReadingBoard();
   renderRank();
+  renderDailyRanks();
 }
 
 function meMember(){
@@ -1429,6 +1492,58 @@ function renderOverallRanks(unavailable = false){
     slot.querySelector('.leader-name').textContent = row ? row.nickname : (unavailable ? '조회 실패' : '아직 없어요');
     slot.querySelector('.leader-score').textContent = row ? row.total + '편' : '';
   });
+}
+
+/* --- 오늘의 순위(일간): 오늘 날짜의 포스팅 수 상위 3명 --- */
+/* 서버가 준 '오늘'(KST)이 있으면 그걸 쓰고, 없으면 기기에서 KST 날짜를 직접 계산 */
+function dailyDate(){
+  const t = state.summary && state.summary.study && state.summary.study.today;
+  return (t && /^\d{4}-\d{2}-\d{2}$/.test(t)) ? t : kstToday();
+}
+function dailyTop(){
+  const s = state.summary;
+  const date = dailyDate();
+  if (!s) return {date, rows: []};
+  const rows = (s.members || []).map(m => {
+    const dp = m.day_posts ? m.day_posts[date] : null;
+    // day_posts(그 날 제출한 포스팅 수, 순차 제출 합산)가 없을 때는 그 날 기록이 있으면 1편으로 본다
+    const count = (typeof dp === 'number' && dp >= 0) ? dp : (typesOfDay(m, date).length ? 1 : 0);
+    return {nickname: m.nickname, count, all: Number(m.total) || 0};
+  });
+  rows.sort((a,b) => (b.count - a.count) || (b.all - a.all) || a.nickname.localeCompare(b.nickname));
+  return {date, rows: rows.filter(r => r.count > 0).slice(0, 3)};
+}
+function renderDailyRanks(unavailable = false){
+  const list = document.getElementById('dailyRanks');
+  if (!list) return;
+  const {date, rows} = dailyTop();
+  const lbl = document.getElementById('dailyDate');
+  if (lbl) lbl.textContent = fmtMDW(date) + ' 포스팅 수 기준';
+  if (!state.summary) {          // 요약 오기 전에는 '집계 중…' 유지
+    if (unavailable) {
+      list.dataset.n = '1';
+      list.innerHTML = '<li class="dempty">오늘 순위를 불러오지 못했어요.</li>';
+    }
+    return;
+  }
+
+  const inRange = date >= monthStart() && date <= monthEnd();
+  const top = inRange ? rows : [];
+  if (!top.length) {
+    list.dataset.n = '1';
+    list.innerHTML = '<li class="dempty">' + (inRange
+      ? '오늘은 아직 올린 포스팅이 없어요 · 첫 칸을 채워 볼까요? 🎄'
+      : '오늘은 스터디 기간(12월) 밖이에요.') + '</li>';
+    return;
+  }
+  list.dataset.n = String(top.length);
+  list.innerHTML = top.map((r, i) =>
+    '<li class="dcard d' + (i+1) + '">' +
+      '<span class="dtop">' + (i === 0 ? '<span class="dcrown" aria-hidden="true">👑</span>' : '') +
+        '<span class="drank">' + (i+1) + '</span></span>' +
+      '<b class="dnick" title="' + esc(r.nickname) + '">' + esc(r.nickname) + '</b>' +
+      '<span class="dcnt"><b>' + r.count + '</b>편</span>' +
+    '</li>').join('');
 }
 
 function renderRank(){
