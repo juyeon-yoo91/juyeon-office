@@ -1683,8 +1683,36 @@ function renderFeedback(unavailable = false){
 
   const fb = feedbackSlotsFromSummary();
   const slots = fb ? (fb.slots || []) : [];
+  const formEl = $('#fbForm');
+  const linksTtl = $('.fb-links-ttl');
   if (badgeEl) badgeEl.textContent = fb && fb.round ? `${fb.round}바퀴 · 매일 2명` : '매일 2명';
   if (dateEl && fb && fb.date) dateEl.textContent = fmtMDW(fb.date);
+
+  if (fb && fb.started === false) {
+    const startLbl = fb.start_date ? fmtMDW(fb.start_date) : '내일';
+    if (dateEl) dateEl.textContent = `${startLbl} 시작`;
+    const nextSlots = fb.next_slots || [];
+    if (nextSlots.length) {
+      dutiesEl.innerHTML = nextSlots.map(s => {
+        const meta = s.rank ? `전체 ${s.rank}위 · ${s.total}편` : `총 ${s.total || 0}편`;
+        return `<div class="fb-duty">
+          <div class="fb-duty-info">
+            <span class="fb-duty-name">${esc(s.nickname)}</span>
+            <span class="fb-duty-meta">${meta}</span>
+          </div>
+          <span class="fb-pill wait">내일 대상</span>
+        </div>`;
+      }).join('');
+    } else {
+      dutiesEl.innerHTML = `<div class="fb-empty">💌 ${esc(startLbl)}부터 매일 2명씩 시작해요!</div>`;
+    }
+    if (formEl) formEl.hidden = true;
+    if (skipEl) skipEl.hidden = true;
+    if (linksTtl) linksTtl.hidden = true;
+    linksEl.innerHTML = `<div class="fb-empty">내일(${esc(startLbl)})부터 피드백 받을 글 링크가 여기에 올라와요.</div>`;
+    return;
+  }
+  if (linksTtl) linksTtl.hidden = false;
 
   if (!slots.length) {
     dutiesEl.innerHTML = '<div class="fb-empty">아직 글을 1편 이상 올린 분이 없어요.</div>';
@@ -1710,7 +1738,6 @@ function renderFeedback(unavailable = false){
     </div>`;
   }).join('');
 
-  const formEl = $('#fbForm');
   if (inputEl && btnEl) {
     if (mySlot) {
       if (formEl) formEl.hidden = false;
