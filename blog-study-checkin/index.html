@@ -1751,7 +1751,7 @@ function renderFeedback(unavailable = false){
   const formEl = $('#fbForm');
   const linksTtl = $('.fb-links-ttl');
   if (badgeEl) badgeEl.textContent = fb && fb.round ? `${fb.round}바퀴 · 매일 2명` : '매일 2명';
-  if (dateEl && fb && fb.date) dateEl.textContent = fmtMDW(fb.date);
+  if (dateEl && fb && fb.date) dateEl.textContent = `${fmtMDW(fb.date)} · ~새벽 2시`;
 
   if (fb && fb.started === false) {
     const startLbl = fb.start_date ? fmtMDW(fb.start_date) : '내일';
