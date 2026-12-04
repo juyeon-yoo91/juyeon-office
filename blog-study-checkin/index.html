@@ -365,26 +365,31 @@
     background-image:linear-gradient(90deg,rgba(128,169,164,.055) 50%,transparent 50%),linear-gradient(rgba(128,169,164,.055) 50%,transparent 50%);
     background-size:24px 24px;
   }
-  .wrap{max-width:720px;padding-top:calc(18px + env(safe-area-inset-top))}
-  .holiday-head{overflow:hidden;border:1px solid #d9cdbc;border-radius:20px;background:var(--card);box-shadow:var(--shadow);margin-bottom:14px}
-  .hd{position:relative;isolation:isolate;text-align:left;padding:24px 5%;min-height:205px;display:flex;align-items:center;background:var(--cocoa);color:#fff6df}
+  .wrap{max-width:720px;padding-top:calc(12px + env(safe-area-inset-top))}
+  .holiday-head{overflow:hidden;border:1px solid #d9cdbc;border-radius:16px;background:var(--card);box-shadow:var(--shadow);margin-bottom:8px}
+  .hd{position:relative;isolation:isolate;text-align:left;padding:12px 16px;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cocoa);color:#fff6df}
   .hd::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(ellipse,#eccd9e 1px,transparent 1.6px),radial-gradient(ellipse,#8fbfc2 1.2px,transparent 1.8px);background-position:10px 17px,36px 28px;background-size:65px 58px,83px 76px;opacity:.44}
-  .hero-copy{width:52%;position:relative}
-  .study-name{margin:0 0 10px;color:#bce3df;font-size:12px;font-weight:800;letter-spacing:.1em}
-  .hd h1{font-family:"Batang","AppleMyungjo","Nanum Myeongjo",serif;font-weight:700;letter-spacing:-.065em;font-size:clamp(32px,6vw,48px);line-height:1.1}
-  .hd h1 span{display:block}
-  .hd .sub{color:#f3dec9;font-size:12px;line-height:1.6;margin-top:12px}
-  .holiday-art{position:absolute;right:0;top:0;height:100%;width:49%;object-fit:cover;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 12%);}
-  .leader-panel{border-top:5px solid transparent;border-image:repeating-linear-gradient(120deg,#ae4851 0 10px,#f8ecda 10px 20px,#83b5b3 20px 30px,#f8ecda 30px 40px) 5}
-  .leader-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:15px 20px 10px}
-  .leader-heading h2{font-size:17px;margin:0;letter-spacing:-.045em}
-  .leader-heading span{font-size:11px;color:var(--muted)}
+  .hero-copy{width:68%;position:relative;z-index:1}
+  .study-name{margin:0 0 3px;color:#bce3df;font-size:10px;font-weight:800;letter-spacing:.08em}
+  .hd h1{font-family:"Batang","AppleMyungjo","Nanum Myeongjo",serif;font-weight:700;letter-spacing:-.05em;font-size:clamp(19px,4.5vw,25px);line-height:1.15;margin:0}
+  .hd h1 span{display:inline}
+  .hd .sub{color:#f3dec9;font-size:10.5px;line-height:1.4;margin-top:3px}
+  .holiday-art{position:absolute;right:0;top:0;height:100%;width:36%;object-fit:cover;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 18%);}
+  .top-auth-btn{position:relative;z-index:2;flex:0 0 auto;border:1px solid rgba(255,246,223,.35);background:rgba(47,42,36,.58);color:#fff6df;
+    font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px);white-space:nowrap}
+  .top-tabs{margin:0 0 9px !important}
+  .top-tabs .tab{font-size:12.5px;padding:9px 4px}
+  .home-rank-card{overflow:hidden;border:1px solid #d9cdbc;border-radius:16px;background:var(--card);box-shadow:var(--shadow);margin-bottom:9px}
+  .leader-panel{border-top:4px solid transparent;border-image:repeating-linear-gradient(120deg,#ae4851 0 10px,#f8ecda 10px 20px,#83b5b3 20px 30px,#f8ecda 30px 40px) 4}
+  .leader-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:9px 14px 4px}
+  .leader-heading h2{font-size:14px;margin:0;letter-spacing:-.045em}
+  .leader-heading span{font-size:10.5px;color:var(--muted)}
 
-  .leaders,.podium.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:0;list-style:none;margin:0;padding:8px 5% 0;background:linear-gradient(transparent,#f7efe0)}
-  .leader{--height:66px;--paper:#b8d9cd;--ink-step:#2a534b;grid-row:1;grid-column:2;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0}
-  .leader:nth-child(2){--height:49px;--paper:#c9e4e8;--ink-step:#355c66;grid-column:1}
-  .leader:nth-child(3){--height:35px;--paper:#edc2b6;--ink-step:#723e36;grid-column:3}
-  .leader-name{font-size:15px;line-height:1.3;padding:0 3px;overflow-wrap:anywhere}
+  .leaders,.podium.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:0;list-style:none;margin:0;padding:4px 4% 0;background:linear-gradient(transparent,#f7efe0)}
+  .leader{--height:42px;--paper:#b8d9cd;--ink-step:#2a534b;grid-row:1;grid-column:2;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0}
+  .leader:nth-child(2){--height:32px;--paper:#c9e4e8;--ink-step:#355c66;grid-column:1}
+  .leader:nth-child(3){--height:22px;--paper:#edc2b6;--ink-step:#723e36;grid-column:3}
+  .leader-name{font-size:13px;line-height:1.25;padding:0 3px;overflow-wrap:anywhere}
   .leader-score{min-height:19px;font-size:11px;color:var(--ink2);padding:1px 2px 3px;line-height:1.32;text-align:center;text-wrap:balance;word-break:keep-all;max-width:100%;}
   .leader-rank{order:1;display:grid;place-items:center;width:100%;height:var(--height);font:bold 24px Georgia,serif;color:var(--ink-step);background-color:var(--paper);background-image:repeating-linear-gradient(0deg,transparent 0 7px,#fff3 7px 14px),repeating-linear-gradient(90deg,transparent 0 7px,#fff3 7px 14px);border-top:3px solid var(--ink-step);border-radius:5px 5px 0 0}
   .leader:first-child .leader-name::before{content:"★";display:block;color:#a23d49;font:16px Georgia,serif}
@@ -398,10 +403,9 @@
   .bookbar i{background:#51877e}
   button:focus-visible,input:focus-visible{outline:3px solid #427b7b;outline-offset:2px}
 
-  /* 오늘의 순위 (일간 랭킹) — 월간 시상대 바로 아래, 프로필 카드 위 */
-  .daily-panel{margin:0 0 12px;background:var(--card);border:1px solid #ded3c2;border-radius:16px;
-    box-shadow:var(--shadow);overflow:hidden}
-  .daily-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 13px 0}
+  /* 오늘의 순위 (일간 랭킹) — 12월 전체 순위 바로 아래에 합쳐서 표시 */
+  .daily-panel{margin:0;border-top:1px solid #ebe2d4;background:var(--card);overflow:hidden}
+  .daily-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 13px 0}
   .daily-head h2{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.045em;color:var(--ink);display:flex;align-items:center;gap:5px}
   .daily-head h2 .dttl-em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:0;color:#fffdf6;
     background:var(--berry);border-radius:999px;padding:2px 5px;line-height:1.3}
@@ -465,10 +469,14 @@
   .fb-pill.wait{background:#efe7da;color:#7a6c5a}
   .fb-pill.done{background:#dff1e6;color:#23613c}
   .fb-form{display:flex;gap:6px;align-items:center;margin-bottom:4px}
-  .fb-form input{flex:1;min-width:0;height:38px;padding:0 11px;border-radius:11px;border:1px solid #d9cebe;
-    background:#fffdf9;font-size:13px;color:var(--ink);font-family:inherit}
+  .fb-form input{flex:1;min-width:0;height:36px;padding:0 10px;border-radius:10px;border:1px solid #d9cebe;
+    background:#fffdf9;font-size:12.5px;color:var(--ink);font-family:inherit}
   .fb-form input:disabled{background:#f4efe6;color:var(--muted)}
-  .fb-form .btn{height:38px;padding:0 13px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
+  .fb-form .btn{height:36px;padding:0 11px;font-size:12px;white-space:nowrap;flex:0 0 auto}
+  .fb-skip-btn{height:36px;padding:0 10px;font-size:11.5px;font-weight:800;border-radius:10px;border:1px solid #d8c8b4;
+    background:#f8f2e7;color:var(--ink2);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .fb-skip-btn:hover{background:#efe5d5}
+  .fb-skip-btn:disabled{opacity:.5;cursor:default}
   .fb-msg{margin:3px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted);min-height:16px}
   .fb-msg.err{color:var(--danger)}
   .fb-msg.ok{color:#23613c}
@@ -494,11 +502,11 @@
     .wrap{padding-top:calc(10px + env(safe-area-inset-top))}
     .hd{min-height:157px;padding:15px 4%}
     .hd h1{font-size:clamp(27px,7.2vw,35px)}
-    .hd .sub{font-size:10.5px;margin-top:8px}
-    .study-name{font-size:10px;margin-bottom:7px}
-    .holiday-art{object-fit:contain;background:var(--cocoa)}
-    .leader-heading{margin:12px 13px 8px}.leader-heading h2{font-size:15px}
-    .leaders{padding:4px 4% 0}.leader-name{font-size:14px}
+    .hd .sub{font-size:10px;margin-top:2px}
+    .study-name{font-size:9.5px;margin-bottom:2px}
+    .holiday-art{object-fit:cover;background:var(--cocoa)}
+    .leader-heading{margin:8px 12px 4px}.leader-heading h2{font-size:14px}
+    .leaders{padding:2px 4% 0}.leader-name{font-size:13px}
   }
 </style>
 </head>
@@ -511,54 +519,69 @@
       <div class="hero-copy">
         <p class="study-name">케넨 으쌰으쌰반</p>
         <h1>12월 블로그<span>스터디</span></h1>
-        <p class="sub">포스팅 체크 · 출석부 · 독서 기록</p>
+        <p class="sub">순위·피드백 · 포스팅 체크 · 출석부</p>
       </div>
+      <button type="button" class="top-auth-btn" id="topAuthBtn">로그인</button>
     </div>
-    <section class="leader-panel" aria-labelledby="overallTitle">
-      <div class="leader-heading"><h2 id="overallTitle">12월 전체 순위</h2><span>누적 포스팅 수 기준</span></div>
-      <ol id="overallRanks" class="leaders" aria-live="polite">
-        <li class="leader"><span class="leader-rank">1등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
-        <li class="leader"><span class="leader-rank">2등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
-        <li class="leader"><span class="leader-rank">3등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
-      </ol>
-    </section>
   </header>
 
-  <!-- ───── 오늘의 순위 (일간) ───── -->
-  <section class="daily-panel" aria-labelledby="dailyTitle">
-    <div class="daily-head">
-      <h2 id="dailyTitle">오늘의 순위 <em class="dttl-em">TOP 3</em></h2>
-      <span class="dttl-side" id="dailyDate">오늘 포스팅 수 기준</span>
-    </div>
-    <ol class="daily-list" id="dailyRanks" data-n="3" aria-live="polite">
-      <li class="dcard d1"><span class="dtop"><span class="drank">1</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
-      <li class="dcard d2"><span class="dtop"><span class="drank">2</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
-      <li class="dcard d3"><span class="dtop"><span class="drank">3</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
-    </ol>
-  </section>
-
-  <!-- ───── 오늘의 피드백 (매일 2명 순환) ───── -->
-  <section class="feedback-panel" id="feedbackPanel" aria-labelledby="feedbackTitle">
-    <div class="fb-head">
-      <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">매일 2명</em></h2>
-      <span class="fb-side" id="fbDateLbl">전체 순위 순환</span>
-    </div>
-    <div class="fb-duties" id="fbDuties">
-      <div class="fb-empty">오늘 피드백 대상자 확인 중…</div>
-    </div>
-    <div class="fb-form" id="fbForm">
-      <input id="fbUrlInput" type="url" inputmode="url" placeholder="오늘 피드백 받을 블로그 글 링크를 붙여넣어 주세요 (https://...)">
-      <button class="btn gold" id="btnFbSubmit" type="button">링크 제출</button>
-    </div>
-    <p class="fb-msg" id="fbMsg"></p>
-    <div class="fb-links-ttl">🔗 오늘의 피드백 대상 블로그 글</div>
-    <div class="fb-links" id="fbLinks">
-      <div class="fb-empty">제출된 링크를 불러오는 중…</div>
-    </div>
-  </section>
+  <div class="tabs top-tabs">
+    <button class="tab on" data-tab="home">🏆 순위·피드백</button>
+    <button class="tab" data-tab="checkin">✍️ 체크</button>
+    <button class="tab" data-tab="board">🗓️ 출석부</button>
+    <button class="tab" data-tab="rank">👑 주간랭킹</button>
+  </div>
 
   <div id="banner" class="banner" hidden></div>
 
+  <!-- ───── 탭 1: 순위 + 오늘의 피드백 (기본 첫 화면) ───── -->
+  <section id="tab-home">
+    <div class="home-rank-card">
+      <section class="leader-panel" aria-labelledby="overallTitle">
+        <div class="leader-heading"><h2 id="overallTitle">12월 전체 순위</h2><span>누적 포스팅 수 기준</span></div>
+        <ol id="overallRanks" class="leaders" aria-live="polite">
+          <li class="leader"><span class="leader-rank">1등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
+          <li class="leader"><span class="leader-rank">2등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
+          <li class="leader"><span class="leader-rank">3등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
+        </ol>
+      </section>
+
+      <section class="daily-panel" aria-labelledby="dailyTitle">
+        <div class="daily-head">
+          <h2 id="dailyTitle">오늘의 순위 <em class="dttl-em">TOP 3</em></h2>
+          <span class="dttl-side" id="dailyDate">오늘 포스팅 수 기준</span>
+        </div>
+        <ol class="daily-list" id="dailyRanks" data-n="3" aria-live="polite">
+          <li class="dcard d1"><span class="dtop"><span class="drank">1</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
+          <li class="dcard d2"><span class="dtop"><span class="drank">2</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
+          <li class="dcard d3"><span class="dtop"><span class="drank">3</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
+        </ol>
+      </section>
+    </div>
+
+    <section class="feedback-panel" id="feedbackPanel" aria-labelledby="feedbackTitle">
+      <div class="fb-head">
+        <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">매일 2명</em></h2>
+        <span class="fb-side" id="fbDateLbl">전체 순위 순환</span>
+      </div>
+      <div class="fb-duties" id="fbDuties">
+        <div class="fb-empty">오늘 피드백 대상자 확인 중…</div>
+      </div>
+      <div class="fb-form" id="fbForm">
+        <input id="fbUrlInput" type="url" inputmode="url" placeholder="오늘 피드백 받을 블로그 글 링크 (https://...)">
+        <button class="btn gold" id="btnFbSubmit" type="button">링크 제출</button>
+        <button class="fb-skip-btn" id="btnFbSkip" type="button" hidden>차례 넘기기</button>
+      </div>
+      <p class="fb-msg" id="fbMsg"></p>
+      <div class="fb-links-ttl">🔗 오늘의 피드백 대상 블로그 글</div>
+      <div class="fb-links" id="fbLinks">
+        <div class="fb-empty">제출된 링크를 불러오는 중…</div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ───── 탭 2: 로그인 / 포스팅 체크 ───── -->
+  <section id="tab-checkin" hidden>
   <!-- ───── 로그인 / 가입 ───── -->
   <section id="authView" hidden>
     <div class="card">
@@ -626,14 +649,8 @@
       <button class="btn ghost mini" id="btnLogout">로그아웃</button>
     </div>
 
-    <div class="tabs">
-      <button class="tab on" data-tab="checkin">✍️ 포스팅 체크</button>
-      <button class="tab" data-tab="board">🗓️ 전체 출석부</button>
-      <button class="tab" data-tab="rank">👑 왕관 랭킹</button>
-    </div>
-
     <!-- 포스팅 체크 -->
-    <section id="tab-checkin">
+    <div>
       <div class="card">
         <div class="sectTitle" style="margin-top:0">
           <h2>오늘의 포스팅</h2>
@@ -725,7 +742,9 @@
       <p class="gridnote" style="text-align:center;border:0;padding-top:12px">
         체크는 스터디원 모두에게 바로 보여요 · 하루에 여러 번 올려도 합쳐서 집계돼요
       </p>
-    </section>
+    </div>
+  </section>
+  </section>
 
     <!-- 전체 출석부 -->
     <section id="tab-board" hidden>
@@ -759,7 +778,7 @@
       </div>
       <div class="rboardwrap" id="readingBoard"></div>
       <p class="gridnote" style="text-align:center;border:0;padding-top:10px">
-        케넨 책 528p = 100% · 진도는 ‘✍️ 포스팅 체크’에서 저장해요
+        케넨 책 528p = 100% · 진도는 ‘✍️ 체크’에서 저장해요
       </p>
     </section>
 
@@ -784,7 +803,6 @@
       </div>
       <p class="gridnote" style="text-align:center;border:0;padding-top:10px" id="rankNote"></p>
     </section>
-  </section>
 
   <footer>
     <b>12월 블로그 스터디 포스팅 체크</b><br>
@@ -820,7 +838,7 @@ const state = {
   me: null,            // {nickname, blogUrl}
   pin: '',
   summary: null,
-  tab: 'checkin',
+  tab: 'home',
   date: '',
   types: [],           // 이번에 추가할 체크 항목
   items: [],           // 이 날 내가 올린 포스팅 (한 건 = 한 행)
@@ -1177,6 +1195,8 @@ async function boot(){
 async function enterApp(silent){
   $('#authView').hidden = true;
   $('#appView').hidden = false;
+  const topBtn = $('#topAuthBtn');
+  if (topBtn) topBtn.textContent = state.me.nickname;
   $('#whoName').textContent = state.me.nickname;
   const myBlog = (state.me.blogUrl || '').replace(/\/+$/, '');
   $('#whoBlog').textContent = (!myBlog || myBlog === BLOG_PLACEHOLDER) ? '블로그 주소 없음' : myBlog;
@@ -1643,6 +1663,7 @@ function renderFeedback(unavailable = false){
   const linksEl = $('#fbLinks');
   const inputEl = $('#fbUrlInput');
   const btnEl = $('#btnFbSubmit');
+  const skipEl = $('#btnFbSkip');
   const msgEl = $('#fbMsg');
   const badgeEl = $('#fbRoundBadge');
   const dateEl = $('#fbDateLbl');
@@ -1689,17 +1710,20 @@ function renderFeedback(unavailable = false){
     if (mySlot) {
       inputEl.disabled = false;
       btnEl.disabled = false;
+      if (skipEl) { skipEl.hidden = false; skipEl.disabled = false; }
       if (document.activeElement !== inputEl) inputEl.value = mySlot.post_url || '';
       inputEl.placeholder = '피드백 받을 내 블로그 글 링크 (https://...)';
       btnEl.textContent = mySlot.post_url ? '링크 수정' : '링크 제출';
     } else if (!state.me) {
       inputEl.disabled = false;
       btnEl.disabled = false;
+      if (skipEl) skipEl.hidden = true;
       inputEl.placeholder = '오늘 대상자로 로그인 후 링크를 넣어 주세요';
       btnEl.textContent = '링크 제출';
     } else {
       inputEl.disabled = true;
       btnEl.disabled = true;
+      if (skipEl) skipEl.hidden = true;
       inputEl.value = '';
       inputEl.placeholder = `오늘은 ${slots.map(s => s.nickname).join(' · ')}님 차례예요`;
       btnEl.textContent = '내 차례 대기';
@@ -1736,9 +1760,8 @@ function renderFeedback(unavailable = false){
     if (!state.me) {
       msg.className = 'fb-msg err';
       msg.dataset.sticky = '1';
-      msg.textContent = '아래에서 오늘 피드백 대상자 닉네임으로 먼저 로그인해 주세요!';
-      const auth = document.getElementById('authView');
-      if (auth && !auth.hidden) auth.scrollIntoView({behavior:'smooth', block:'center'});
+      msg.textContent = '‘✍️ 체크’ 탭에서 오늘 대상자 닉네임으로 먼저 로그인해 주세요!';
+      switchTab('checkin');
       const lgNick = document.getElementById('lgNick');
       if (lgNick) setTimeout(() => lgNick.focus(), 250);
       return;
@@ -1935,16 +1958,66 @@ $('#btnJoin').addEventListener('click', async () => {
 $('#btnLogout').addEventListener('click', () => {
   clearMe(); state.me = null; state.pin = '';
   $('#appView').hidden = true; $('#authView').hidden = false;
+  const topBtn = $('#topAuthBtn');
+  if (topBtn) topBtn.textContent = '로그인';
+  renderFeedback();
 });
 
 /* ───────────── 이벤트: 탭 ───────────── */
-$$('.tab').forEach(b => b.addEventListener('click', () => {
-  state.tab = b.dataset.tab;
-  $$('.tab').forEach(x => x.classList.toggle('on', x === b));
-  ['checkin','board','rank'].forEach(t => { $('#tab-' + t).hidden = (t !== state.tab); });
-  if (state.tab === 'board') { renderBoard(); renderReadingBoard(); }
-  if (state.tab === 'rank') renderRank();
-}));
+function switchTab(tab){
+  state.tab = tab;
+  $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+  ['home','checkin','board','rank'].forEach(t => { $('#tab-' + t).hidden = (t !== tab); });
+  if (tab === 'board') { renderBoard(); renderReadingBoard(); }
+  if (tab === 'rank') renderRank();
+}
+
+$$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+if ($('#topAuthBtn')) {
+  $('#topAuthBtn').addEventListener('click', () => {
+    switchTab('checkin');
+    if (!state.me && $('#lgNick')) setTimeout(() => $('#lgNick').focus(), 200);
+  });
+}
+
+(function bindFeedbackSkip(){
+  const skipBtn = document.getElementById('btnFbSkip');
+  const msg = document.getElementById('fbMsg');
+  if (!skipBtn || !msg) return;
+  skipBtn.addEventListener('click', async () => {
+    if (!state.me) return;
+    if (!confirm('오늘 피드백 차례를 다음 순위 분께 넘길까요?')) return;
+    const fb = feedbackSlotsFromSummary();
+    skipBtn.disabled = true;
+    msg.className = 'fb-msg';
+    msg.dataset.sticky = '1';
+    msg.textContent = '다음 순위 분께 차례 넘기는 중…';
+    try {
+      const res = await api('skip_feedback', {
+        nickname: state.me.nickname,
+        pin: state.pin,
+        date: fb ? fb.date : studyToday(),
+      });
+      if (!res.ok) {
+        msg.className = 'fb-msg err';
+        msg.textContent = res.message || '차례를 넘기지 못했어요.';
+        return;
+      }
+      if (state.summary && res.feedback) state.summary.feedback = res.feedback;
+      msg.className = 'fb-msg ok';
+      msg.textContent = '다음 순위 분께 차례를 넘겼어요!';
+      delete msg.dataset.sticky;
+      renderFeedback();
+      toast('차례를 다음 분께 넘겼어요 💌');
+    } catch (e) {
+      msg.className = 'fb-msg err';
+      msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
+    } finally {
+      skipBtn.disabled = false;
+    }
+  });
+})();
 
 /* ───────────── 이벤트: 포스팅 체크 ───────────── */
 $('#dateInput').addEventListener('change', async () => {
