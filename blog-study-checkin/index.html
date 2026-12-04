@@ -493,6 +493,43 @@
   .fb-link-url{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .fb-link-go{flex:0 0 auto;font-size:11px;font-weight:800;color:#fffdf6;background:var(--ink);
     padding:4px 9px;border-radius:8px;white-space:nowrap}
+  .fb-link-item{display:flex;flex-direction:column;gap:4px}
+  .fb-cmt-toggle{align-self:flex-start;border:1px solid #e2d7c5;background:#faf5eb;color:var(--ink2);
+    font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .fb-cmt-toggle:hover{border-color:#b88642}
+  .fb-cmt-box{background:#faf6ee;border:1px solid #e5dccd;border-radius:11px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+  .fb-cmt-list{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto}
+  .fb-cmt-row{background:#fffdf8;border:1px solid #ede4d5;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.45;color:var(--ink)}
+  .fb-cmt-meta{font-size:10px;color:var(--muted);margin-bottom:2px;display:flex;justify-content:space-between}
+  .fb-cmt-empty{font-size:11.5px;color:var(--muted);text-align:center;padding:4px 0}
+  .fb-cmt-form{display:flex;gap:6px;align-items:flex-end}
+  .fb-cmt-input{flex:1;min-width:0;min-height:36px;max-height:90px;padding:7px 9px;border-radius:9px;border:1px solid #dccfb8;
+    background:#fff;font:inherit;font-size:12px;color:var(--ink);resize:vertical}
+  .fb-cmt-btn{flex:0 0 auto;padding:8px 11px;border-radius:9px;border:0;background:var(--pine);color:#fff;
+    font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .fb-cmt-btn:disabled{opacity:.5;cursor:not-allowed}
+  .fb-cmt-login{font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}
+  .fb-cmt-login button{border:1px solid #d5c8b3;background:#fff;color:var(--ink);font:inherit;font-size:11px;font-weight:700;padding:4px 9px;border-radius:7px;cursor:pointer}
+  .res-hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .res-hero h2{margin:0;font-size:14.5px;color:var(--ink)}
+  .res-hero p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .res-count{flex:0 0 auto;background:#efe6d5;color:var(--ink);font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .res-list{display:flex;flex-direction:column;gap:8px}
+  .res-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .res-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .res-week{font-size:10.5px;font-weight:800;color:var(--pine);background:#e7f0ec;padding:2px 8px;border-radius:999px}
+  .res-date{font-size:10.5px;color:var(--muted)}
+  .res-title{font-size:14px;font-weight:800;color:var(--ink);margin:0}
+  .res-summary{font-size:12.5px;line-height:1.55;color:var(--ink2);white-space:pre-line}
+  .res-link{align-self:flex-start;text-decoration:none;font-size:11.5px;font-weight:800;color:#fffdf6;background:var(--ink);padding:6px 11px;border-radius:9px}
+  .res-admin-bar{margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+  .res-add-btn{align-self:flex-start;border:1px solid #d5c8b3;background:#fffdf8;color:var(--ink);font:inherit;font-size:12px;font-weight:800;padding:7px 12px;border-radius:10px;cursor:pointer}
+  .res-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+  .res-form input,.res-form textarea{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid #dccfb8;background:#fff;font:inherit;font-size:12.5px;color:var(--ink)}
+  .res-form textarea{min-height:66px;resize:vertical}
+  .res-form-row{display:flex;gap:6px;justify-content:flex-end}
+  .res-del-btn{border:0;background:transparent;color:#b44;font:inherit;font-size:11px;font-weight:700;cursor:pointer;padding:2px 4px}
   .fb-empty{grid-column:1/-1;font-size:11.5px;color:var(--muted);text-align:center;padding:6px 0}
   @media(max-width:500px){
     .daily-head{padding:6px 11px 0}.daily-head h2{font-size:13.5px}
@@ -510,7 +547,7 @@
     .holiday-art{object-fit:cover;background:var(--cocoa)}
     .leader-heading{margin:6px 11px 2px}.leader-heading h2{font-size:13.5px}
     .leaders{padding:2px 4% 0}.leader-name{font-size:12px}
-    .top-tabs .tab{font-size:11px;letter-spacing:-0.05em;padding:7px 2px}
+    .top-tabs .tab{font-size:10.5px;letter-spacing:-0.06em;padding:7px 2px}
   }
 </style>
 </head>
@@ -533,7 +570,8 @@
     <button class="tab on" data-tab="home">🏆 순위·피드백</button>
     <button class="tab" data-tab="checkin">✍️ 체크</button>
     <button class="tab" data-tab="board">🗓️ 출석부</button>
-    <button class="tab" data-tab="rank">👑 주간랭킹</button>
+    <button class="tab" data-tab="rank">👑 주간</button>
+    <button class="tab" data-tab="resources">📚 자료실</button>
   </div>
 
   <div id="banner" class="banner" hidden></div>
@@ -808,6 +846,31 @@
       <p class="gridnote" style="text-align:center;border:0;padding-top:10px" id="rankNote"></p>
     </section>
 
+    <!-- 자료실 -->
+    <section id="tab-resources" hidden>
+      <div class="res-hero">
+        <div>
+          <h2>📚 주간 피드백 자료실</h2>
+          <p>모인 익명 피드백을 주 1회 정리해 여기에 배포해요</p>
+        </div>
+        <span class="res-count" id="resWeekCount">이번 주 0건</span>
+      </div>
+      <div class="res-admin-bar" id="resAdminBar" hidden>
+        <button type="button" class="res-add-btn" id="btnResToggle">+ 자료 올리기 (운영자)</button>
+        <div class="res-form" id="resForm" hidden>
+          <input type="text" id="resTitleInput" placeholder="제목 (예: 단톡방 공유 · 12월 홈판 제목 꿀팁)" maxlength="100">
+          <input type="text" id="resCatInput" placeholder="분류 (비우면 '단톡 공유')" maxlength="30">
+          <input type="url" id="resUrlInput" placeholder="링크 주소 https://... (선택)">
+          <textarea id="resBodyInput" placeholder="메모나 설명 (선택)" maxlength="2000"></textarea>
+          <div class="res-form-row">
+            <button type="button" class="btn ghost mini" id="btnResCancel">취소</button>
+            <button type="button" class="btn dark mini" id="btnResSubmit">자료실에 등록</button>
+          </div>
+        </div>
+      </div>
+      <div class="res-list" id="resList"></div>
+    </section>
+
   <footer>
     <b>12월 블로그 스터디 포스팅 체크</b><br>
     아이폰은 공유 → <b>홈 화면에 추가</b> 하면 앱처럼 열려요
@@ -851,6 +914,7 @@ const state = {
   weekOffset: 0,
   busy: false,
   book: {hasBook:'N', page:0, total:BOOK_TOTAL_PAGES, updatedAt:''},
+  openCommentSlots: {},
   demo: !SCRIPT_URL || new URLSearchParams(location.search).has('demo'),
 };
 
@@ -1234,6 +1298,7 @@ async function loadSummary(){
     renderOverallRanks();
     renderDailyRanks();
     renderFeedback();
+    renderResources();
   } catch (e) {
     if (seq !== summarySeq) return;
     if (!state.summary) {
@@ -1764,13 +1829,40 @@ function renderFeedback(unavailable = false){
   linksEl.innerHTML = slots.map(s => {
     if (s.post_url) {
       const tm = itemTimeOf(s.updated_at);
-      return `<a class="fb-link-card" href="${esc(s.post_url)}" target="_blank" rel="noopener">
-        <div class="fb-link-left">
-          <span class="fb-link-nick">📝 ${esc(s.nickname)}님의 오늘의 글</span>
-          <span class="fb-link-url">${esc(shortUrl(s.post_url))}${tm ? ' · ' + tm : ''}</span>
+      const cmts = Array.isArray(s.comments) ? s.comments : [];
+      const isOpen = !!state.openCommentSlots[s.slot];
+      const cmtListHtml = cmts.length
+        ? cmts.map(c => {
+            const ctm = itemTimeOf(c.created_at);
+            return `<div class="fb-cmt-row">
+              <div class="fb-cmt-meta"><span>익명 스터디원</span><span>${ctm || ''}</span></div>
+              <div>${esc(c.comment)}</div>
+            </div>`;
+          }).join('')
+        : `<div class="fb-cmt-empty">아직 달린 익명 피드백이 없어요. 첫 피드백을 남겨 보세요!</div>`;
+      const formHtml = state.me
+        ? `<div class="fb-cmt-form" data-slot="${s.slot}">
+            <textarea class="fb-cmt-input" placeholder="좋았던 점, 아쉬운 점 등을 익명으로 남겨 주세요 (닉네임 비공개)"></textarea>
+            <button type="button" class="fb-cmt-btn" data-slot="${s.slot}">익명 등록</button>
+          </div>`
+        : `<div class="fb-cmt-login">
+            <span>로그인한 스터디원만 익명 피드백을 남길 수 있어요</span>
+            <button type="button" class="fb-cmt-go-login">로그인</button>
+          </div>`;
+      return `<div class="fb-link-item">
+        <a class="fb-link-card" href="${esc(s.post_url)}" target="_blank" rel="noopener">
+          <div class="fb-link-left">
+            <span class="fb-link-nick">📝 ${esc(s.nickname)}님의 오늘의 글</span>
+            <span class="fb-link-url">${esc(shortUrl(s.post_url))}${tm ? ' · ' + tm : ''}</span>
+          </div>
+          <span class="fb-link-go">보러가기 ↗</span>
+        </a>
+        <button type="button" class="fb-cmt-toggle" data-slot="${s.slot}">💬 익명 피드백 <b>${cmts.length}</b>개 · ${isOpen ? '접기 ▲' : '남기기/보기 ▼'}</button>
+        <div class="fb-cmt-box" ${isOpen ? '' : 'hidden'}>
+          <div class="fb-cmt-list">${cmtListHtml}</div>
+          ${formHtml}
         </div>
-        <span class="fb-link-go">보러가기 ↗</span>
-      </a>`;
+      </div>`;
     }
     return `<div class="fb-link-card empty">
       <div class="fb-link-left">
@@ -1780,6 +1872,185 @@ function renderFeedback(unavailable = false){
     </div>`;
   }).join('');
 }
+
+(function bindFeedbackComments(){
+  const linksEl = document.getElementById('fbLinks');
+  if (!linksEl) return;
+  linksEl.addEventListener('click', async (e) => {
+    const tgl = e.target.closest('.fb-cmt-toggle');
+    if (tgl) {
+      const slot = Number(tgl.dataset.slot);
+      state.openCommentSlots[slot] = !state.openCommentSlots[slot];
+      renderFeedback();
+      return;
+    }
+    if (e.target.closest('.fb-cmt-go-login')) {
+      switchTab('checkin');
+      if ($('#lgNick')) setTimeout(() => $('#lgNick').focus(), 200);
+      return;
+    }
+    const btn = e.target.closest('.fb-cmt-btn');
+    if (!btn || !state.me) return;
+    const slot = Number(btn.dataset.slot);
+    const wrap = btn.closest('.fb-cmt-form');
+    const ta = wrap ? wrap.querySelector('.fb-cmt-input') : null;
+    const comment = ta ? ta.value.trim() : '';
+    if (!comment) { toast('피드백 내용을 입력해 주세요!'); return; }
+    const fb = feedbackSlotsFromSummary();
+    btn.disabled = true;
+    try {
+      const res = await api('add_feedback_comment', {
+        nickname: state.me.nickname,
+        pin: state.pin,
+        date: fb ? fb.date : studyToday(),
+        slot: String(slot),
+        comment,
+      });
+      if (!res.ok) {
+        toast(res.message || '익명 피드백을 남기지 못했어요.');
+        return;
+      }
+      if (ta) ta.value = '';
+      toast('익명 피드백을 남겼어요! 💬');
+      await loadSummary(true);
+    } catch (err) {
+      toast('연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+
+const ADMIN_NICKS = ['마솜', '제이', '유주연'];
+function isAdminMe(){
+  return !!(state.me && ADMIN_NICKS.some(n => n.toLowerCase() === state.me.nickname.trim().toLowerCase()));
+}
+
+function renderResources(){
+  const countEl = $('#resWeekCount');
+  const listEl = $('#resList');
+  const adminBar = $('#resAdminBar');
+  if (!listEl) return;
+  if (adminBar) adminBar.hidden = !isAdminMe();
+  const fb = feedbackSlotsFromSummary();
+  const wkCnt = fb && typeof fb.week_comment_count === 'number' ? fb.week_comment_count : 0;
+  if (countEl) countEl.textContent = `이번 주 ${wkCnt}건`;
+  const items = (state.summary && Array.isArray(state.summary.resources)) ? state.summary.resources : [];
+  if (!items.length) {
+    listEl.innerHTML = `<div class="res-card">
+      <p class="res-title">아직 배포된 주간 자료가 없어요</p>
+      <div class="res-summary">스터디원들의 익명 피드백이 일주일 동안 모이면, 핵심 피드백을 정리한 주간 자료집이 여기에 올라와요! 📚</div>
+    </div>`;
+    return;
+  }
+  const canDel = isAdminMe();
+  listEl.innerHTML = items.map(r => {
+    if (r.auto && Array.isArray(r.entries)) {
+      const entriesHtml = r.entries.map(en => {
+        const cmts = Array.isArray(en.comments) ? en.comments : [];
+        const cmtHtml = cmts.length
+          ? cmts.map(c => `<div class="fb-cmt-row"><div>${esc(c.comment)}</div></div>`).join('')
+          : `<div class="fb-cmt-empty">남겨진 익명 댓글이 없어요</div>`;
+        return `<div class="fb-link-item" style="padding-top:6px;border-top:1px dashed #e5dccd">
+          <a class="fb-link-card" href="${esc(en.post_url)}" target="_blank" rel="noopener">
+            <div class="fb-link-left">
+              <span class="fb-link-nick">📝 ${esc(en.nickname)}님 · ${fmtMDW(en.date)}</span>
+              <span class="fb-link-url">${esc(shortUrl(en.post_url))}</span>
+            </div>
+            <span class="fb-link-go">보러가기 ↗</span>
+          </a>
+          <div class="fb-cmt-box">
+            <div class="fb-cmt-list">${cmtHtml}</div>
+          </div>
+        </div>`;
+      }).join('');
+      return `<div class="res-card">
+        <div class="res-card-top">
+          <span class="res-week">${esc(r.week_label || '주간 피드백')}</span>
+          <span class="res-date">월~일 자동 모음</span>
+        </div>
+        <p class="res-title">${esc(r.title)}</p>
+        ${entriesHtml}
+      </div>`;
+    }
+    const dt = (r.created_at || '').slice(0, 10);
+    return `<div class="res-card">
+      <div class="res-card-top">
+        <span class="res-week">${esc(r.week_label || '단톡 공유')}</span>
+        <span class="res-date">${esc(dt)}${canDel ? ` · <button type="button" class="res-del-btn" data-id="${esc(r.id)}">삭제</button>` : ''}</span>
+      </div>
+      <p class="res-title">${esc(r.title)}</p>
+      ${r.summary ? `<div class="res-summary">${esc(r.summary)}</div>` : ''}
+      ${r.url ? `<a class="res-link" href="${esc(r.url)}" target="_blank" rel="noopener">자료 열기 ↗</a>` : ''}
+    </div>`;
+  }).join('');
+}
+
+(function bindResourceAdmin(){
+  const tgl = $('#btnResToggle');
+  const form = $('#resForm');
+  const cancel = $('#btnResCancel');
+  const submit = $('#btnResSubmit');
+  const listEl = $('#resList');
+  if (tgl && form) {
+    tgl.addEventListener('click', () => { form.hidden = !form.hidden; });
+  }
+  if (cancel && form) {
+    cancel.addEventListener('click', () => { form.hidden = true; });
+  }
+  if (submit) {
+    submit.addEventListener('click', async () => {
+      if (!isAdminMe()) return;
+      const title = ($('#resTitleInput')?.value || '').trim();
+      const week_label = ($('#resCatInput')?.value || '').trim() || '단톡 공유';
+      const url = ($('#resUrlInput')?.value || '').trim();
+      const summary = ($('#resBodyInput')?.value || '').trim();
+      if (!title) { toast('제목을 입력해 주세요!'); return; }
+      submit.disabled = true;
+      try {
+        const res = await api('add_resource', {
+          nickname: state.me.nickname,
+          pin: state.pin,
+          title, week_label, url, summary
+        });
+        if (!res.ok) { toast(res.message || '자료를 올리지 못했어요.'); return; }
+        $('#resTitleInput').value = '';
+        $('#resCatInput').value = '';
+        $('#resUrlInput').value = '';
+        $('#resBodyInput').value = '';
+        if (form) form.hidden = true;
+        toast('자료실에 등록했어요! 📚');
+        await loadSummary(true);
+      } catch (e) {
+        toast('연결에 실패했어요.');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+  if (listEl) {
+    listEl.addEventListener('click', async (e) => {
+      const del = e.target.closest('.res-del-btn');
+      if (!del || !isAdminMe()) return;
+      if (!confirm('이 자료를 삭제할까요?')) return;
+      del.disabled = true;
+      try {
+        const res = await api('delete_resource', {
+          nickname: state.me.nickname,
+          pin: state.pin,
+          id: del.dataset.id
+        });
+        if (!res.ok) { toast(res.message || '삭제하지 못했어요.'); return; }
+        toast('자료를 삭제했어요.');
+        await loadSummary(true);
+      } catch (err) {
+        toast('연결에 실패했어요.');
+      } finally {
+        del.disabled = false;
+      }
+    });
+  }
+})();
 
 (function bindFeedbackSubmit(){
   const btn = document.getElementById('btnFbSubmit');
@@ -1997,9 +2268,10 @@ $('#btnLogout').addEventListener('click', () => {
 function switchTab(tab){
   state.tab = tab;
   $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
-  ['home','checkin','board','rank'].forEach(t => { $('#tab-' + t).hidden = (t !== tab); });
+  ['home','checkin','board','rank','resources'].forEach(t => { $('#tab-' + t).hidden = (t !== tab); });
   if (tab === 'board') { renderBoard(); renderReadingBoard(); }
   if (tab === 'rank') renderRank();
+  if (tab === 'resources') renderResources();
 }
 
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
