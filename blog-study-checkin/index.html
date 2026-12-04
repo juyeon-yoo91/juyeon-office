@@ -1709,7 +1709,7 @@ function renderFeedback(unavailable = false){
     if (formEl) formEl.hidden = true;
     if (skipEl) skipEl.hidden = true;
     if (linksTtl) linksTtl.hidden = true;
-    linksEl.innerHTML = `<div class="fb-empty">내일(${esc(startLbl)})부터 피드백 받을 글 링크가 여기에 올라와요.</div>`;
+    linksEl.innerHTML = `<div class="fb-empty">${esc(startLbl)}부터 피드백 받을 글 링크가 여기에 올라와요.</div>`;
     return;
   }
   if (linksTtl) linksTtl.hidden = false;
