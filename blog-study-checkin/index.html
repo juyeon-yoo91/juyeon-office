@@ -446,6 +446,44 @@
     .dcnt{font-size:10.5px;white-space:nowrap}
     .dcnt b{font-size:17px}
   }
+
+  /* 오늘의 피드백 (매일 2명 순환 + 링크 제출 + 대상 글 링크 목록) */
+  .feedback-panel{margin:0 0 12px;background:var(--card);border:1px solid #ded3c2;border-radius:16px;
+    box-shadow:var(--shadow);padding:11px 13px 13px}
+  .fb-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .fb-head h2{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.04em;color:var(--ink);display:flex;align-items:center;gap:5px}
+  .fb-head .fb-badge{font-style:normal;font-size:9.5px;font-weight:800;color:#fffdf6;background:#3f6a4f;border-radius:999px;padding:2px 7px;line-height:1.3}
+  .fb-head .fb-side{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .fb-duties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:9px}
+  .fb-duty{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;
+    border-radius:12px;border:1px solid #e2d8c8;background:#fbf7ee;min-width:0}
+  .fb-duty.me{border-color:#51877e;background:#eef7f5}
+  .fb-duty-info{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .fb-duty-name{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fb-duty-meta{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .fb-pill{flex:0 0 auto;font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap}
+  .fb-pill.wait{background:#efe7da;color:#7a6c5a}
+  .fb-pill.done{background:#dff1e6;color:#23613c}
+  .fb-form{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+  .fb-form input{flex:1;min-width:0;height:38px;padding:0 11px;border-radius:11px;border:1px solid #d9cebe;
+    background:#fffdf9;font-size:13px;color:var(--ink);font-family:inherit}
+  .fb-form input:disabled{background:#f4efe6;color:var(--muted)}
+  .fb-form .btn{height:38px;padding:0 13px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
+  .fb-msg{margin:3px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted);min-height:16px}
+  .fb-msg.err{color:var(--danger)}
+  .fb-msg.ok{color:#23613c}
+  .fb-links-ttl{font-size:11.5px;font-weight:800;color:var(--ink2);margin:6px 0 6px;display:flex;align-items:center;gap:4px}
+  .fb-links{display:flex;flex-direction:column;gap:6px}
+  .fb-link-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;
+    border-radius:12px;border:1px solid #e5dccd;background:#fffdf8;text-decoration:none;color:var(--ink);transition:border-color .15s}
+  .fb-link-card:hover{border-color:#b88642}
+  .fb-link-card.empty{background:#faf6ee;color:var(--muted);cursor:default}
+  .fb-link-left{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .fb-link-nick{font-size:12.5px;font-weight:800;color:var(--ink)}
+  .fb-link-url{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fb-link-go{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#fffdf6;background:var(--ink);
+    padding:5px 10px;border-radius:9px;white-space:nowrap}
+  .fb-empty{grid-column:1/-1;font-size:12px;color:var(--muted);text-align:center;padding:8px 0}
   @media(max-width:500px){
     .daily-head{padding:9px 12px 0}.daily-head h2{font-size:14px}
     .daily-list{padding:7px 11px 10px;gap:5px}
@@ -497,6 +535,26 @@
       <li class="dcard d2"><span class="dtop"><span class="drank">2</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
       <li class="dcard d3"><span class="dtop"><span class="drank">3</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
     </ol>
+  </section>
+
+  <!-- ───── 오늘의 피드백 (매일 2명 순환) ───── -->
+  <section class="feedback-panel" id="feedbackPanel" aria-labelledby="feedbackTitle">
+    <div class="fb-head">
+      <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">매일 2명</em></h2>
+      <span class="fb-side" id="fbDateLbl">전체 순위 순환</span>
+    </div>
+    <div class="fb-duties" id="fbDuties">
+      <div class="fb-empty">오늘 피드백 대상자 확인 중…</div>
+    </div>
+    <div class="fb-form" id="fbForm">
+      <input id="fbUrlInput" type="url" inputmode="url" placeholder="오늘 피드백 받을 블로그 글 링크를 붙여넣어 주세요 (https://...)">
+      <button class="btn gold" id="btnFbSubmit" type="button">링크 제출</button>
+    </div>
+    <p class="fb-msg" id="fbMsg"></p>
+    <div class="fb-links-ttl">🔗 오늘의 피드백 대상 블로그 글</div>
+    <div class="fb-links" id="fbLinks">
+      <div class="fb-empty">제출된 링크를 불러오는 중…</div>
+    </div>
   </section>
 
   <div id="banner" class="banner" hidden></div>
@@ -1151,11 +1209,13 @@ async function loadSummary(){
     state.summary = res;
     renderOverallRanks();
     renderDailyRanks();
+    renderFeedback();
   } catch (e) {
     if (seq !== summarySeq) return;
     if (!state.summary) {
       renderOverallRanks(true);
       renderDailyRanks(true);
+      renderFeedback(true);
       showBanner('⚠️ 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.<br><span style="font-weight:600">' + esc(e.message) + '</span>', true);
     }
   }
@@ -1230,6 +1290,7 @@ function renderAll(){
   renderReadingBoard();
   renderRank();
   renderDailyRanks();
+  renderFeedback();
 }
 
 function meMember(){
@@ -1558,6 +1619,161 @@ function renderDailyRanks(unavailable = false){
       '<span class="dcnt"><b>' + r.count + '</b>편</span>' +
     '</li>').join('');
 }
+
+/* --- 오늘의 피드백 (매일 2명 순환 + 링크 제출 + 하단 링크 목록) --- */
+function feedbackSlotsFromSummary(){
+  const s = state.summary;
+  if (!s) return null;
+  if (s.feedback && Array.isArray(s.feedback.slots)) return s.feedback;
+  const date = dailyDate();
+  const {rows} = rankRows({start: monthStart(), end: monthEnd()}, 'total');
+  const eligible = rows.filter(r => r.total >= 1);
+  return {
+    date,
+    round: 1,
+    eligible_count: eligible.length,
+    slots: eligible.slice(0, 2).map((r, idx) => ({
+      slot: idx + 1, round: 1, nickname: r.nickname, post_url: '', updated_at: '', rank: idx + 1, total: r.total
+    }))
+  };
+}
+
+function renderFeedback(unavailable = false){
+  const dutiesEl = $('#fbDuties');
+  const linksEl = $('#fbLinks');
+  const inputEl = $('#fbUrlInput');
+  const btnEl = $('#btnFbSubmit');
+  const msgEl = $('#fbMsg');
+  const badgeEl = $('#fbRoundBadge');
+  const dateEl = $('#fbDateLbl');
+  if (!dutiesEl || !linksEl) return;
+
+  if (!state.summary) {
+    if (unavailable) {
+      dutiesEl.innerHTML = '<div class="fb-empty">오늘 피드백 대상자를 불러오지 못했어요.</div>';
+      linksEl.innerHTML = '<div class="fb-empty">목록을 불러오지 못했어요.</div>';
+    }
+    return;
+  }
+
+  const fb = feedbackSlotsFromSummary();
+  const slots = fb ? (fb.slots || []) : [];
+  if (badgeEl) badgeEl.textContent = fb && fb.round ? `${fb.round}바퀴 · 매일 2명` : '매일 2명';
+  if (dateEl && fb && fb.date) dateEl.textContent = fmtMDW(fb.date);
+
+  if (!slots.length) {
+    dutiesEl.innerHTML = '<div class="fb-empty">아직 글을 1편 이상 올린 분이 없어요.</div>';
+    linksEl.innerHTML = '<div class="fb-empty">대상자가 정해지면 여기에 글 링크가 떠요.</div>';
+    if (inputEl) { inputEl.disabled = true; inputEl.value = ''; inputEl.placeholder = '1편 이상 제출자가 나오면 열려요'; }
+    if (btnEl) btnEl.disabled = true;
+    return;
+  }
+
+  const meNick = state.me ? state.me.nickname.toLowerCase() : '';
+  const mySlot = slots.find(s => s.nickname.toLowerCase() === meNick) || null;
+
+  dutiesEl.innerHTML = slots.map(s => {
+    const isMe = meNick && s.nickname.toLowerCase() === meNick;
+    const done = !!s.post_url;
+    const meta = s.rank ? `전체 ${s.rank}위 · ${s.total}편` : `총 ${s.total || 0}편`;
+    return `<div class="fb-duty ${isMe ? 'me' : ''}">
+      <div class="fb-duty-info">
+        <span class="fb-duty-name">${esc(s.nickname)}${isMe ? ' (나)' : ''}</span>
+        <span class="fb-duty-meta">${meta}</span>
+      </div>
+      <span class="fb-pill ${done ? 'done' : 'wait'}">${done ? '제출 완료' : '대기 중'}</span>
+    </div>`;
+  }).join('');
+
+  if (inputEl && btnEl) {
+    if (mySlot) {
+      inputEl.disabled = false;
+      btnEl.disabled = false;
+      if (document.activeElement !== inputEl) inputEl.value = mySlot.post_url || '';
+      inputEl.placeholder = '피드백 받을 내 블로그 글 링크 (https://...)';
+      btnEl.textContent = mySlot.post_url ? '링크 수정' : '링크 제출';
+    } else if (!state.me) {
+      inputEl.disabled = false;
+      btnEl.disabled = false;
+      inputEl.placeholder = '오늘 대상자로 로그인 후 링크를 넣어 주세요';
+      btnEl.textContent = '링크 제출';
+    } else {
+      inputEl.disabled = true;
+      btnEl.disabled = true;
+      inputEl.value = '';
+      inputEl.placeholder = `오늘은 ${slots.map(s => s.nickname).join(' · ')}님 차례예요`;
+      btnEl.textContent = '내 차례 대기';
+    }
+  }
+  if (msgEl && !msgEl.dataset.sticky) msgEl.textContent = '';
+
+  linksEl.innerHTML = slots.map(s => {
+    if (s.post_url) {
+      const tm = itemTimeOf(s.updated_at);
+      return `<a class="fb-link-card" href="${esc(s.post_url)}" target="_blank" rel="noopener">
+        <div class="fb-link-left">
+          <span class="fb-link-nick">📝 ${esc(s.nickname)}님의 오늘의 글</span>
+          <span class="fb-link-url">${esc(shortUrl(s.post_url))}${tm ? ' · ' + tm : ''}</span>
+        </div>
+        <span class="fb-link-go">보러가기 ↗</span>
+      </a>`;
+    }
+    return `<div class="fb-link-card empty">
+      <div class="fb-link-left">
+        <span class="fb-link-nick">📝 ${esc(s.nickname)}님</span>
+        <span class="fb-link-url">아직 피드백 받을 글을 올리지 않았어요</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+(function bindFeedbackSubmit(){
+  const btn = document.getElementById('btnFbSubmit');
+  const input = document.getElementById('fbUrlInput');
+  const msg = document.getElementById('fbMsg');
+  if (!btn || !input || !msg) return;
+  btn.addEventListener('click', async () => {
+    if (!state.me) {
+      msg.className = 'fb-msg err';
+      msg.dataset.sticky = '1';
+      msg.textContent = '아래에서 오늘 피드백 대상자 닉네임으로 먼저 로그인해 주세요!';
+      const auth = document.getElementById('authView');
+      if (auth && !auth.hidden) auth.scrollIntoView({behavior:'smooth', block:'center'});
+      const lgNick = document.getElementById('lgNick');
+      if (lgNick) setTimeout(() => lgNick.focus(), 250);
+      return;
+    }
+    const url = input.value.trim();
+    if (!/^https?:\/\/\S+/i.test(url)) {
+      msg.className = 'fb-msg err';
+      msg.dataset.sticky = '1';
+      msg.textContent = 'https:// 로 시작하는 블로그 글 주소를 입력해 주세요.';
+      input.focus();
+      return;
+    }
+    btn.disabled = true;
+    msg.className = 'fb-msg';
+    msg.dataset.sticky = '1';
+    msg.textContent = '링크 등록 중…';
+    try {
+      const res = await api('submit_feedback', {
+        nickname: state.me.nickname,
+        pin: state.pin,
+        post_url: url
+      });
+      if (!res || !res.ok) throw new Error(res?.message || '등록에 실패했어요');
+      msg.className = 'fb-msg ok';
+      msg.textContent = '오늘의 피드백 글 링크를 등록했어요! 💌';
+      await loadSummary();
+      setTimeout(() => { delete msg.dataset.sticky; }, 3500);
+    } catch (e) {
+      msg.className = 'fb-msg err';
+      msg.textContent = e.message || '링크를 등록하지 못했어요.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
 
 function renderRank(){
   const s = state.summary;
