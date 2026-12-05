@@ -482,6 +482,11 @@
   .fb-msg:empty{display:none}
   .fb-msg.err{color:var(--danger)}
   .fb-msg.ok{color:#23613c}
+  .fb-next{margin:7px 0 0;padding:6px 2px 0;border-top:1px dashed #e2d7c5;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.5}
+  .fb-next[hidden]{display:none}
+  .fb-next .fb-next-lbl{display:inline-block;color:#3f6a4f;background:#eaf2ec;border-radius:999px;padding:1px 6px;margin-right:4px;font-size:9.5px;font-weight:800}
+  .fb-next b{color:var(--ink);font-weight:800}
+  .fb-next .fb-next-date{color:var(--muted);font-weight:700}
   .fb-links-ttl{font-size:11px;font-weight:800;color:var(--ink2);margin:4px 0 4px;display:flex;align-items:center;gap:4px}
   .fb-links{display:flex;flex-direction:column;gap:5px}
   .fb-link-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;
@@ -609,6 +614,7 @@
       <div class="fb-duties" id="fbDuties">
         <div class="fb-empty">오늘 피드백 대상자 확인 중…</div>
       </div>
+      <div class="fb-next" id="fbNext" hidden></div>
       <div class="fb-form" id="fbForm">
         <input id="fbUrlInput" type="url" inputmode="url" placeholder="오늘 피드백 받을 블로그 글 링크 (https://...)">
         <button class="btn gold" id="btnFbSubmit" type="button">링크 제출</button>
@@ -1727,6 +1733,32 @@ function feedbackSlotsFromSummary(){
   };
 }
 
+/* 다음 차례 예고: 지금 당번을 뺀 순위 상위 2명 / 다음 기간 날짜 */
+function renderNextDuty(fb, slots){
+  const el = $('#fbNext');
+  if (!el) return;
+  const s = state.summary;
+  if (!fb || !fb.date || !s || !Array.isArray(s.members) || !slots || !slots.length){ el.hidden = true; return; }
+  const cur = new Set(slots.map(x => String(x.nickname || '').toLowerCase()));
+  const period = Number(fb.period_days || 2);
+  const nextDate = addDays(fb.date, period);
+  const list = s.members
+    .filter(m => (m.total || 0) >= 1 && !cur.has(String(m.nickname || '').toLowerCase()))
+    .sort((a, b) =>
+      ((b.total || 0) - (a.total || 0)) ||
+      ((b.cpa_posts || 0) - (a.cpa_posts || 0)) ||
+      ((b.checkdays || 0) - (a.checkdays || 0)) ||
+      (a.nickname < b.nickname ? -1 : 1))
+    .slice(0, 2);
+  if (!list.length){ el.hidden = true; return; }
+  const d1 = fmtMDW(nextDate);
+  const range = period > 1 ? `${d1}~${fmtMDW(addDays(nextDate, period - 1))}` : d1;
+  el.hidden = false;
+  el.innerHTML = `<span class="fb-next-lbl">다음 차례</span> ` +
+    list.map(m => `<b>${esc(m.nickname)}</b>`).join(' · ') +
+    ` <span class="fb-next-date">→ ${range}</span>`;
+}
+
 function renderFeedback(unavailable = false){
   const dutiesEl = $('#fbDuties');
   const linksEl = $('#fbLinks');
@@ -1743,6 +1775,7 @@ function renderFeedback(unavailable = false){
       dutiesEl.innerHTML = '<div class="fb-empty">오늘 피드백 대상자를 불러오지 못했어요.</div>';
       linksEl.innerHTML = '<div class="fb-empty">목록을 불러오지 못했어요.</div>';
     }
+    const nx = $('#fbNext'); if (nx) nx.hidden = true;
     return;
   }
 
@@ -1758,6 +1791,7 @@ function renderFeedback(unavailable = false){
 
   if (fb && fb.started === false) {
     const startLbl = fb.start_date ? fmtMDW(fb.start_date) : '내일';
+    const nxEl = $('#fbNext'); if (nxEl) nxEl.hidden = true;
     if (dateEl) dateEl.textContent = `${startLbl} 시작`;
     const nextSlots = fb.next_slots || [];
     if (nextSlots.length) {
@@ -1783,6 +1817,7 @@ function renderFeedback(unavailable = false){
   if (linksTtl) linksTtl.hidden = false;
 
   if (!slots.length) {
+    const nxEl = $('#fbNext'); if (nxEl) nxEl.hidden = true;
     dutiesEl.innerHTML = '<div class="fb-empty">아직 글을 1편 이상 올린 분이 없어요.</div>';
     linksEl.innerHTML = '<div class="fb-empty">대상자가 정해지면 여기에 글 링크가 떠요.</div>';
     if (inputEl) { inputEl.disabled = true; inputEl.value = ''; inputEl.placeholder = '1편 이상 제출자가 나오면 열려요'; }
@@ -1805,6 +1840,8 @@ function renderFeedback(unavailable = false){
       <span class="fb-pill ${done ? 'done' : 'wait'}">${done ? '제출 완료' : '대기 중'}</span>
     </div>`;
   }).join('');
+
+  renderNextDuty(fb, slots);
 
   if (inputEl && btnEl) {
     if (mySlot) {
