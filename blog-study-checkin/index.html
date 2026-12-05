@@ -603,7 +603,7 @@
 
     <section class="feedback-panel" id="feedbackPanel" aria-labelledby="feedbackTitle">
       <div class="fb-head">
-        <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">매일 2명</em></h2>
+        <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">이틀마다 2명</em></h2>
         <span class="fb-side" id="fbDateLbl">전체 순위 순환</span>
       </div>
       <div class="fb-duties" id="fbDuties">
@@ -1750,8 +1750,11 @@ function renderFeedback(unavailable = false){
   const slots = fb ? (fb.slots || []) : [];
   const formEl = $('#fbForm');
   const linksTtl = $('.fb-links-ttl');
-  if (badgeEl) badgeEl.textContent = fb && fb.round ? `${fb.round}바퀴 · 매일 2명` : '매일 2명';
-  if (dateEl && fb && fb.date) dateEl.textContent = `${fmtMDW(fb.date)} · ~새벽 2시`;
+  if (badgeEl) badgeEl.textContent = fb && fb.round ? `${fb.round}바퀴 · 이틀마다 2명` : '이틀마다 2명';
+  if (dateEl && fb && fb.date) {
+    const endLbl = fb.end_date && fb.end_date !== fb.date ? `~${fmtMDW(fb.end_date)}` : '';
+    dateEl.textContent = `${fmtMDW(fb.date)}${endLbl} · ~새벽 2시`;
+  }
 
   if (fb && fb.started === false) {
     const startLbl = fb.start_date ? fmtMDW(fb.start_date) : '내일';
@@ -1769,7 +1772,7 @@ function renderFeedback(unavailable = false){
         </div>`;
       }).join('');
     } else {
-      dutiesEl.innerHTML = `<div class="fb-empty">💌 ${esc(startLbl)}부터 매일 2명씩 시작해요!</div>`;
+      dutiesEl.innerHTML = `<div class="fb-empty">💌 ${esc(startLbl)}부터 이틀마다 2명씩 시작해요!</div>`;
     }
     if (formEl) formEl.hidden = true;
     if (skipEl) skipEl.hidden = true;
