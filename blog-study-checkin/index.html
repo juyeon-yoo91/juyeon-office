@@ -530,11 +530,17 @@
   .res-hero p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
   .res-count{flex:0 0 auto;background:#efe6d5;color:var(--ink);font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
   .res-list{display:flex;flex-direction:column;gap:8px}
-  .res-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .res-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden}
+  .res-sum{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:5px;user-select:none}
+  .res-sum::-webkit-details-marker{display:none}
   .res-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .res-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .res-chev{flex:0 0 auto;font-size:12px;color:var(--muted);transition:transform .16s ease}
+  details.res-card[open] .res-chev{transform:rotate(180deg)}
+  .res-body{padding:0 14px 13px;border-top:1px dashed var(--line2);margin-top:2px;padding-top:10px;display:flex;flex-direction:column;gap:7px}
   .res-week{font-size:10.5px;font-weight:800;color:var(--pine);background:#e7f0ec;padding:2px 8px;border-radius:999px}
   .res-date{font-size:10.5px;color:var(--muted)}
-  .res-title{font-size:14px;font-weight:800;color:var(--ink);margin:0}
+  .res-title{font-size:14px;font-weight:800;color:var(--ink);margin:0;line-height:1.35}
   .res-summary{font-size:12.5px;line-height:1.55;color:var(--ink2);white-space:pre-line}
   .res-img-link{display:block;margin:6px 0 2px;border-radius:12px;overflow:hidden;border:1px solid #e5dccd;background:#faf6ee}
   .res-img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;background:#fffdf8}
@@ -1008,7 +1014,7 @@
       <li><span class="vi">🔥</span><span><b>5일 연속 트리 불꽃</b> — 5일 연속으로 트리를 만들면 닉네임 옆에 <b>🔥</b>가 붙어요.</span></li>
       <li><span class="vi">🪙</span><span><b>1포 = 1코인 · 🛍️ 상점 오픈</b> — 포스팅 1편마다 코인 1개가 자동으로 쌓여요.</span></li>
       <li><span class="vi">🛡️</span><span><b>트리 방어권 (20코인)</b> — 못 채운 날을 <b>🎄🛡️</b> 방어 트리로 복구해요.</span></li>
-      <li><span class="vi">💌</span><span><b>추가 피드백 1회권 (30코인)</b> — 사면 다다음 피드백 <b>최우선 대상자</b>로 자동 등록돼요.</span></li>
+      <li><span class="vi">💌</span><span><b>추가 피드백 1회권 (50코인)</b> — 사면 다다음 피드백 <b>최우선 대상자</b>로 자동 등록돼요.</span></li>
     </ul>
     <button type="button" class="btn gold full" id="btnVerClose">확인했어요!</button>
   </div>
@@ -1041,7 +1047,7 @@ const FIRE_STREAK_DAYS = 5;
 /* 🛍️ 코인 상점 아이템 (1포스팅 = 1코인) */
 const SHOP_ITEMS = {
   shield:            { emoji:'🛡️', name:'트리 방어권',        cost:20 },
-  priority_feedback: { emoji:'💌', name:'추가 피드백 1회권', cost:30 },
+  priority_feedback: { emoji:'💌', name:'추가 피드백 1회권', cost:50 },
 };
 
 const $ = (s) => document.querySelector(s);
@@ -1301,7 +1307,7 @@ DEMO_MEMBERS.forEach(m => { DEMO_BOOK_ON[m[0]] = m[1]; DEMO_BOOK_PAGES[m[0]] = m
 let DEMO_SEQ = 500;
 // 🛍️ 미리보기용 상점 주문 (내역·대기열·방어권 보이기용)
 let DEMO_SHOP = [
-  { id:'demo_shop_1', nickname:'홍달리', item_code:'priority_feedback', coins:30, post_url:'https://blog.naver.com/demo/1206',
+  { id:'demo_shop_1', nickname:'홍달리', item_code:'priority_feedback', coins:50, post_url:'https://blog.naver.com/demo/1206',
     status:'queued', earliest_date:'2026-12-14', assigned_date:'', created_at:'2026-12-09T10:20:00+09:00' },
   { id:'demo_shop_2', nickname:'마솜', item_code:'shield', coins:20, post_url:'',
     status:'active', earliest_date:'', assigned_date:'', created_at:'2026-12-09T21:40:00+09:00' }
@@ -2336,14 +2342,19 @@ function renderResources(){
           </div>
         </div>`;
       }).join('');
-      return `<div class="res-card">
-        <div class="res-card-top">
-          <span class="res-week">${esc(r.week_label || '주간 피드백')}</span>
-          <span class="res-date">월~일 자동 모음</span>
-        </div>
-        <p class="res-title">${esc(r.title)}</p>
-        ${entriesHtml}
-      </div>`;
+      return `<details class="res-card">
+        <summary class="res-sum">
+          <div class="res-card-top">
+            <span class="res-week">${esc(r.week_label || '주간 피드백')}</span>
+            <span class="res-date">월~일 자동 모음</span>
+          </div>
+          <div class="res-title-row">
+            <p class="res-title">${esc(r.title)}</p>
+            <span class="res-chev">▾</span>
+          </div>
+        </summary>
+        <div class="res-body">${entriesHtml}</div>
+      </details>`;
     }
     const dt = (r.created_at || '').slice(0, 10);
     const isImg = /\.(jpe?g|png|webp)(\?|#|$)/i.test(String(r.url || ''));
@@ -2353,16 +2364,26 @@ function renderResources(){
          </a>
          <p class="res-img-hint">이미지를 탭하면 크게 볼 수 있어요</p>`
       : '';
-    return `<div class="res-card">
-      <div class="res-card-top">
-        <span class="res-week">${esc(r.week_label || '단톡 공유')}</span>
-        <span class="res-date">${esc(dt)}${canDel ? ` · <button type="button" class="res-del-btn" data-id="${esc(r.id)}">삭제</button>` : ''}</span>
+    return `<details class="res-card">
+      <summary class="res-sum">
+        <div class="res-card-top">
+          <span class="res-week">${esc(r.week_label || '단톡 공유')}</span>
+          <span class="res-date">${esc(dt)}</span>
+        </div>
+        <div class="res-title-row">
+          <p class="res-title">${esc(r.title)}</p>
+          <span class="res-chev">▾</span>
+        </div>
+      </summary>
+      <div class="res-body">
+        ${imgHtml}
+        ${r.summary ? `<div class="res-summary">${esc(r.summary)}</div>` : ''}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          ${r.url ? `<a class="res-link" href="${esc(r.url)}" target="_blank" rel="noopener">${isImg ? '원본 크게 보기 ↗' : '자료 열기 ↗'}</a>` : '<span></span>'}
+          ${canDel ? `<button type="button" class="res-del-btn" data-id="${esc(r.id)}">삭제</button>` : ''}
+        </div>
       </div>
-      <p class="res-title">${esc(r.title)}</p>
-      ${imgHtml}
-      ${r.summary ? `<div class="res-summary">${esc(r.summary)}</div>` : ''}
-      ${r.url ? `<a class="res-link" href="${esc(r.url)}" target="_blank" rel="noopener">${isImg ? '원본 크게 보기 ↗' : '자료 열기 ↗'}</a>` : ''}
-    </div>`;
+    </details>`;
   }).join('');
 }
 
@@ -2466,11 +2487,11 @@ function renderShop(){
         '<div class="shop-item-top">' +
           '<span class="shop-item-emoji">💌</span>' +
           '<div class="shop-item-info"><b>추가 피드백 1회권</b><span>사면 다다음 피드백 주기부터 최우선 대상자로 자동 등록돼요. 글 링크는 선택!</span></div>' +
-          '<span class="shop-price">🪙 30</span>' +
+          '<span class="shop-price">🪙 50</span>' +
         '</div>' +
         '<input class="shop-url" id="shopUrl" type="url" inputmode="url" placeholder="피드백 받을 글 링크 (선택 · https://...)" ' + (signed ? '' : 'disabled') + '>' +
         '<button type="button" class="btn gold full shop-buy" data-item="priority_feedback" ' + (canPriority ? '' : 'disabled') + '>' +
-          (signed ? (canPriority ? '30코인으로 구매' : '코인 부족') : '로그인 후 구매') +
+          (signed ? (canPriority ? '50코인으로 구매' : '코인 부족') : '로그인 후 구매') +
         '</button>' +
       '</div>';
     if (typed && $('#shopUrl')) $('#shopUrl').value = typed;
@@ -2484,7 +2505,7 @@ function renderShopQueue(){
   if (!el) return;
   const q = (state.summary && Array.isArray(state.summary.priority_queue)) ? state.summary.priority_queue : [];
   if (!q.length) {
-    el.innerHTML = '<div class="shop-empty">아직 추가 피드백권을 쓴 사람이 없어요.<br>💌 30코인으로 사면 다다음 피드백 최우선 대상자가 돼요!</div>';
+    el.innerHTML = '<div class="shop-empty">아직 추가 피드백권을 쓴 사람이 없어요.<br>💌 50코인으로 사면 다다음 피드백 최우선 대상자가 돼요!</div>';
     return;
   }
   el.innerHTML = q.map((o, i) => {
