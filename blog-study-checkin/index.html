@@ -2083,7 +2083,15 @@ function renderBoard(){
   const start = s.study.start, end = s.study.end;
   const daysTotal = Number(end.slice(8));
   const today = s.study.today;
-  const members = s.members.slice().sort((a,b) => b.cpa - a.cpa || b.total - a.total || (a.nickname < b.nickname ? -1 : 1));
+  const myNick = state.me ? state.me.nickname.toLowerCase() : '';
+  const members = s.members.slice().sort((a,b) => {
+    if (myNick) {
+      const am = a.nickname.toLowerCase() === myNick ? 1 : 0;
+      const bm = b.nickname.toLowerCase() === myNick ? 1 : 0;
+      if (am !== bm) return bm - am;
+    }
+    return b.cpa - a.cpa || b.total - a.total || (a.nickname < b.nickname ? -1 : 1);
+  });
 
   let head = '<table class="grid"><thead><tr><th class="nick">스터디원</th>';
   for (let d = 1; d <= daysTotal; d++) {
