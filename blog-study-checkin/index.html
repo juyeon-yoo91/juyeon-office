@@ -2245,7 +2245,7 @@ function renderFeedbackRanks(unavailable = false){
     if (!r) return `<li class="leader"><span class="leader-rank">${medals[i]}</span><strong class="leader-name">-</strong><span class="leader-score"></span></li>`;
     return `<li class="leader"><span class="leader-rank">${medals[i]}</span>` +
       `<strong class="leader-name">${esc(r.nickname)}${heartBadgeNick(r.nickname)}</strong>` +
-      `<span class="leader-score">${r.count}건 · ${r.coins}🪙</span></li>`;
+      `<span class="leader-score">${r.count}건 · ${r.coins}코인</span></li>`;
   }).join('');
 }
 
