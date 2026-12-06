@@ -667,7 +667,7 @@
     background:#fffdf9; border:1px solid #f3e8d2; border-radius:18px}
   .gacha-machine{width:100%; height:100%; object-fit:contain; display:block; transform-origin:50% 92%;
     padding:2px; filter:drop-shadow(0 7px 12px rgba(120,60,30,.12))}
-  .gacha-stage.spin .gacha-machine{animation:gachaShake 1s cubic-bezier(.36,.07,.19,.97) both}
+  .gacha-stage.gacha-spin .gacha-machine{animation:gachaShake 1s cubic-bezier(.36,.07,.19,.97) both}
   @keyframes gachaShake{
     0%{transform:rotate(0) translateX(0)}
     10%{transform:rotate(-2.2deg) translateX(-3px)}
@@ -681,7 +681,7 @@
   }
   .gacha-ball{position:absolute; left:50%; bottom:13%; width:13px; height:13px; border-radius:50%; opacity:0;
     background:var(--ball,#e2492b); box-shadow:inset -2px -2px 3px rgba(0,0,0,.16)}
-  .gacha-stage.spin .gacha-ball{animation:gachaPop .95s cubic-bezier(.22,.68,.36,1) both; animation-delay:var(--d,0s)}
+  .gacha-stage.gacha-spin .gacha-ball{animation:gachaPop .95s cubic-bezier(.22,.68,.36,1) both; animation-delay:var(--d,0s)}
   @keyframes gachaPop{
     0%{opacity:0; transform:translate(-50%,0) scale(.35)}
     16%{opacity:1; transform:translate(-50%,-14px) scale(1.05)}
@@ -3479,11 +3479,12 @@ function renderShopHistory(){
       : (o.status === 'assigned'
         ? `배정 완료${o.assigned_date ? ' · ' + fmtMD(o.assigned_date) : ''}`
         : '사용 중');
+    const paid = Number(o.coins) || 0;
     return `<div class="shop-hist-row">
       <span class="hist-emoji">${it.emoji}</span>
       <span class="hist-name">${esc(it.name)}</span>
       <span class="hist-st">${esc(st)}</span>
-      <span class="hist-coins">-${Number(o.coins) || 0}🪙</span>
+      <span class="hist-coins">${paid > 0 ? '-' + paid + '🪙' : '🎰 당첨'}</span>
     </div>`;
   }).join('');
 }
@@ -3617,9 +3618,9 @@ async function playGacha(){
   if (btn) btn.disabled = true;
   // 찰칵찰칵 흔들리며 색 공이 튀어나오는 1초짜리 애니메이션
   if (stage) {
-    stage.classList.remove('spin');
+    stage.classList.remove('gacha-spin');
     void stage.offsetWidth;
-    stage.classList.add('spin');
+    stage.classList.add('gacha-spin');
   }
 
   state.busy = true;
@@ -3632,7 +3633,7 @@ async function playGacha(){
   }
   await minWait;
   state.busy = false;
-  if (stage) stage.classList.remove('spin');
+  if (stage) stage.classList.remove('gacha-spin');
   if (btn) btn.disabled = false;
 
   if (!res || !res.ok) {
