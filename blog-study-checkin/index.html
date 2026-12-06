@@ -583,6 +583,35 @@
   .rrow .nm .fire{font-size:11px; margin-left:2px}
   .lg .fire{font-size:12px}
 
+  /* 💖 피드백 왕 하트 배지 */
+  .heart{display:inline-block; font-size:.82em; line-height:1; margin-left:2px; vertical-align:-1px;
+    filter:drop-shadow(0 1px 2px rgba(196,84,128,.3));}
+  table.grid td.nick .heart{font-size:10px; margin-left:1px}
+  .leader-name .heart{font-size:10px}
+  .dnick .heart{font-size:9px; margin-left:1px}
+  .rrow .nm .heart{font-size:11px; margin-left:2px}
+
+  /* 💖 피드백 랭킹 탭 */
+  .lead-tabs{display:flex; gap:6px; margin:5px 12px 0}
+  .lead-tab{flex:1 1 0; min-width:0; border:1px solid #e2d8c8; background:#fbf7ee; color:var(--ink2);
+    font:inherit; font-size:11px; font-weight:800; letter-spacing:-.03em; padding:6px 4px; border-radius:999px;
+    cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .lead-tab.on{background:var(--berry); border-color:#92303b; color:#fffdf6}
+  .leaders[hidden]{display:none}
+
+  /* ✅ 상단 오늘 미션 2종 */
+  .mission-bar{display:flex; align-items:center; gap:6px; margin:0 0 7px; padding:6px 8px;
+    border:1px solid #d9cdbc; border-radius:14px; background:#fffdf7; box-shadow:var(--shadow)}
+  .mission-bar[hidden]{display:none}
+  .mission-lbl{flex:0 0 auto; font-size:10px; font-weight:800; color:var(--muted); letter-spacing:-.03em}
+  .mission-item{flex:1 1 0; min-width:0; border:1px solid #e2d8c8; background:#fbf7ee; color:var(--ink2);
+    font:inherit; font-size:11px; font-weight:800; letter-spacing:-.03em; padding:6px 4px; border-radius:999px;
+    cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center}
+  .mission-item.done{background:#e8f3ea; border-color:#b9d6bf; color:#2f6b47}
+  .mission-bar.clear{background:linear-gradient(90deg,#fdf1d3,#fffdf7); border-color:#eccf85; justify-content:center; gap:8px}
+  .mission-clear{font-size:11.5px; font-weight:800; color:#8a5a10; letter-spacing:-.03em}
+  .mission-sub{font-size:10px; font-weight:700; color:var(--muted); white-space:nowrap}
+
   /* 🛍️ 코인 상점 */
   .shop-hero{display:flex; flex-direction:column; gap:6px; background:linear-gradient(180deg,#fff9ea,#fffdf7); border-color:#f0dc9e}
   .shop-coin-row{display:flex; align-items:center; gap:11px}
@@ -672,16 +701,24 @@
 
   <div id="banner" class="banner" hidden></div>
 
+  <!-- ✅ 로그인 시 상단 오늘 미션 2종 (독서 제외) -->
+  <div class="mission-bar" id="missionBar" hidden aria-live="polite"></div>
+
   <!-- ───── 탭 1: 순위 + 오늘의 피드백 (기본 첫 화면) ───── -->
   <section id="tab-home">
     <div class="home-rank-card">
       <section class="leader-panel" aria-labelledby="overallTitle">
-        <div class="leader-heading"><h2 id="overallTitle">12월 전체 순위</h2><span>누적 포스팅 수 기준</span></div>
+        <div class="leader-heading"><h2 id="overallTitle">12월 전체 순위</h2><span id="leadSub">누적 포스팅 수 기준</span></div>
+        <div class="lead-tabs" role="tablist" aria-label="랭킹 종류">
+          <button type="button" class="lead-tab on" data-lead="posts" role="tab" aria-selected="true">🏆 포스팅 순위</button>
+          <button type="button" class="lead-tab" data-lead="feedback" role="tab" aria-selected="false">💖 피드백 랭킹</button>
+        </div>
         <ol id="overallRanks" class="leaders" aria-live="polite">
           <li class="leader"><span class="leader-rank">1등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
           <li class="leader"><span class="leader-rank">2등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
           <li class="leader"><span class="leader-rank">3등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
         </ol>
+        <ol id="feedbackRanks" class="leaders" aria-live="polite" hidden></ol>
       </section>
 
       <section class="daily-panel" aria-labelledby="dailyTitle">
@@ -983,8 +1020,9 @@
           <span>총 적립 <b id="shopEarned">0</b></span>
           <span>사용 <b id="shopSpent">0</b></span>
           <span>잔여 <b id="shopLeft">0</b></span>
+          <span>💖 내 피드백 <b id="shopFbCount">0</b>건</span>
         </div>
-        <p class="shop-note">포스팅 1편 = 🪙 1코인 자동 적립 · 이번 달 기록으로 쌓여요</p>
+        <p class="shop-note">포스팅 1편 = 🪙 1코인 · 익명 피드백 1대상 = 🪙 1코인 · 이번 달 기록으로 쌓여요</p>
       </div>
       <div class="shop-items" id="shopItems"></div>
       <div class="shop-queue">
@@ -1000,7 +1038,7 @@
   <footer>
     <b>12월 블로그 스터디 포스팅 체크</b><br>
     아이폰은 공유 → <b>홈 화면에 추가</b> 하면 앱처럼 열려요<br>
-    <button type="button" class="ver-badge-line" id="verBadge">🎄 v8 업데이트 안내 보기</button>
+    <button type="button" class="ver-badge-line" id="verBadge">🎄 v8.1 업데이트 안내 보기</button>
   </footer>
 </div>
 
@@ -1011,14 +1049,17 @@
   <div class="ver-backdrop" data-ver-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="verTitle">
     <button type="button" class="ver-x" data-ver-close aria-label="닫기">×</button>
-    <div class="ver-top">🎄 크리스마스 업데이트 · v8</div>
+    <div class="ver-top">🎄 크리스마스 업데이트 · v8.1</div>
     <h2 id="verTitle">게임처럼 즐기는 스터디!</h2>
-    <p class="ver-sub">불꽃과 코인이 열렸어요. 이제 포스팅이 곧 코인이 됩니다.</p>
+    <p class="ver-sub">불꽃과 코인에 이어, 이제 피드백도 코인이 됩니다.</p>
     <ul class="ver-list">
       <li><span class="vi">🔥</span><span><b>5일 연속 트리 불꽃</b> — 5일 연속으로 트리를 만들면 닉네임 옆에 <b>🔥</b>가 붙어요.</span></li>
-      <li><span class="vi">🪙</span><span><b>1포 = 1코인 · 🛍️ 상점 오픈</b> — 포스팅 1편마다 코인 1개가 자동으로 쌓여요.</span></li>
+      <li><span class="vi">🪙</span><span><b>1포 = 1코인 · 💌 익명 피드백 1대상 = +1코인</b> — 포스팅 1편, 피드백 1건마다 코인이 쌓여요.</span></li>
+      <li><span class="vi">💖</span><span><b>피드백 랭킹 · 피드백 왕 하트</b> — 순위 카드에서 💖 탭으로 보고, 상위 3명 닉네임 옆에 <b>💖</b>가 붙어요.</span></li>
       <li><span class="vi">🛡️</span><span><b>트리 방어권 (20코인)</b> — 못 채운 날을 <b>🎄🛡️</b> 방어 트리로 복구해요.</span></li>
       <li><span class="vi">💌</span><span><b>추가 피드백 1회권 (50코인)</b> — 사면 다다음 피드백 <b>최우선 대상자</b>로 자동 등록돼요.</span></li>
+      <li><span class="vi">✅</span><span><b>오늘 미션 2종</b> — 상단에서 <b>오늘 글 체크</b>와 <b>오늘 피드백 달기</b>, 둘 다 되면 ✨ 올클리어!</span></li>
+      <li><span class="vi">⏰</span><span><b>이틀마다 새벽 2시 피드백 데이</b> — 새 라운드가 열리면 알림 팝업이 떠요.</span></li>
     </ul>
     <button type="button" class="btn gold full" id="btnVerClose">확인했어요!</button>
   </div>
@@ -1064,7 +1105,7 @@ const COMBO_CLS = {
 const WEEK_KO = ['일','월','화','수','목','금','토'];
 
 /* 🎄 새 버전 안내 팝업용 */
-const APP_VERSION = 'v8';
+const APP_VERSION = 'v8.1';
 const SEEN_VERSION_KEY = 'study_seen_version';
 const FIRE_STREAK_DAYS = 5;
 
@@ -1087,6 +1128,7 @@ const state = {
   items: [],           // 이 날 내가 올린 포스팅 (한 건 = 한 행)
   day: null,           // 그 날 합산 결과 {types, type, total, items}
   rankBasis: 'cpa',
+  leadTab: 'posts',       // 🏆 포스팅 순위 / 💖 피드백 랭킹
   weekOffset: 0,
   busy: false,
   book: {hasBook:'N', page:0, total:BOOK_TOTAL_PAGES, updatedAt:''},
@@ -1252,12 +1294,44 @@ function fireBadgeNick(nick){
   return `<span class="fire" title="🔥 5일 연속 트리 달성!">🔥</span>`;
 }
 
-/* 🪙 내 코인 — 총 적립 = 전체 글 수, 사용 = 상점 주문 합계 */
+/* 💖 피드백 왕 — 누적 피드백 작성 수 상위 3명(1건 이상)에게 하트 배지를 단다 */
+let heartCacheKey = '', heartCacheSet = new Set();
+function heartSet(){
+  const s = state.summary;
+  if (!s || !Array.isArray(s.members)) return new Set();
+  const key = String(s.generated_at || '') + '|' + s.members.length + '|' + (s.count || '');
+  if (key === heartCacheKey) return heartCacheSet;
+  const rows = s.members
+    .map(m => ({ nick: m.nickname, cnt: Number(m.feedback_count) || 0, coins: Number(m.feedback_coins) || 0 }))
+    .filter(r => r.cnt > 0)
+    .sort((a, b) => (b.cnt - a.cnt) || (b.coins - a.coins) || String(a.nick).localeCompare(String(b.nick)))
+    .slice(0, 3);
+  heartCacheSet = new Set(rows.map(r => String(r.nick).toLowerCase()));
+  heartCacheKey = key;
+  return heartCacheSet;
+}
+function heartBadgeNick(nick){
+  if (!nick || !heartSet().has(String(nick).toLowerCase())) return '';
+  return `<span class="heart" title="💖 피드백 왕 (누적 피드백 상위 3명)">💖</span>`;
+}
+
+/* 💬 피드백 랭킹 줄 — 누적 피드백 수 desc, 동률은 코인·이름 순 */
+function feedbackRankRows(){
+  const s = state.summary;
+  if (!s || !Array.isArray(s.members)) return [];
+  return s.members
+    .map(m => ({ nickname: m.nickname, count: Number(m.feedback_count) || 0, coins: Number(m.feedback_coins) || 0 }))
+    .filter(r => r.count > 0)
+    .sort((a, b) => (b.count - a.count) || (b.coins - a.coins) || String(a.nickname).localeCompare(String(b.nickname)));
+}
+
+/* 🪙 내 코인 — 총 적립 = 전체 글 수 + 유효 익명 피드백, 사용 = 상점 주문 합계 */
 function coinsOf(member){
   if (!member) return { earned: 0, spent: 0, balance: 0 };
-  const earned = Number(member.total) || 0;
+  const base = (Number(member.total) || 0) + (Number(member.feedback_coins) || 0);
+  const earned = (typeof member.coins_earned === 'number') ? Number(member.coins_earned) : base;
   const spent = Number(member.coins_spent) || 0;
-  const balance = (typeof member.coins_balance === 'number') ? member.coins_balance : Math.max(0, earned - spent);
+  const balance = (typeof member.coins_balance === 'number') ? Number(member.coins_balance) : Math.max(0, earned - spent);
   return { earned, spent, balance };
 }
 
@@ -1341,6 +1415,53 @@ function demoEarned(nickname){
   let n = 0;
   Object.keys(map).forEach(d => { n += demoDay(map[d]).total; });
   return n;
+}
+
+// 💬 미리보기용 익명 피드백 — 작성자(author)는 코인 집계에만 쓰고 화면엔 익명으로 보인다
+const DEMO_FB_DATE = '2026-12-09';   // 지금 피드백 라운드 (12/9~12/10)
+let DEMO_COMMENTS = [
+  { id:'demo_fc_1', date:'2026-12-09', slot:1, target:'홍달리', author:'마솜', comment:'도입부가 정말 좋아요! 사진 배치도 깔끔합니다.', created_at:'2026-12-09T10:12:00+09:00' },
+  { id:'demo_fc_2', date:'2026-12-09', slot:1, target:'홍달리', author:'마솜', comment:'가격 비교 표가 특히 유용했어요.', created_at:'2026-12-09T10:20:00+09:00' },
+  { id:'demo_fc_3', date:'2026-12-09', slot:2, target:'마솜', author:'하쿠나마타타', comment:'제목에 키워드가 잘 들어가 있네요!', created_at:'2026-12-09T11:05:00+09:00' },
+  { id:'demo_fc_4', date:'2026-12-07', slot:1, target:'하쿠나마타타', author:'홍달리', comment:'사진이 너무 예뻐요 :)', created_at:'2026-12-07T09:40:00+09:00' },
+  { id:'demo_fc_5', date:'2026-12-07', slot:1, target:'홍달리', author:'마솜', comment:'동선 설명이 자세해서 좋았어요.', created_at:'2026-12-07T21:30:00+09:00' },
+  { id:'demo_fc_6', date:'2026-12-05', slot:2, target:'마솜', author:'봄이맘', comment:'숙소 정보 감사합니다!', created_at:'2026-12-05T20:10:00+09:00' },
+  { id:'demo_fc_7', date:'2026-12-05', slot:1, target:'홍달리', author:'디제이', comment:'링크 정리가 깔끔해요.', created_at:'2026-12-05T19:45:00+09:00' },
+  { id:'demo_fc_8', date:'2026-12-05', slot:1, target:'마솜', author:'홍달리', comment:'가독성이 좋아요. 표가 눈에 잘 들어옵니다.', created_at:'2026-12-05T21:02:00+09:00' },
+  { id:'demo_fc_9', date:'2026-12-07', slot:2, target:'마솜', author:'디제이', comment:'마무리 문장이 특히 좋네요!', created_at:'2026-12-07T22:15:00+09:00' }
+];
+
+/** 미리보기용 유효 피드백 집계 (라운드+대상 중복은 1코인) */
+function demoFeedbackStats(nickname){
+  const key = String(nickname || '').toLowerCase();
+  const seen = {};
+  let count = 0, coins = 0, roundDone = false;
+  DEMO_COMMENTS.forEach(c => {
+    if (String(c.author || '').toLowerCase() !== key) return;
+    count++;
+    if (c.date === DEMO_FB_DATE) roundDone = true;
+    const k = c.date + '|' + c.slot;
+    if (!seen[k]) { seen[k] = 1; coins++; }
+  });
+  return { count, coins, roundDone };
+}
+
+/** 미리보기용 오늘의 피드백 (12/9~12/10 라운드 · 대상 홍달리·마솜) */
+function demoFeedback(){
+  const targets = [
+    { nickname:'홍달리', post_url:'https://blog.naver.com/demo/1209', rank:1, total:30, at:'2026-12-09T08:31:00+09:00' },
+    { nickname:'마솜', post_url:'https://blog.naver.com/demo/1209a', rank:2, total:26, at:'2026-12-09T08:42:00+09:00' }
+  ];
+  const slots = targets.map((t, i) => ({
+    slot: i + 1, round: 3, nickname: t.nickname, post_url: t.post_url, updated_at: t.at, rank: t.rank, total: t.total,
+    comments: DEMO_COMMENTS.filter(c => c.date === DEMO_FB_DATE && Number(c.slot) === i + 1)
+      .map(c => ({ id:c.id, comment:c.comment, created_at:c.created_at }))
+  }));
+  return {
+    date: DEMO_FB_DATE, end_date: '2026-12-10', round: 3, period_days: 2, rollover_hour: 2,
+    eligible_count: DEMO_MEMBERS.length, slots,
+    week_comment_count: DEMO_COMMENTS.filter(c => c.date >= '2026-12-07').length
+  };
 }
 // 예시 출석 (한 칸에 여러 종류는 한 줄로 저장된 예전 데이터)
 const DEMO_SEED = {
@@ -1427,9 +1548,11 @@ function demoSummary(){
     const coinsSpent = myOrders.reduce((s, o) => s + (Number(o.coins) || 0), 0);
     const shieldsBought = myOrders.filter(o => o.item_code === 'shield').length;
     const feedbackTickets = myOrders.filter(o => o.item_code === 'priority_feedback').length;
+    const fbs = demoFeedbackStats(n);
     return { nickname:n, blog_url:DEMO_BLOG, days, day_posts:dayPosts, cpa, homefeed, search,
-             total:posts, coins_earned:posts, coins_spent:coinsSpent, coins_balance:posts - coinsSpent,
+             total:posts, coins_earned:posts + fbs.coins, coins_spent:coinsSpent, coins_balance:posts + fbs.coins - coinsSpent,
              shields_bought:shieldsBought, feedback_tickets:feedbackTickets, shop_orders:myOrders,
+             feedback_count:fbs.count, feedback_coins:fbs.coins, feedback_round_done:fbs.roundDone,
              checkdays:list.length,
              last_checkin: list[list.length-1] || '', rate: cpa / 10,
              has_book: hasBook, book_page: p, book_percent: pctOf(p, totalPages),
@@ -1444,6 +1567,7 @@ function demoSummary(){
             today, weekStart:'2026-12-07', weekEnd:'2026-12-13',
             daysTotal:31, daysElapsed:10, bookTotal:totalPages, timezone:'Asia/Seoul' },
     book:{ total_pages: totalPages, readers: DEMO_MEMBERS.filter(m => (DEMO_BOOK_ON[m[0]] || 'N') === 'Y').length },
+    feedback: demoFeedback(),
     priority_queue: priorityQueue,
     count: members.length,
     members };
@@ -1532,12 +1656,31 @@ function demoApi(action, p){
       return resolve({ok:true, hasBook, bookPage: hasBook === 'Y' ? DEMO_BOOK_PAGES[p.nickname] : 0,
         message:'미리보기 모드: 내 정보 저장'});
     }
+    if (action === 'add_feedback_comment' || action === 'feedback_comment') {
+      const fb = demoFeedback();
+      const slot = Number(p.slot) || 0;
+      const targetSlot = (fb.slots || []).find(s => Number(s.slot) === slot);
+      if (!targetSlot) return resolve({ok:false, error:'BAD_SLOT', message:'피드백 대상을 선택해 주세요.'});
+      if (String(targetSlot.nickname).toLowerCase() === String(p.nickname).toLowerCase()) {
+        return resolve({ok:false, error:'SELF_FEEDBACK', message:'내 글에는 피드백을 남길 수 없어요. 다른 스터디원 글에 남겨 주세요.'});
+      }
+      const comment = String(p.comment || '').trim();
+      if (!comment) return resolve({ok:false, error:'EMPTY_COMMENT', message:'피드백 내용을 입력해 주세요.'});
+      const id = 'demo_fc_' + Date.now();
+      DEMO_COMMENTS.push({ id, date: fb.date, slot, target: targetSlot.nickname, author: p.nickname,
+        comment, created_at: new Date().toISOString() });
+      const st = demoFeedbackStats(p.nickname);
+      return resolve({ ok:true, action:'add_feedback_comment', id, date:fb.date, slot,
+        target_nickname: targetSlot.nickname, comment,
+        feedback_count: st.count, feedback_coins: st.coins, feedback_round_done: st.roundDone,
+        message:'익명 피드백을 남겼어요! 익명 피드백 1대상 = +1코인' });
+    }
     if (action === 'buy_item') {
       if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
       const code = String(p.item_code || '').toLowerCase();
       const item = SHOP_ITEMS[code];
       if (!item) return resolve({ok:false, error:'BAD_ITEM', message:'상점에 없는 아이템이에요.'});
-      const earned = demoEarned(p.nickname);
+      const earned = demoEarned(p.nickname) + demoFeedbackStats(p.nickname).coins;
       const spent = DEMO_SHOP.filter(o => o.nickname === p.nickname)
         .reduce((s, o) => s + (Number(o.coins) || 0), 0);
       if (earned - spent < item.cost) {
@@ -1622,6 +1765,7 @@ async function loadSummary(){
     renderFeedback();
     renderResources();
     renderShop();
+    renderMissions();
   } catch (e) {
     if (seq !== summarySeq) return;
     if (!state.summary) {
@@ -1696,6 +1840,7 @@ function renderItems(items, future){
 
 /* ───────────── 렌더 ───────────── */
 function renderAll(){
+  renderMissions();
   renderCheckin();
   renderBook();
   renderBoard();
@@ -1731,6 +1876,60 @@ function syncBookFromMe(){
     updatedAt: state.book.updatedAt || ''
   };
 }
+
+/* --- ✅ 상단 오늘 미션 2종 (독서 제외) --- */
+function missionStatus(){
+  const mine = meMember();
+  const date = dailyDate();
+  const dp = (mine && mine.day_posts) ? mine.day_posts[date] : null;
+  const postCount = (typeof dp === 'number' && dp >= 0) ? dp : (typesOfDay(mine, date).length ? 1 : 0);
+  return {
+    postDone: postCount > 0,
+    postCount,
+    fbDone: !!(mine && mine.feedback_round_done === true),
+  };
+}
+
+function renderMissions(){
+  const bar = $('#missionBar');
+  if (!bar) return;
+  if (!state.me || !state.summary) { bar.hidden = true; bar.innerHTML = ''; return; }
+  bar.hidden = false;
+  const st = missionStatus();
+  const allDone = st.postDone && st.fbDone;
+  bar.classList.toggle('clear', allDone);
+  if (allDone) {
+    bar.innerHTML = `<span class="mission-clear">✨ 오늘 미션 올클리어!</span><span class="mission-sub">📝 글 체크 · 💌 피드백 완료</span>`;
+    return;
+  }
+  bar.innerHTML = `<span class="mission-lbl">오늘 미션</span>` +
+    `<button type="button" class="mission-item ${st.postDone ? 'done' : ''}" data-mission="post">` +
+      `${st.postDone ? '✅' : '📝'} 오늘 글 체크</button>` +
+    `<button type="button" class="mission-item ${st.fbDone ? 'done' : ''}" data-mission="feedback">` +
+      `${st.fbDone ? '✅' : '💌'} 오늘 피드백 달기</button>`;
+}
+
+(function bindMissions(){
+  const bar = document.getElementById('missionBar');
+  if (!bar) return;
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('.mission-item');
+    if (!b) return;
+    if (b.dataset.mission === 'post') {
+      switchTab('checkin');
+      setTimeout(() => {
+        const card = document.querySelector('#appView .card');
+        if (card) card.scrollIntoView({behavior:'smooth', block:'start'});
+      }, 80);
+    } else {
+      switchTab('home');
+      setTimeout(() => {
+        const p = document.getElementById('feedbackPanel');
+        if (p) p.scrollIntoView({behavior:'smooth', block:'start'});
+      }, 80);
+    }
+  });
+})();
 
 /* --- 포스팅 체크 탭 --- */
 function renderCheckin(){
@@ -1897,7 +2096,7 @@ function renderBoard(){
   members.forEach(m => {
     const isMe = state.me && m.nickname.toLowerCase() === state.me.nickname.toLowerCase();
     const sh = computeTreeShields(m, s.study);
-    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}"><span class="nickin"><span class="nickname">${esc(m.nickname)}</span>${fireBadge(m)}</span></td>`;
+    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}"><span class="nickin"><span class="nickname">${esc(m.nickname)}</span>${heartBadgeNick(m.nickname)}${fireBadge(m)}</span></td>`;
     for (let d = 1; d <= daysTotal; d++) {
       const date = `${s.study.month}-${pad2(d)}`;
       const arr = typesOfDay(m, date);
@@ -2000,15 +2199,60 @@ function rankRows(win = weekWindow(state.weekOffset), basis = state.rankBasis){
 }
 
 function renderOverallRanks(unavailable = false){
+  const isFb = state.leadTab === 'feedback';
+  $$('.lead-tab').forEach(b => {
+    const on = b.dataset.lead === (isFb ? 'feedback' : 'posts');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const ov = $('#overallRanks');
+  const fv = $('#feedbackRanks');
+  if (ov) ov.hidden = isFb;
+  if (fv) fv.hidden = !isFb;
+  const title = $('#overallTitle');
+  const sub = $('#leadSub');
+  if (title) title.textContent = isFb ? '12월 피드백 순위' : '12월 전체 순위';
+  if (sub) sub.textContent = isFb ? '누적 피드백 수 기준' : '누적 포스팅 수 기준';
+
+  if (isFb) { renderFeedbackRanks(unavailable); return; }
+
   const {rows} = rankRows({start: monthStart(), end: monthEnd()}, 'total');
   const top = rows.filter(row => row.total > 0).slice(0, 3);
   $$('#overallRanks .leader').forEach((slot, i) => {
     const row = top[i];
     const nameEl = slot.querySelector('.leader-name');
-    nameEl.innerHTML = row ? esc(row.nickname) + fireBadgeNick(row.nickname) : (unavailable ? '조회 실패' : '아직 없어요');
+    nameEl.innerHTML = row ? esc(row.nickname) + heartBadgeNick(row.nickname) + fireBadgeNick(row.nickname) : (unavailable ? '조회 실패' : '아직 없어요');
     slot.querySelector('.leader-score').textContent = row ? row.total + '편' : '';
   });
 }
+
+/* 💖 피드백 랭킹 시상대 — 누적 피드백 작성 수 1~3등 */
+function renderFeedbackRanks(unavailable = false){
+  const list = $('#feedbackRanks');
+  if (!list) return;
+  const medals = ['👑', '🥈', '🥉'];
+  if (!state.summary) {
+    list.innerHTML = [0,1,2].map(i => `<li class="leader"><span class="leader-rank">${medals[i]}</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>`).join('');
+    return;
+  }
+  const rows = feedbackRankRows().slice(0, 3);
+  if (!rows.length) {
+    list.innerHTML = `<li class="leader" style="grid-column:1/-1;width:100%"><span class="leader-name">${unavailable ? '조회 실패' : '아직 남긴 피드백이 없어요'}</span></li>`;
+    return;
+  }
+  list.innerHTML = [0,1,2].map(i => {
+    const r = rows[i];
+    if (!r) return `<li class="leader"><span class="leader-rank">${medals[i]}</span><strong class="leader-name">-</strong><span class="leader-score"></span></li>`;
+    return `<li class="leader"><span class="leader-rank">${medals[i]}</span>` +
+      `<strong class="leader-name">${esc(r.nickname)}${heartBadgeNick(r.nickname)}</strong>` +
+      `<span class="leader-score">${r.count}건 · ${r.coins}🪙</span></li>`;
+  }).join('');
+}
+
+$$('.lead-tab').forEach(b => b.addEventListener('click', () => {
+  state.leadTab = b.dataset.lead === 'feedback' ? 'feedback' : 'posts';
+  renderOverallRanks();
+}));
 
 /* --- 오늘의 순위(일간): 오늘 날짜의 포스팅 수 상위 3명 --- */
 /* 서버가 준 '오늘'(KST)이 있으면 그걸 쓰고, 없으면 기기에서 KST 날짜를 직접 계산 */
@@ -2057,7 +2301,7 @@ function renderDailyRanks(unavailable = false){
     '<li class="dcard d' + (i+1) + '">' +
       '<span class="dtop">' + (i === 0 ? '<span class="dcrown" aria-hidden="true">👑</span>' : '') +
         '<span class="drank">' + (i+1) + '</span></span>' +
-      '<b class="dnick" title="' + esc(r.nickname) + '">' + esc(r.nickname) + fireBadgeNick(r.nickname) + '</b>' +
+      '<b class="dnick" title="' + esc(r.nickname) + '">' + esc(r.nickname) + heartBadgeNick(r.nickname) + fireBadgeNick(r.nickname) + '</b>' +
       '<span class="dcnt"><b>' + r.count + '</b>편</span>' +
     '</li>').join('');
 }
@@ -2245,7 +2489,7 @@ function renderFeedback(unavailable = false){
         : `<div class="fb-cmt-empty">아직 달린 익명 피드백이 없어요. 첫 피드백을 남겨 보세요!</div>`;
       const formHtml = state.me
         ? `<div class="fb-cmt-form" data-slot="${s.slot}">
-            <textarea class="fb-cmt-input" placeholder="좋았던 점, 아쉬운 점 등을 익명으로 남겨 주세요 (닉네임 비공개)"></textarea>
+            <textarea class="fb-cmt-input" placeholder="좋았던 점, 아쉬운 점 등을 익명으로 남겨 주세요 (닉네임 비공개 · 1대상 = +1코인)"></textarea>
             <button type="button" class="fb-cmt-btn" data-slot="${s.slot}">익명 등록</button>
           </div>`
         : `<div class="fb-cmt-login">
@@ -2489,6 +2733,7 @@ function renderShop(){
   if ($('#shopEarned')) $('#shopEarned').textContent = val(purse.earned);
   if ($('#shopSpent')) $('#shopSpent').textContent = val(purse.spent);
   if ($('#shopLeft')) $('#shopLeft').textContent = val(purse.balance);
+  if ($('#shopFbCount')) $('#shopFbCount').textContent = val(mine ? (Number(mine.feedback_count) || 0) : 0);
 
   const itemsEl = $('#shopItems');
   if (itemsEl) {
@@ -2685,7 +2930,7 @@ function renderRank(){
       ? 'CPA ' + r.cpa + '일 · ' + detail
       : '전체 ' + r.total + '편 · ' + detail) : '';
     return '<div class="leader"><span class="leader-rank">' + (i+1) + '등</span><strong class="leader-name">' +
-      (r ? esc(r.nickname) + fireBadgeNick(r.nickname) : '아직 없어요') + '</strong><span class="leader-score">' +
+      (r ? esc(r.nickname) + heartBadgeNick(r.nickname) + fireBadgeNick(r.nickname) : '아직 없어요') + '</strong><span class="leader-score">' +
       score + '</span></div>';
   }).join('') : '<div class="empty">이번 주는 아직 인증이 없어요.</div>';
 
@@ -2695,7 +2940,7 @@ function renderRank(){
     const v = val(r);
     list += `<div class="rrow ${isMe?'me':''}">
       <span class="rk">${i+1}</span>
-      <span class="nm ${v===0?'zero':''}">${esc(r.nickname)}${fireBadgeNick(r.nickname)}${isMe?' (나)':''}</span>
+      <span class="nm ${v===0?'zero':''}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}${isMe?' (나)':''}</span>
       <span class="n">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : '전체 ' + r.total + '편'} <small>· ${basis === 'cpa' ? '전체 ' + r.total + '편' : 'CPA ' + r.cpa + '일'}</small></span>
     </div>`;
   });
@@ -2819,6 +3064,7 @@ $('#btnLogout').addEventListener('click', () => {
   const topBtn = $('#topAuthBtn');
   if (topBtn) topBtn.textContent = '로그인';
   renderFeedback();
+  renderMissions();
 });
 
 /* ───────────── 이벤트: 탭 ───────────── */
