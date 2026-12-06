@@ -663,9 +663,10 @@
   .gacha-coin-chip{flex:0 0 auto; font-size:10.5px; font-weight:800; color:#7c4e05; background:#f7e8b8;
     border:1px solid #e6cd8b; border-radius:999px; padding:3px 8px; white-space:nowrap}
   .gacha-sub{margin:4px 0 0; text-align:center; font-size:11px; color:var(--muted); font-weight:600}
-  .gacha-stage{position:relative; width:100%; max-width:236px; margin:2px auto 0; aspect-ratio:1/1}
+  .gacha-stage{position:relative; width:100%; max-width:236px; margin:4px auto 2px; aspect-ratio:1/1;
+    background:#fffdf9; border:1px solid #f3e8d2; border-radius:18px}
   .gacha-machine{width:100%; height:100%; object-fit:contain; display:block; transform-origin:50% 92%;
-    filter:drop-shadow(0 7px 12px rgba(120,60,30,.14))}
+    padding:2px; filter:drop-shadow(0 7px 12px rgba(120,60,30,.12))}
   .gacha-stage.spin .gacha-machine{animation:gachaShake 1s cubic-bezier(.36,.07,.19,.97) both}
   @keyframes gachaShake{
     0%{transform:rotate(0) translateX(0)}
@@ -687,8 +688,11 @@
     55%{opacity:1}
     100%{opacity:0; transform:translate(calc(-50% + var(--dx,0px)), var(--dy,-130px)) scale(.8)}
   }
-  .gacha-btn{margin-top:4px; font-size:15px; font-weight:800; letter-spacing:-0.02em; padding:13px 12px; border-radius:14px}
-  .gacha-odds{margin:9px 0 0; text-align:center; font-size:10.5px; font-weight:700; color:var(--muted); line-height:1.5; letter-spacing:-0.03em}
+  .gacha-btn{margin-top:8px; font-size:15px; font-weight:800; letter-spacing:-0.02em; padding:13px 12px;
+    border-radius:14px; background:#315c57; border-color:#2a4f4a; color:#fdf9f1}
+  .gacha-btn:active{background:#2a4f4a}
+  .gacha-odds{margin:9px 0 0; text-align:center; font-size:9.8px; font-weight:700; color:var(--muted);
+    line-height:1.55; letter-spacing:-0.045em; white-space:nowrap; word-break:keep-all}
   .gacha-mybadge{margin:8px 0 0; text-align:center; font-size:11px; font-weight:800; color:#7c4e05}
 
   /* 🎰 당첨 결과 모달 */
