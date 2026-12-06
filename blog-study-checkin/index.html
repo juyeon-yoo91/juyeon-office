@@ -652,6 +652,66 @@
   .fb-priority[hidden]{display:none}
   .fb-priority b{color:var(--ink); font-weight:800}
 
+  /* 🎰 산타의 행운 사탕뽑기 (1회 3코인) */
+  .gacha-card{background:linear-gradient(180deg,#fff5df,#fffdf8 62%); border:1px solid #efd9a6;
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px 13px; position:relative; overflow:hidden}
+  .gacha-ticker{display:block; background:#fdf0c9; border:1px solid #ecd49b; color:#8a5a10; border-radius:999px;
+    padding:6px 10px; font-size:11px; font-weight:800; letter-spacing:-0.02em; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; text-align:center}
+  .gacha-head{display:flex; align-items:center; justify-content:center; gap:6px; margin:11px 0 0; flex-wrap:wrap}
+  .gacha-title{margin:0; font-size:18px; font-weight:800; letter-spacing:-0.045em; line-height:1.25; text-align:center}
+  .gacha-coin-chip{flex:0 0 auto; font-size:10.5px; font-weight:800; color:#7c4e05; background:#f7e8b8;
+    border:1px solid #e6cd8b; border-radius:999px; padding:3px 8px; white-space:nowrap}
+  .gacha-sub{margin:4px 0 0; text-align:center; font-size:11px; color:var(--muted); font-weight:600}
+  .gacha-stage{position:relative; width:100%; max-width:236px; margin:2px auto 0; aspect-ratio:1/1}
+  .gacha-machine{width:100%; height:100%; object-fit:contain; display:block; transform-origin:50% 92%;
+    filter:drop-shadow(0 7px 12px rgba(120,60,30,.14))}
+  .gacha-stage.spin .gacha-machine{animation:gachaShake 1s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes gachaShake{
+    0%{transform:rotate(0) translateX(0)}
+    10%{transform:rotate(-2.2deg) translateX(-3px)}
+    22%{transform:rotate(2.6deg) translateX(3px)}
+    34%{transform:rotate(-2.4deg) translateX(-3px)}
+    46%{transform:rotate(2.2deg) translateX(3px)}
+    58%{transform:rotate(-1.6deg) translateX(-2px)}
+    70%{transform:rotate(1.2deg) translateX(1px)}
+    84%{transform:rotate(-0.6deg)}
+    100%{transform:rotate(0) translateX(0)}
+  }
+  .gacha-ball{position:absolute; left:50%; bottom:13%; width:13px; height:13px; border-radius:50%; opacity:0;
+    background:var(--ball,#e2492b); box-shadow:inset -2px -2px 3px rgba(0,0,0,.16)}
+  .gacha-stage.spin .gacha-ball{animation:gachaPop .95s cubic-bezier(.22,.68,.36,1) both; animation-delay:var(--d,0s)}
+  @keyframes gachaPop{
+    0%{opacity:0; transform:translate(-50%,0) scale(.35)}
+    16%{opacity:1; transform:translate(-50%,-14px) scale(1.05)}
+    55%{opacity:1}
+    100%{opacity:0; transform:translate(calc(-50% + var(--dx,0px)), var(--dy,-130px)) scale(.8)}
+  }
+  .gacha-btn{margin-top:4px; font-size:15px; font-weight:800; letter-spacing:-0.02em; padding:13px 12px; border-radius:14px}
+  .gacha-odds{margin:9px 0 0; text-align:center; font-size:10.5px; font-weight:700; color:var(--muted); line-height:1.5; letter-spacing:-0.03em}
+  .gacha-mybadge{margin:8px 0 0; text-align:center; font-size:11px; font-weight:800; color:#7c4e05}
+
+  /* 🎰 당첨 결과 모달 */
+  .gacha-modal{position:fixed; inset:0; z-index:130; display:flex; align-items:center; justify-content:center; padding:18px}
+  .gacha-modal[hidden]{display:none}
+  .gacha-dialog{position:relative; width:min(90vw,340px); background:var(--card); border:1px solid #e6d3ae;
+    border-radius:22px; box-shadow:0 18px 50px rgba(50,30,15,.3); padding:20px 18px 16px; text-align:center;
+    animation:verIn .24s ease-out}
+  .gacha-emoji{font-size:44px; line-height:1.1; display:block}
+  .gacha-dialog.win .gacha-emoji{animation:gachaWinPop .55s ease-out both}
+  @keyframes gachaWinPop{0%{transform:scale(.5) rotate(-9deg); opacity:.3} 60%{transform:scale(1.14) rotate(4deg)} 100%{transform:scale(1) rotate(0); opacity:1}}
+  .gacha-kicker{margin:7px 0 0; font-size:10.5px; font-weight:800; letter-spacing:.08em; color:#3f6a4f}
+  .gacha-result-title{margin:2px 0 6px; font-size:19px; font-weight:800; letter-spacing:-0.045em; line-height:1.3}
+  .gacha-result-desc{margin:0 0 11px; font-size:12.5px; line-height:1.6; color:var(--ink2); font-weight:600}
+  .gacha-result-coins{display:inline-block; font-size:12px; font-weight:800; color:#7c4e05; background:#fdf0c9;
+    border:1px solid #ecd49b; border-radius:999px; padding:5px 11px; margin:0 0 14px}
+  .gacha-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+
+  /* 🎖 칭호 배지 — 출석부·랭킹 닉네임 옆 */
+  .tbadge{display:inline-block; margin-left:3px; font-size:9px; font-weight:800; color:#8a5a10; background:#fdf0c9;
+    border:1px solid #ecd49b; border-radius:999px; padding:1px 5px; line-height:1.35; vertical-align:1px;
+    max-width:88px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
   /* 🎄 v8 업데이트 안내 팝업 */
   .ver-modal{position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:18px}
   .ver-modal[hidden]{display:none}
@@ -1322,6 +1382,27 @@
 
     <!-- 🛍️ 코인 상점 -->
     <section id="tab-shop" hidden>
+      <!-- 🎰 산타의 행운 사탕뽑기 -->
+      <div class="gacha-card" id="gachaCard">
+        <span class="gacha-ticker" id="gachaTicker">🎅 첫 번째 대박의 주인공이 되어 보세요!</span>
+        <div class="gacha-head">
+          <h2 class="gacha-title">산타의 행운 사탕뽑기</h2>
+          <span class="gacha-coin-chip" id="gachaCoinChip">🪙 0코인</span>
+        </div>
+        <p class="gacha-sub">다이얼을 돌리면 랜덤 사탕이 톡! 튀어나와요</p>
+        <div class="gacha-stage" id="gachaStage">
+          <img class="gacha-machine" src="assets/christmas-gacha-flat.png" alt="산타의 행운 사탕뽑기 기계" width="1122" height="1402">
+          <span class="gacha-ball" style="--dx:-30px;--dy:-118px;--d:0s;--ball:#e2492b"></span>
+          <span class="gacha-ball" style="--dx:26px;--dy:-136px;--d:.06s;--ball:#88a86a"></span>
+          <span class="gacha-ball" style="--dx:-54px;--dy:-96px;--d:.12s;--ball:#f2b33d"></span>
+          <span class="gacha-ball" style="--dx:48px;--dy:-104px;--d:.16s;--ball:#f4b8c1"></span>
+          <span class="gacha-ball" style="--dx:-8px;--dy:-152px;--d:.22s;--ball:#fdf0c9"></span>
+          <span class="gacha-ball" style="--dx:8px;--dy:-92px;--d:.28s;--ball:#e2492b"></span>
+        </div>
+        <button type="button" class="btn dark full gacha-btn" id="gachaBtn">다이얼 돌리기 (3코인)</button>
+        <p class="gacha-odds">1% +50코인 · 4% 방어권 · 10% +6코인 · 15% 칭호 · 25% +2코인 · 45% 꽝</p>
+        <p class="gacha-mybadge" id="gachaMyBadge" hidden></p>
+      </div>
       <div class="card shop-hero">
         <div class="shop-coin-row">
           <span class="shop-coin">🪙</span>
@@ -1424,6 +1505,22 @@
   </div>
 </div>
 
+<!-- 🎰 산타의 행운 사탕뽑기 결과 -->
+<div class="gacha-modal" id="gachaModal" hidden>
+  <div class="ver-backdrop" data-gacha-close></div>
+  <div class="gacha-dialog" id="gachaDialog" role="dialog" aria-modal="true" aria-labelledby="gachaResultTitle">
+    <span class="gacha-emoji" id="gachaResultEmoji">🎁</span>
+    <p class="gacha-kicker" id="gachaResultKicker">결과</p>
+    <h3 class="gacha-result-title" id="gachaResultTitle">사탕이 나왔어요!</h3>
+    <p class="gacha-result-desc" id="gachaResultDesc"></p>
+    <div class="gacha-result-coins" id="gachaResultCoins">🪙 0코인</div>
+    <div class="gacha-actions">
+      <button type="button" class="btn ghost" data-gacha-close>닫기</button>
+      <button type="button" class="btn gold" id="gachaAgain">한 번 더 (3코인)</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ══════════════════════════════════════════════════════════════
    ① 배포 후 여기에 Apps Script 웹 앱 URL(.../exec)을 붙여넣으세요
@@ -1453,6 +1550,24 @@ const SHOP_ITEMS = {
   shield:            { emoji:'🛡️', name:'트리 방어권',        cost:20 },
   priority_feedback: { emoji:'💌', name:'추가 피드백 1회권', cost:50 },
 };
+
+/* 🎰 산타의 행운 사탕뽑기 — 1회 3코인 (서버 apps-script-study-db.gs 와 같은 확률) */
+const GACHA_COST = 3;
+const GACHA_UI = {
+  coin_50: { emoji:'👑', kicker:'전설 잭팟', title:'+50코인!!', win:true,
+             desc:'산타가 지갑을 활짝 열었어요. 오늘의 주인공은 바로 나!'},
+  shield:  { emoji:'🛡️', kicker:'방어권 당첨', title:'트리 방어권 1장', win:true,
+             desc:'못 채운 날이 🎄🛡️ 방어 트리로 복구돼요. 이번 달은 든든해요!'},
+  coin_6:  { emoji:'🍬', kicker:'미니 잭팟', title:'+6코인!', win:true,
+             desc:'이번 판은 +3코인 이득이에요. 기분 좋은 사탕이네요!'},
+  badge:   { emoji:'🎖️', kicker:'칭호 획득', title:'새 칭호가 생겼어요!', win:true,
+             desc:'출석부·랭킹에서 내 닉네임 옆에 붙어요.'},
+  coin_2:  { emoji:'🪙', kicker:'페이백', title:'+2코인', win:false,
+             desc:'이번 판은 1코인만 나갔어요. 다음 판을 노려 보세요!'},
+  miss:    { emoji:'🎄', kicker:'아쉬워요', title:'꽝!', win:false,
+             desc:'오늘의 행운은 예약제래요. 한 편 더 쓰면 코인도 쌓여요!'},
+};
+const GACHA_BADGE_LIST = ['🎅산타픽','🍀럭키블로거','🔥광속타자','🎄트리요정','💎황금키워드'];
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -1657,6 +1772,21 @@ function heartBadgeNick(nick){
   return `<span class="heart" title="💖 피드백 왕 (누적 피드백 상위 3명)">💖</span>`;
 }
 
+/* 🎖 가챠로 뽑은 칭호 — 닉네임 옆에 가장 최근 칭호 1개 */
+function badgeOfNick(nick){
+  const s = state.summary;
+  if (!nick || !s || !Array.isArray(s.members)) return '';
+  const k = String(nick).trim().toLowerCase();
+  const m = s.members.find(x => String(x.nickname).trim().toLowerCase() === k);
+  const arr = (m && Array.isArray(m.badges)) ? m.badges : [];
+  return arr.length ? String(arr[arr.length - 1]) : '';
+}
+function titleBadgeNick(nick){
+  const b = badgeOfNick(nick);
+  if (!b) return '';
+  return `<span class="tbadge" title="${esc(b)} 칭호">${esc(b)}</span>`;
+}
+
 /* 💬 피드백 랭킹 줄 — 누적 피드백 수 desc, 동률은 코인·이름 순 */
 function feedbackRankRows(){
   const s = state.summary;
@@ -1752,6 +1882,23 @@ let DEMO_SHOP = [
   { id:'demo_shop_2', nickname:'마솜', item_code:'shield', coins:20, post_url:'',
     status:'active', earliest_date:'', assigned_date:'', created_at:'2026-12-09T21:40:00+09:00' }
 ];
+
+// 🎰 미리보기용 가챠 기록·칭호
+let DEMO_GACHA = [
+  { id:'demo_gacha_1', nickname:'홍달리', prize:'shield', label:'트리 방어권', cost:3, reward:0, created_at:'2026-12-09T22:10:00+09:00' },
+  { id:'demo_gacha_2', nickname:'달빛', prize:'coin_6', label:'미니 잭팟 +6코인', cost:3, reward:6, created_at:'2026-12-09T20:02:00+09:00' }
+];
+let DEMO_BADGES = { '하쿠나마타타':['🍀럭키블로거'], '마솜':['🎅산타픽'] };
+function demoGachaRecent(){
+  const big = [], small = [];
+  DEMO_GACHA.filter(g => g.prize !== 'miss')
+    .slice().sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+    .forEach(g => {
+      const item = { nickname:g.nickname, prize:g.prize, label:g.label, created_at:g.created_at };
+      (g.prize === 'coin_2' ? small : big).push(item);
+    });
+  return (big.length ? big : small).slice(0, 3);
+}
 function demoEarned(nickname){
   const map = (DEMO_DAYS && DEMO_DAYS[nickname]) || {};
   let n = 0;
@@ -1891,9 +2038,14 @@ function demoSummary(){
     const shieldsBought = myOrders.filter(o => o.item_code === 'shield').length;
     const feedbackTickets = myOrders.filter(o => o.item_code === 'priority_feedback').length;
     const fbs = demoFeedbackStats(n);
+    const gLogs = DEMO_GACHA.filter(g => g.nickname === n);
+    const gCost = gLogs.reduce((s, g) => s + (Number(g.cost) || 0), 0);
+    const gReward = gLogs.reduce((s, g) => s + (Number(g.reward) || 0), 0);
     return { nickname:n, blog_url:DEMO_BLOG, days, day_posts:dayPosts, cpa, homefeed, search,
-             total:posts, coins_earned:posts + fbs.coins, coins_spent:coinsSpent, coins_balance:posts + fbs.coins - coinsSpent,
+             total:posts, coins_earned:posts + fbs.coins + gReward, coins_spent:coinsSpent + gCost,
+             coins_balance:posts + fbs.coins + gReward - coinsSpent - gCost,
              shields_bought:shieldsBought, feedback_tickets:feedbackTickets, shop_orders:myOrders,
+             gacha_plays:gLogs.length, gacha_reward:gReward, badges: (DEMO_BADGES[n] || []).slice(),
              feedback_count:fbs.count, feedback_coins:fbs.coins, feedback_round_done:fbs.roundDone,
              checkdays:list.length,
              last_checkin: list[list.length-1] || '', rate: cpa / 10,
@@ -1911,6 +2063,8 @@ function demoSummary(){
     book:{ total_pages: totalPages, readers: DEMO_MEMBERS.filter(m => (DEMO_BOOK_ON[m[0]] || 'N') === 'Y').length },
     feedback: demoFeedback(),
     priority_queue: priorityQueue,
+    gacha_recent: demoGachaRecent(),
+    gacha_cost: GACHA_COST,
     count: members.length,
     members };
 }
@@ -2041,6 +2195,57 @@ function demoApi(action, p){
         shields_bought: all.filter(o => o.item_code === 'shield').length,
         feedback_tickets: all.filter(o => o.item_code === 'priority_feedback').length,
         order, message: item.emoji + ' ' + item.name + ' 구매 완료!' });
+    }
+    if (action === 'play_gacha') {
+      if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
+      const mineLogs = DEMO_GACHA.filter(g => g.nickname === p.nickname);
+      const earned = demoEarned(p.nickname) + demoFeedbackStats(p.nickname).coins
+        + mineLogs.reduce((s, g) => s + (Number(g.reward) || 0), 0);
+      const spent = DEMO_SHOP.filter(o => o.nickname === p.nickname).reduce((s, o) => s + (Number(o.coins) || 0), 0)
+        + mineLogs.reduce((s, g) => s + (Number(g.cost) || 0), 0);
+      const balance = earned - spent;
+      if (balance < GACHA_COST) {
+        return resolve({ok:false, error:'NOT_ENOUGH_COINS', message:`코인이 부족해요. 보유 ${balance}코인`});
+      }
+      const roll = Math.random() * 100;
+      let prize = 'miss';
+      if (roll < 1) prize = 'coin_50';
+      else if (roll < 5) prize = 'shield';
+      else if (roll < 15) prize = 'coin_6';
+      else if (roll < 30) prize = 'badge';
+      else if (roll < 55) prize = 'coin_2';
+      const reward = prize === 'coin_50' ? 50 : prize === 'coin_6' ? 6 : prize === 'coin_2' ? 2 : 0;
+      let label = { coin_50:'전설 잭팟 +50코인', shield:'트리 방어권', coin_6:'미니 잭팟 +6코인',
+                    coin_2:'+2코인 페이백', miss:'꽝' }[prize];
+      let badge = '';
+      if (prize === 'badge') {
+        badge = GACHA_BADGE_LIST[Math.floor(Math.random() * GACHA_BADGE_LIST.length)];
+        label = '칭호 ' + badge;
+        DEMO_BADGES[p.nickname] = DEMO_BADGES[p.nickname] || [];
+        if (DEMO_BADGES[p.nickname].indexOf(badge) < 0) DEMO_BADGES[p.nickname].push(badge);
+      }
+      const now = new Date().toISOString();
+      DEMO_GACHA.push({ id:'demo_gacha_' + Date.now(), nickname:p.nickname, prize, label,
+        cost:GACHA_COST, reward, created_at:now });
+      if (prize === 'shield') {
+        DEMO_SHOP.push({ id:'demo_shop_' + Date.now(), nickname:p.nickname, item_code:'shield', coins:0,
+          post_url:'', status:'active', earliest_date:'', assigned_date:'', created_at:now });
+      }
+      const msg = prize === 'miss' ? GACHA_UI.miss.desc
+        : prize === 'coin_2' ? '🪙 +2코인 페이백! 이번 판은 1코인만 나갔어요.'
+        : prize === 'coin_6' ? '🍬 미니 잭팟! +6코인 받았어요 (이번 판 +3코인).'
+        : prize === 'coin_50' ? '👑 전설 잭팟! +50코인! 산타가 지갑을 열었어요.'
+        : prize === 'shield' ? '🛡️ 트리 방어권 1장 당첨! 못 채운 날이 🎄🛡️로 복구돼요.'
+        : '🎖️ 칭호 ' + badge + ' 획득! 출석부·랭킹 닉네임 옆에 붙어요.';
+      const myOrders = DEMO_SHOP.filter(o => o.nickname === p.nickname);
+      return resolve({ ok:true, action:'play_gacha', nickname:p.nickname, prize, label,
+        cost:GACHA_COST, reward, badge, shields_added: prize === 'shield' ? 1 : 0,
+        coins_earned: earned + reward, coins_spent: spent + GACHA_COST,
+        coins_balance: balance - GACHA_COST + reward,
+        shields_bought: myOrders.filter(o => o.item_code === 'shield').length,
+        feedback_tickets: myOrders.filter(o => o.item_code === 'priority_feedback').length,
+        gacha_plays: DEMO_GACHA.filter(g => g.nickname === p.nickname).length,
+        gacha_reward: reward, message: msg, gacha_recent: demoGachaRecent() });
     }
     if (action === 'add_mailbox') {
       const anonymous = !(p.is_anonymous === false || String(p.is_anonymous).toLowerCase() === 'false' || String(p.is_anonymous) === '0');
@@ -2550,7 +2755,7 @@ function renderBoard(){
   members.forEach(m => {
     const isMe = myNick && String(m.nickname).trim().toLowerCase() === myNick;
     const sh = computeTreeShields(m, s.study);
-    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}"><span class="nickin"><span class="nickname">${esc(m.nickname)}</span>${isMe?'<span class="me-tag">나</span>':''}${heartBadgeNick(m.nickname)}${fireBadge(m)}</span></td>`;
+    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}"><span class="nickin"><span class="nickname">${esc(m.nickname)}</span>${isMe?'<span class="me-tag">나</span>':''}${heartBadgeNick(m.nickname)}${titleBadgeNick(m.nickname)}${fireBadge(m)}</span></td>`;
     for (let d = 1; d <= daysTotal; d++) {
       const date = `${s.study.month}-${pad2(d)}`;
       const arr = typesOfDay(m, date);
@@ -2678,7 +2883,7 @@ function renderOverallRanks(unavailable = false){
       if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
       return `<div class="tcard r${i+1}">` +
         `<span class="tnum">${i+1}</span>` +
-        `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
+        `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
         `<span class="tcnt">${val(r)}${unit}</span>` +
       `</div>`;
     }).join('');
@@ -2713,7 +2918,7 @@ function renderOverallRanks(unavailable = false){
       const isMe = state.me && String(r.nickname).trim().toLowerCase() === state.me.nickname.trim().toLowerCase();
       return `<div class="rrow ${isMe ? 'me' : ''}">` +
         `<span class="rk">${i + 1}</span>` +
-        `<span class="nm ${val(r) === 0 ? 'zero' : ''}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}${isMe ? ' (나)' : ''}</span>` +
+        `<span class="nm ${val(r) === 0 ? 'zero' : ''}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}${isMe ? ' (나)' : ''}</span>` +
         `<span class="n">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : r.total + '편'} <small>· ${basis === 'cpa' ? '전체 ' + r.total + '편' : 'CPA ' + r.cpa + '일'}</small></span>` +
       `</div>`;
     }).join('');
@@ -2745,7 +2950,7 @@ function renderFeedbackRanks(unavailable = false){
     if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
     return `<div class="tcard r${i+1}">` +
       `<span class="tnum">${i+1}</span>` +
-      `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
+      `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
       `<span class="tcnt">${r.count}건 · ${r.coins}코인</span>` +
     `</div>`;
   }).join('');
@@ -2798,7 +3003,7 @@ function renderDailyRanks(unavailable = false){
     '<li class="dcard d' + (i+1) + '">' +
       '<span class="dtop">' + (i === 0 ? '<span class="dcrown" aria-hidden="true">👑</span>' : '') +
         '<span class="drank">' + (i+1) + '</span></span>' +
-      '<b class="dnick" title="' + esc(r.nickname) + '">' + esc(r.nickname) + heartBadgeNick(r.nickname) + fireBadgeNick(r.nickname) + '</b>' +
+      '<b class="dnick" title="' + esc(r.nickname) + '">' + esc(r.nickname) + heartBadgeNick(r.nickname) + titleBadgeNick(r.nickname) + fireBadgeNick(r.nickname) + '</b>' +
       '<span class="dcnt"><b>' + r.count + '</b>편</span>' +
     '</li>').join('');
 }
@@ -3234,6 +3439,7 @@ function renderShop(){
   }
   renderShopQueue();
   renderShopHistory();
+  renderGacha();
 }
 
 function renderShopQueue(){
@@ -3320,6 +3526,135 @@ function renderShopHistory(){
   });
 })();
 
+/* --- 🎰 산타의 행운 사탕뽑기 --- */
+function renderGacha(){
+  const btn = $('#gachaBtn');
+  if (!btn) return;
+  const mine = meMember();
+  const purse = coinsOf(mine);
+  const chip = $('#gachaCoinChip');
+  if (chip) chip.textContent = state.me ? `🪙 ${purse.balance}코인` : '🪙 —';
+
+  if (!state.me) {
+    btn.textContent = '로그인하고 다이얼 돌리기 (3코인)';
+    btn.disabled = true;
+  } else if (purse.balance < GACHA_COST) {
+    btn.textContent = `코인 부족 (보유 ${purse.balance}코인)`;
+    btn.disabled = true;
+  } else {
+    btn.textContent = '다이얼 돌리기 (3코인)';
+    btn.disabled = false;
+  }
+
+  const ticker = $('#gachaTicker');
+  if (ticker) {
+    const recent = (state.summary && Array.isArray(state.summary.gacha_recent)) ? state.summary.gacha_recent : [];
+    ticker.textContent = recent.length
+      ? `[실시간] ${recent[0].nickname} 님이 방금 '${recent[0].label}' 당첨!`
+      : '🎅 첫 번째 대박의 주인공이 되어 보세요!';
+  }
+
+  const myBadge = $('#gachaMyBadge');
+  if (myBadge) {
+    const arr = (mine && Array.isArray(mine.badges)) ? mine.badges : [];
+    if (arr.length) {
+      myBadge.hidden = false;
+      myBadge.textContent = `🎖 내 칭호: ${arr[arr.length - 1]}`;
+    } else {
+      myBadge.hidden = true;
+      myBadge.textContent = '';
+    }
+  }
+}
+
+function closeGachaModal(){
+  const m = document.getElementById('gachaModal');
+  if (m) m.hidden = true;
+}
+
+function showGachaResult(res){
+  const ui = GACHA_UI[res.prize] || GACHA_UI.miss;
+  const modal = $('#gachaModal');
+  const dlg = $('#gachaDialog');
+  if (!modal || !dlg) return;
+  $('#gachaResultEmoji').textContent = ui.emoji;
+  $('#gachaResultKicker').textContent = `🎰 ${ui.kicker} · 3코인 사용`;
+  $('#gachaResultTitle').textContent = (res.prize === 'badge' && res.badge)
+    ? `칭호 '${res.badge}' 획득!`
+    : ui.title;
+  $('#gachaResultDesc').textContent = res.message || ui.desc;
+  const balance = (typeof res.coins_balance === 'number') ? res.coins_balance : coinsOf(meMember()).balance;
+  const net = (Number(res.reward) || 0) - (Number(res.cost) || GACHA_COST);
+  $('#gachaResultCoins').textContent = `🪙 ${net >= 0 ? '+' : ''}${net}코인 · 보유 ${balance}코인`;
+  dlg.classList.toggle('win', !!ui.win);
+  const again = $('#gachaAgain');
+  if (again) {
+    again.disabled = balance < GACHA_COST;
+    again.textContent = again.disabled ? `코인 부족 (${balance})` : '한 번 더 (3코인)';
+  }
+  modal.hidden = false;
+}
+
+async function playGacha(){
+  if (state.busy) return;
+  if (!state.me) {
+    toast('먼저 ✍️ 체크 탭에서 로그인해 주세요');
+    switchTab('checkin');
+    return;
+  }
+  const purse = coinsOf(meMember());
+  if (purse.balance < GACHA_COST) {
+    toast(`코인이 부족해요 · 보유 ${purse.balance}코인`);
+    return;
+  }
+
+  const stage = $('#gachaStage');
+  const btn = $('#gachaBtn');
+  if (btn) btn.disabled = true;
+  // 찰칵찰칵 흔들리며 색 공이 튀어나오는 1초짜리 애니메이션
+  if (stage) {
+    stage.classList.remove('spin');
+    void stage.offsetWidth;
+    stage.classList.add('spin');
+  }
+
+  state.busy = true;
+  const minWait = new Promise(r => setTimeout(r, 1000));
+  let res = null;
+  try {
+    res = await api('play_gacha', { nickname: state.me.nickname, pin: state.pin });
+  } catch (e) {
+    res = null;
+  }
+  await minWait;
+  state.busy = false;
+  if (stage) stage.classList.remove('spin');
+  if (btn) btn.disabled = false;
+
+  if (!res || !res.ok) {
+    toast((res && res.message) || '다이얼을 돌리지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    return;
+  }
+  showGachaResult(res);
+  await loadSummary();
+  renderAll();
+}
+
+(function bindGacha(){
+  const card = document.getElementById('gachaCard');
+  if (!card) return;
+  const btn = document.getElementById('gachaBtn');
+  if (btn) btn.addEventListener('click', playGacha);
+  const again = document.getElementById('gachaAgain');
+  if (again) again.addEventListener('click', () => { closeGachaModal(); playGacha(); });
+  Array.from(document.querySelectorAll('[data-gacha-close]')).forEach(el => {
+    el.addEventListener('click', closeGachaModal);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeGachaModal();
+  });
+})();
+
 (function bindFeedbackSubmit(){
   const btn = document.getElementById('btnFbSubmit');
   const input = document.getElementById('fbUrlInput');
@@ -3398,7 +3733,7 @@ function renderRank(){
       if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
       return `<div class="tcard r${i+1}">` +
         `<span class="tnum">${i+1}</span>` +
-        `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
+        `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
         `<span class="tcnt">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : r.total + '편'}</span>` +
       `</div>`;
     }).join('');
@@ -3410,7 +3745,7 @@ function renderRank(){
     const v = val(r);
     list += `<div class="rrow ${isMe?'me':''}">
       <span class="rk">${i+1}</span>
-      <span class="nm ${v===0?'zero':''}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}${isMe?' (나)':''}</span>
+      <span class="nm ${v===0?'zero':''}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}${isMe?' (나)':''}</span>
       <span class="n">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : '전체 ' + r.total + '편'} <small>· ${basis === 'cpa' ? '전체 ' + r.total + '편' : 'CPA ' + r.cpa + '일'}</small></span>
     </div>`;
   });
