@@ -774,6 +774,10 @@
   .hero-badge{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800;
     letter-spacing:-.03em; padding:4px 9px; border-radius:999px;
     background:rgba(255,255,255,.09); border:1px solid rgba(246,199,104,.42); color:#f7e9c6}
+  .hero-tbadge{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800;
+    color:#2c1d00; background:linear-gradient(135deg,#fde699,#f2b84b);
+    padding:4px 9px; border-radius:999px; box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .hero-top-l{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
   .hero-coin{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800;
     padding:4px 9px; border-radius:999px; color:#4a3405; white-space:nowrap;
     background:linear-gradient(180deg,#ffdc93,#f2ba52); border:1px solid #e0a83c;
@@ -1034,7 +1038,10 @@
     <!-- ① 딥그린 맞춤 코치 히어로 -->
     <section class="hero" id="heroCard" aria-live="polite">
       <div class="hero-top">
-        <span class="hero-badge" id="heroBadge">오늘의 스터디 미션</span>
+        <div class="hero-top-l">
+          <span class="hero-badge" id="heroBadge">오늘의 스터디 미션</span>
+          <span class="hero-tbadge" id="heroTitleBadge" hidden></span>
+        </div>
         <button type="button" class="hero-coin" id="heroCoin" style="cursor:pointer">🪙 -</button>
       </div>
       <div class="hero-main">
@@ -1565,7 +1572,7 @@ const GACHA_UI = {
   coin_6:  { emoji:'🍬', kicker:'미니 잭팟', title:'+6코인!', win:true,
              desc:'이번 판은 +3코인 이득이에요. 기분 좋은 사탕이네요!'},
   badge:   { emoji:'🎖️', kicker:'칭호 획득', title:'새 칭호가 생겼어요!', win:true,
-             desc:'출석부·랭킹에서 내 닉네임 옆에 붙어요.'},
+             desc:'내 대시보드 맨 위와 상점에서 확인할 수 있어요.'},
   coin_2:  { emoji:'🪙', kicker:'페이백', title:'+2코인', win:false,
              desc:'이번 판은 1코인만 나갔어요. 다음 판을 노려 보세요!'},
   miss:    { emoji:'🎄', kicker:'아쉬워요', title:'꽝!', win:false,
@@ -1786,9 +1793,7 @@ function badgeOfNick(nick){
   return arr.length ? String(arr[arr.length - 1]) : '';
 }
 function titleBadgeNick(nick){
-  const b = badgeOfNick(nick);
-  if (!b) return '';
-  return `<span class="tbadge" title="${esc(b)} 칭호">${esc(b)}</span>`;
+  return '';
 }
 
 /* 💬 피드백 랭킹 줄 — 누적 피드백 수 desc, 동률은 코인·이름 순 */
@@ -2240,7 +2245,7 @@ function demoApi(action, p){
         : prize === 'coin_6' ? '🍬 미니 잭팟! +6코인 받았어요 (이번 판 +3코인).'
         : prize === 'coin_50' ? '👑 전설 잭팟! +50코인! 산타가 지갑을 열었어요.'
         : prize === 'shield' ? '🛡️ 트리 방어권 1장 당첨! 못 채운 날이 🎄🛡️로 복구돼요.'
-        : '🎖️ 칭호 ' + badge + ' 획득! 출석부·랭킹 닉네임 옆에 붙어요.';
+        : '🎖️ 칭호 ' + badge + ' 획득! 내 대시보드 맨 위에서 확인할 수 있어요.';
       const myOrders = DEMO_SHOP.filter(o => o.nickname === p.nickname);
       return resolve({ ok:true, action:'play_gacha', nickname:p.nickname, prize, label,
         cost:GACHA_COST, reward, badge, shields_added: prize === 'shield' ? 1 : 0,
@@ -2482,6 +2487,18 @@ function renderHero(){
 
   const badge = $('#heroBadge');
   if (badge) badge.textContent = state.me ? `${state.me.nickname}님 오늘 미션` : '오늘의 스터디 미션';
+
+  const tbadge = $('#heroTitleBadge');
+  if (tbadge) {
+    const tb = state.me ? badgeOfNick(state.me.nickname) : '';
+    if (tb) {
+      tbadge.hidden = false;
+      tbadge.textContent = tb;
+    } else {
+      tbadge.hidden = true;
+      tbadge.textContent = '';
+    }
+  }
 
   const coin = $('#heroCoin');
   if (coin) {
