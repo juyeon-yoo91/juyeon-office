@@ -673,9 +673,265 @@
     color:var(--muted); cursor:pointer; padding:4px}
   .ver-badge-line{border:1px solid #d9cdbc; background:#fffdf7; color:var(--ink2); font:inherit; font-size:10.5px; font-weight:800;
     padding:4px 9px; border-radius:999px; cursor:pointer; margin-top:6px; display:inline-block}
+
+  /* ══════════════════════════════════════════════════════════
+     v9 — 내 대시보드 리뉴얼 (2×2 탭 + 산타 건의함 + 딥그린 히어로
+     + 3단계 트리 게이지 + 5일 불꽃 바 + 4-in-1 실시간 랭킹)
+     ══════════════════════════════════════════════════════════ */
+  :root{ --pine:#315c57; }   /* 익명 등록 버튼·자료실 배지 색 (기존 미정의 변수 보정) */
+  .top-cmd{display:flex; align-items:stretch; gap:6px; margin:0 0 9px;
+    position:sticky; top:0; z-index:20; padding:2px 0 3px;
+    background:linear-gradient(180deg,#f6f0e6 78%,rgba(246,240,230,0))}
+  .tabs-box{flex:1 1 auto; min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px; padding:5px; background:#e4eeea; border:1px solid #cbdad4; border-radius:16px}
+  .tabs-box .tab{background:transparent; color:#41564f; font-size:12.5px; font-weight:800;
+    letter-spacing:-.045em; padding:10px 2px; border-radius:11px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; border:0; cursor:pointer}
+  .tabs-box .tab.on{background:#1d5a49; color:#f7f3e6; box-shadow:0 1px 4px rgba(18,60,49,.28)}
+  .mailbox-btn{flex:0 0 78px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:0; padding:4px 3px 5px; background:linear-gradient(180deg,#fffaf3,#fbe6da);
+    border:1px solid #e9cdbd; border-radius:16px; cursor:pointer; box-shadow:0 1px 5px rgba(120,70,50,.08)}
+  .mailbox-btn:active{transform:scale(.97)}
+  .mailbox-btn .mb-art{display:block; width:100%; height:38px}
+  .mailbox-btn .mb-art svg{display:block; width:100%; height:100%}
+  .mailbox-btn .mb-lbl{display:block; margin-top:1px; font-size:10.5px; font-weight:800;
+    color:#8c3729; letter-spacing:-.05em}
+
+  /* ── ① 딥그린 히어로 카드 ── */
+  .hero{position:relative; overflow:hidden; border-radius:20px; padding:13px 13px 12px;
+    background:radial-gradient(120% 95% at 88% -6%,#1e5b4a 0%,#174a3c 46%,#123c31 100%);
+    color:#f7f3e6; box-shadow:0 8px 22px rgba(18,60,49,.26); margin:0 0 10px}
+  .hero::after{content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(circle,rgba(246,199,104,.5) .8px,transparent 1.3px);
+    background-size:34px 30px; opacity:.22; mask-image:linear-gradient(180deg,#000,transparent 72%)}
+  .hero-top{display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; z-index:1}
+  .hero-badge{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800;
+    letter-spacing:-.03em; padding:4px 9px; border-radius:999px;
+    background:rgba(255,255,255,.09); border:1px solid rgba(246,199,104,.42); color:#f7e9c6}
+  .hero-coin{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800;
+    padding:4px 9px; border-radius:999px; color:#4a3405; white-space:nowrap;
+    background:linear-gradient(180deg,#ffdc93,#f2ba52); border:1px solid #e0a83c;
+    box-shadow:0 1px 5px rgba(240,182,75,.35)}
+  .hero-main{display:flex; align-items:center; gap:9px; margin-top:9px; position:relative; z-index:1}
+  .hero-left{flex:1 1 auto; min-width:0}
+  .hero-pre{display:block; font-size:11px; font-weight:700; color:#b9dccf; letter-spacing:-.03em}
+  .hero-big{display:block; margin-top:1px; font-size:17px; font-weight:800; line-height:1.3;
+    letter-spacing:-.045em; color:#fffdf4; text-shadow:0 1px 6px rgba(0,0,0,.18)}
+  .hero-big .gold{color:#f6c768}
+  .hero-proof{margin:6px 0 0; font-size:10.5px; font-weight:700; color:#a9cec1; letter-spacing:-.02em}
+  .hero-proof b{color:#f6c768; font-weight:800}
+  .hero-streak{margin-top:8px}
+  .hs-lbl{display:block; font-size:10px; font-weight:800; color:#cfe6db; letter-spacing:-.03em; margin-bottom:4px}
+  .hs-lbl.on{color:#f6c768}
+  .hs-segs{display:flex; gap:3px}
+  .hs-seg{flex:1 1 0; height:7px; border-radius:999px; background:rgba(255,255,255,.13);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .hs-seg.on{background:linear-gradient(180deg,#ffd98a,#efa93c); box-shadow:0 0 7px rgba(246,199,104,.55)}
+  .hero-tree{flex:0 0 94px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    padding:5px 3px 4px; border-radius:15px; background:rgba(255,255,255,.055);
+    border:1px solid rgba(246,199,104,.26)}
+  .hero-tree svg{display:block; width:84px; height:92px}
+  .tree-lbl{display:block; margin-top:2px; font-size:9.5px; font-weight:800; color:#e7e0cc;
+    letter-spacing:-.03em; white-space:nowrap}
+  .tree-lbl.done{color:#f6c768}
+  .hero-ctas{display:grid; grid-template-columns:1.08fr 1fr; gap:7px; margin-top:11px; position:relative; z-index:1}
+  .hero-cta{appearance:none; border-radius:12px; font:inherit; font-size:12px; font-weight:800;
+    letter-spacing:-.04em; padding:11px 4px; cursor:pointer; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; transition:transform .08s}
+  .hero-cta:active{transform:scale(.98)}
+  .hero-cta.gold{background:linear-gradient(180deg,#ffdc93,#f0b64b); color:#4a3405;
+    border:1px solid #e0a83c; box-shadow:0 2px 9px rgba(240,182,75,.32)}
+  .hero-cta.ghost{background:rgba(255,255,255,.07); color:#f4efe1;
+    border:1px solid rgba(255,255,255,.3)}
+
+  /* ── ② 오늘의 피드백 카드 ── */
+  .fb-card{background:var(--card); border:1px solid #e2d8c8; border-radius:18px;
+    box-shadow:var(--shadow); padding:12px 12px 10px; margin:0 0 10px}
+  .fb-card .fb-head{margin-bottom:7px}
+  .fb-card .fb-badge{background:#3f6a4f}
+  .fb-people{display:flex; flex-direction:column; gap:6px}
+  .fb-person{border:1px solid #efe6d8; border-radius:13px; background:#fffdf8; padding:8px 9px}
+  .fb-person.me{border-color:#9fcab9; background:#f3faf7}
+  .fb-row{display:flex; align-items:center; gap:6px}
+  .fb-who{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px}
+  .fb-who b{font-size:12.5px; font-weight:800; color:var(--ink); letter-spacing:-.03em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .fb-who span{font-size:10px; font-weight:700; color:var(--muted)}
+  .fb-mini{flex:0 0 auto; appearance:none; font:inherit; font-size:10.5px; font-weight:800;
+    letter-spacing:-.03em; padding:5px 8px; border-radius:9px; border:1px solid #e2d7c5;
+    background:#faf5eb; color:var(--ink2); cursor:pointer; white-space:nowrap; text-decoration:none}
+  .fb-mini.dark{background:var(--cocoa); border-color:var(--cocoa); color:#fffdf6}
+  .fb-mini[disabled],.fb-mini.off{opacity:.5; cursor:default}
+  .fb-thread{margin-top:7px; padding-top:7px; border-top:1px dashed #ece2d2}
+  .fb-thread .fb-cmt-list{max-height:190px}
+  .fb-thread .fb-cmt-form{flex-direction:column; align-items:stretch; gap:6px}
+  .fb-thread .fb-cmt-btn{align-self:flex-end; padding:8px 14px; background:#315c57; border-radius:10px}
+  .fb-form{display:flex; gap:6px; align-items:center; margin:8px 0 2px; padding-top:8px;
+    border-top:1px dashed #ece2d2}
+  .fb-form input{flex:1; min-width:0; height:34px; padding:0 10px; border-radius:10px; border:1px solid #d9cebe;
+    background:#fffdf9; font-size:12px; color:var(--ink); font-family:inherit}
+  .fb-form .btn{height:34px; padding:0 10px; font-size:11.5px; white-space:nowrap; flex:0 0 auto}
+  .fb-note{margin:6px 0 0; font-size:10.5px; font-weight:700; color:#7a6c5a; line-height:1.5}
+
+  /* ── ③ 실시간 랭킹 통합 카드 ── */
+  .rankcard{background:var(--card); border:1px solid #e2d8c8; border-radius:18px;
+    box-shadow:var(--shadow); padding:12px 11px 9px; margin:0 0 10px}
+  .rk-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 1px 8px}
+  .rk-head h2{margin:0; font-size:14.5px; font-weight:800; letter-spacing:-.045em; color:var(--ink)}
+  .rk-head span{font-size:10.5px; font-weight:700; color:var(--muted); white-space:nowrap}
+  .rk-tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;
+    background:#ece3d5; border:1px solid #e0d5c4; border-radius:12px; padding:4px; margin:0 0 10px}
+  .rk-tab{appearance:none; border:0; background:transparent; font:inherit; font-size:11px;
+    font-weight:800; letter-spacing:-.05em; color:#6d5f52; padding:7px 2px; border-radius:9px;
+    cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rk-tab.on{background:var(--cocoa); color:#fffdf6; box-shadow:0 1px 3px rgba(60,35,20,.25)}
+  .rk-pane[hidden]{display:none}
+  .tpodium{display:grid; grid-template-columns:1fr 1.12fr 1fr; gap:5px; align-items:end; margin:0 0 9px}
+  .tcard{position:relative; min-width:0; text-align:center; border-radius:14px; padding:9px 3px 8px;
+    border:1px solid #e2d8c8; background:#fbf7ee;
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.6) 0 5px,rgba(255,255,255,0) 5px 10px),
+                     repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 5px,rgba(255,255,255,0) 5px 10px)}
+  .tcard.r1{background-color:#fdf1d3; border-color:#eccf85; padding:15px 3px 11px;
+    box-shadow:0 4px 12px rgba(217,163,39,.16)}
+  .tcard.r2{background-color:#e3eef6; border-color:#c3d8e6}
+  .tcard.r3{background-color:#fbe6d8; border-color:#ecc9b6}
+  .tnum{display:block; font-size:21px; font-weight:800; line-height:1; letter-spacing:-.04em; color:#8e8074}
+  .tcard.r1 .tnum{font-size:27px; color:#a53b48}
+  .tcard.r2 .tnum{color:#4f7d9c}
+  .tcard.r3 .tnum{color:#b5784a}
+  .tnick{display:block; margin-top:3px; font-size:12px; font-weight:800; letter-spacing:-.04em;
+    color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tcard.r1 .tnick{font-size:13px}
+  .tcnt{display:block; margin-top:1px; font-size:10px; font-weight:800; color:var(--ink2); letter-spacing:-.02em}
+  .tcard.r1 .tcnt{color:#9d3443}
+  .myrank{display:flex; align-items:center; justify-content:space-between; gap:8px;
+    border:1.5px solid #f0c05a; background:linear-gradient(180deg,#fffaea,#fff6e0);
+    border-radius:12px; padding:9px 11px; margin:0 0 4px; font-size:12px; font-weight:800;
+    color:var(--ink); letter-spacing:-.03em}
+  .myrank b{color:#8a5a10}
+  .myrank .myrank-side{font-size:10.5px; font-weight:800; color:#7c4e05; white-space:nowrap}
+  .myrank.guest{border-color:#e0d5c4; background:#faf6ee; color:var(--muted); font-weight:700}
+  .myrank[hidden]{display:none}
+  .morebtn{display:block; width:100%; appearance:none; border:0; background:transparent;
+    font:inherit; font-size:11.5px; font-weight:800; color:var(--muted); padding:9px 0 3px;
+    cursor:pointer; letter-spacing:-.03em}
+  .morebtn:active{opacity:.6}
+  #allList{margin-top:4px}
+  .rk-pane .basis{margin-bottom:9px}
+  .rk-pane .actions{margin-top:10px}
+
+  /* 체크 화면 돌아가기 */
+  .backbtn{display:inline-flex; align-items:center; gap:4px; appearance:none; font:inherit;
+    font-size:11.5px; font-weight:800; letter-spacing:-.03em; color:var(--ink2);
+    background:#fffdf7; border:1px solid var(--line); border-radius:999px;
+    padding:7px 12px; margin:0 0 9px; cursor:pointer}
+  .backbtn:active{transform:scale(.97)}
+
+  /* 출석부 — 내 줄 표시 */
+  table.grid tr.me td{border-bottom-color:#f0dfae}
+  table.grid tr.me td.nick{border-left:3px solid #d9a327}
+  table.grid tr.me td.nick .me-tag{display:inline-block; margin-left:3px; font-size:8.5px; font-weight:800;
+    color:#7c4e05; background:#f7e8b8; border-radius:4px; padding:0 3px; line-height:1.5; vertical-align:1px}
+
+  /* ── 📮 산타 건의함 모달 ── */
+  .mb-card{padding:14px 14px 13px}
+  .mb-hero{display:flex; align-items:flex-end; justify-content:center; margin:-2px 0 8px;
+    padding:8px 0 0; border-radius:16px;
+    background:radial-gradient(90% 80% at 50% 8%,#e8f1ec 0%,#eef4f1 55%,#f7faf8 100%)}
+  .mb-hero svg{display:block; width:132px; height:auto}
+  .mb-card h2{margin:2px 0 3px; font-size:17.5px; text-align:center; letter-spacing:-.04em}
+  .mb-card .ver-sub{text-align:center; margin:0 0 9px}
+  .mb-cats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:0 0 8px}
+  .mb-cat{appearance:none; font:inherit; font-size:10.5px; font-weight:800; letter-spacing:-.04em;
+    padding:8px 2px; border-radius:10px; border:1px solid #e2d8c8; background:#fbf7ee;
+    color:var(--ink2); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .mb-cat.on{background:var(--cocoa); border-color:var(--cocoa); color:#fffdf6}
+  #mbContent{width:100%; min-height:96px; max-height:180px; resize:vertical; font:inherit;
+    font-size:13px; line-height:1.55; color:var(--ink); background:#fffdf9;
+    border:1px solid #d9cebe; border-radius:12px; padding:9px 10px; outline:none}
+  #mbContent:focus{border-color:#dfc98f; box-shadow:0 0 0 3px rgba(224,169,42,.13)}
+  .mb-count{text-align:right; font-size:9.5px; font-weight:700; color:var(--muted); margin:3px 2px 0}
+  .mb-anon{display:flex; align-items:center; gap:7px; margin:6px 0 0; font-size:11.5px;
+    font-weight:800; color:var(--ink2); letter-spacing:-.03em; cursor:pointer}
+  .mb-anon input{width:16px; height:16px; accent-color:#1d5a49; margin:0; flex:0 0 auto}
+  .mb-anon.off{opacity:.55; cursor:default}
+  .mb-actions{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:11px}
+  .mb-msg:empty{display:none}
+  .mb-msg{margin:7px 0 0; font-size:11px; font-weight:800; color:var(--danger); line-height:1.45; text-align:center}
+  .mb-msg.ok{color:#23613c}
+
+  @media(max-width:379px){
+    .mailbox-btn{flex-basis:70px}
+    .hero-tree{flex-basis:86px}
+    .hero-tree svg{width:76px; height:84px}
+    .hero-big{font-size:16px}
+    .hero-cta{font-size:11.5px}
+  }
 </style>
 </head>
 <body>
+<!-- 🎄 산타 우체통 일러스트 (버튼·건의함 모달에서 같이 씀) -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="santaMailbox" viewBox="0 0 120 140">
+    <ellipse cx="60" cy="129" rx="41" ry="8" fill="#f2e9d8"/>
+    <ellipse cx="59" cy="126.5" rx="33" ry="5.6" fill="#fbf6ea"/>
+    <path d="M37.5 118v8.5M82.5 118v8.5" stroke="#8d221a" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M28 57c0-25 13.5-34 32-34s32 9 32 34v59c0 6-2.4 8-8 8H36c-5.6 0-8-2-8-8z" fill="#a02b21"/>
+    <path d="M28 57c0-25 13.5-34 32-34s32 9 32 34v59c0 6-2.4 8-8 8H36c-5.6 0-8-2-8-8z" fill="url(#mbRedG)" stroke="#8d221a" stroke-width=".9"/>
+    <path d="M33.5 58c0-21.5 11.5-29.5 26.5-29.5S86.5 36.5 86.5 58v55.5c0 3.4-1.4 4.8-4.8 4.8H38.3c-3.4 0-4.8-1.4-4.8-4.8z" fill="none" stroke="#f6e6cf" stroke-width="1.25" opacity=".85"/>
+    <path d="M78 30.5c5.6 3.6 8.5 12.6 8.5 26.5v55.5c0 3.4-1.4 4.8-4.8 4.8h-6.2z" fill="#b13226" opacity=".55"/>
+    <path d="M40 40.5c-3 5.4-4.3 10.6-4.3 17" stroke="#efb2a1" stroke-width="2.1" stroke-linecap="round" opacity=".45" fill="none"/>
+    <rect x="45" y="38.5" width="30" height="6.4" rx="3.2" fill="#f7e9d3" stroke="#d9bf9f" stroke-width=".7"/>
+    <path d="M47.5 41.7h25" stroke="#b99372" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+    <rect x="38.5" y="51" width="43" height="27" rx="3" fill="none" stroke="#f6e6cf" stroke-width="1.15"/>
+    <rect x="41" y="53.5" width="38" height="22" rx="2" fill="none" stroke="#e9cdb0" stroke-width=".6" opacity=".7"/>
+    <text x="60" y="63.4" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="7.4" font-weight="700" letter-spacing=".4" fill="#f8ecd8">LETTERS</text>
+    <text x="60" y="68.6" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="4.8" font-style="italic" fill="#f0cf94">for</text>
+    <text x="60" y="74.6" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="6.6" font-weight="700" letter-spacing=".6" fill="#f8ecd8">SANTA</text>
+    <g transform="translate(60 100)">
+      <circle r="13.6" fill="none" stroke="#1f5c3a" stroke-width="7" opacity=".28"/>
+      <g fill="url(#mbLeafG)" stroke="#1b512f" stroke-width=".45">
+        <ellipse cx="0" cy="-12.6" rx="4.6" ry="2.7"/>
+        <ellipse cx="6.3" cy="-10.9" rx="4.6" ry="2.7" transform="rotate(30 6.3 -10.9)"/>
+        <ellipse cx="10.9" cy="-6.3" rx="4.6" ry="2.7" transform="rotate(60 10.9 -6.3)"/>
+        <ellipse cx="12.6" cy="0" rx="4.6" ry="2.7" transform="rotate(90 12.6 0)"/>
+        <ellipse cx="10.9" cy="6.3" rx="4.6" ry="2.7" transform="rotate(120 10.9 6.3)"/>
+        <ellipse cx="6.3" cy="10.9" rx="4.6" ry="2.7" transform="rotate(150 6.3 10.9)"/>
+        <ellipse cx="0" cy="12.6" rx="4.6" ry="2.7"/>
+        <ellipse cx="-6.3" cy="10.9" rx="4.6" ry="2.7" transform="rotate(-30 -6.3 10.9)"/>
+        <ellipse cx="-10.9" cy="6.3" rx="4.6" ry="2.7" transform="rotate(-60 -10.9 6.3)"/>
+        <ellipse cx="-12.6" cy="0" rx="4.6" ry="2.7" transform="rotate(-90 -12.6 0)"/>
+        <ellipse cx="-10.9" cy="-6.3" rx="4.6" ry="2.7" transform="rotate(-120 -10.9 -6.3)"/>
+        <ellipse cx="-6.3" cy="-10.9" rx="4.6" ry="2.7" transform="rotate(-150 -6.3 -10.9)"/>
+      </g>
+      <g fill="#e5b451">
+        <circle cx="0" cy="-9.4" r="1.28"/><circle cx="8.1" cy="-4.7" r="1.28"/>
+        <circle cx="8.1" cy="4.7" r="1.28"/><circle cx="0" cy="9.4" r="1.28"/>
+        <circle cx="-8.1" cy="4.7" r="1.28"/><circle cx="-8.1" cy="-4.7" r="1.28"/>
+      </g>
+      <circle r="2.1" fill="#c8332a"/>
+    </g>
+    <g transform="translate(60 24)">
+      <path d="M0 -6.4l1.25 2.9 3.15.3-2.35 2.15.66 3.05L0 5.4l-2.71 1.6.66-3.05L-4.4 -3.2l3.15-.3z" fill="#e5b451" stroke="#c9973a" stroke-width=".35"/>
+      <ellipse cx="-4.6" cy="4.6" rx="3.2" ry="1.7" fill="#2f7a4b" transform="rotate(28 -4.6 4.6)"/>
+      <ellipse cx="4.6" cy="4.6" rx="3.2" ry="1.7" fill="#2f7a4b" transform="rotate(-28 4.6 4.6)"/>
+      <circle cx="-2.4" cy="8.2" r="1" fill="#e5b451"/>
+      <circle cx="2.4" cy="8.2" r="1" fill="#e5b451"/>
+    </g>
+  </symbol>
+  <defs>
+    <linearGradient id="mbRedG" x1=".15" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#d1503c"/>
+      <stop offset=".5" stop-color="#c33b2c"/>
+      <stop offset="1" stop-color="#a92c22"/>
+    </linearGradient>
+    <linearGradient id="mbLeafG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f8d57"/>
+      <stop offset="1" stop-color="#1f5c3a"/>
+    </linearGradient>
+  </defs>
+</svg>
+
 <div class="wrap">
 
   <header class="holiday-head">
@@ -690,39 +946,100 @@
     </div>
   </header>
 
-  <div class="tabs top-tabs">
-    <button class="tab on" data-tab="home">🏆 순위·피드백</button>
-    <button class="tab" data-tab="checkin">✍️ 체크</button>
-    <button class="tab" data-tab="board">🗓️ 출석부</button>
-    <button class="tab" data-tab="rank">👑 주간</button>
-    <button class="tab" data-tab="resources">📚 자료실</button>
-    <button class="tab" data-tab="shop">🛍️ 상점</button>
+  <div class="top-cmd">
+    <div class="tabs-box" role="tablist" aria-label="스터디 메뉴">
+      <button class="tab on" data-tab="home" role="tab">🏠 내 대시보드</button>
+      <button class="tab" data-tab="board" role="tab">🎄 트리만들기</button>
+      <button class="tab" data-tab="resources" role="tab">📚 자료실</button>
+      <button class="tab" data-tab="shop" role="tab">🛍️ 상점</button>
+    </div>
+    <button type="button" class="mailbox-btn" id="btnMailbox" aria-label="건의함 열기">
+      <span class="mb-art"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><use href="#santaMailbox"></use></svg></span>
+      <span class="mb-lbl">건의함</span>
+    </button>
   </div>
 
   <div id="banner" class="banner" hidden></div>
 
-  <!-- ✅ 로그인 시 상단 오늘 미션 2종 (독서 제외) -->
-  <div class="mission-bar" id="missionBar" hidden aria-live="polite"></div>
-
-  <!-- ───── 탭 1: 순위 + 오늘의 피드백 (기본 첫 화면) ───── -->
+  <!-- ───── 탭 1: 내 대시보드 (히어로 · 오늘의 피드백 · 실시간 랭킹) ───── -->
   <section id="tab-home">
-    <div class="home-rank-card">
-      <section class="leader-panel" aria-labelledby="overallTitle">
-        <div class="leader-heading"><h2 id="overallTitle">12월 전체 순위</h2><span id="leadSub">누적 포스팅 수 기준</span></div>
-        <div class="lead-tabs" role="tablist" aria-label="랭킹 종류">
-          <button type="button" class="lead-tab on" data-lead="posts" role="tab" aria-selected="true">🏆 포스팅 순위</button>
-          <button type="button" class="lead-tab" data-lead="feedback" role="tab" aria-selected="false">💖 피드백 랭킹</button>
-        </div>
-        <ol id="overallRanks" class="leaders" aria-live="polite">
-          <li class="leader"><span class="leader-rank">1등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
-          <li class="leader"><span class="leader-rank">2등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
-          <li class="leader"><span class="leader-rank">3등</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>
-        </ol>
-        <ol id="feedbackRanks" class="leaders" aria-live="polite" hidden></ol>
-      </section>
 
-      <section class="daily-panel" aria-labelledby="dailyTitle">
-        <div class="daily-head">
+    <!-- ① 딥그린 맞춤 코치 히어로 -->
+    <section class="hero" id="heroCard" aria-live="polite">
+      <div class="hero-top">
+        <span class="hero-badge" id="heroBadge">오늘의 스터디 미션</span>
+        <button type="button" class="hero-coin" id="heroCoin" style="cursor:pointer">🪙 -</button>
+      </div>
+      <div class="hero-main">
+        <div class="hero-left">
+          <div id="heroLine"><b class="hero-big">오늘 첫 글 시작해 볼까요?</b></div>
+          <p class="hero-proof" id="heroProof">오늘의 트리 현황을 불러오는 중…</p>
+          <div class="hero-streak">
+            <span class="hs-lbl" id="heroStreakLbl">연속 불꽃 게이지 0 / 5일</span>
+            <div class="hs-segs" id="heroStreakBar">
+              <i class="hs-seg"></i><i class="hs-seg"></i><i class="hs-seg"></i><i class="hs-seg"></i><i class="hs-seg"></i>
+            </div>
+          </div>
+        </div>
+        <div class="hero-tree">
+          <svg id="treeGauge" viewBox="0 0 100 106" aria-hidden="true" focusable="false"></svg>
+          <span class="tree-lbl" id="treeLbl">0 / 3편 완료</span>
+        </div>
+      </div>
+      <div class="hero-ctas">
+        <button type="button" class="hero-cta gold" id="btnHeroCheck">✍️ 오늘 글 바로 체크</button>
+        <button type="button" class="hero-cta ghost" id="btnHeroFb">💌 피드백 쓰고 +1코인</button>
+      </div>
+    </section>
+
+    <!-- ② 오늘의 피드백 -->
+    <section class="fb-card" id="feedbackPanel" aria-labelledby="feedbackTitle">
+      <div class="fb-head">
+        <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">댓글 시 +1코인</em></h2>
+        <span class="fb-side" id="fbDateLbl">대상자 확인 중…</span>
+      </div>
+      <div class="fb-people" id="fbDuties">
+        <div class="fb-empty">오늘 피드백 대상자 확인 중…</div>
+      </div>
+      <div class="fb-form" id="fbForm" hidden>
+        <input id="fbUrlInput" type="url" inputmode="url" placeholder="오늘 피드백 받을 블로그 글 링크 (https://...)">
+        <button class="btn gold" id="btnFbSubmit" type="button">링크 제출</button>
+        <button class="fb-skip-btn" id="btnFbSkip" type="button" hidden>차례 넘기기</button>
+      </div>
+      <p class="fb-msg" id="fbMsg"></p>
+      <div class="fb-next" id="fbNext" hidden></div>
+      <div class="fb-priority" id="fbPriority" hidden></div>
+      <div id="fbLinks" hidden></div>
+    </section>
+
+    <!-- ③ 실시간 랭킹 (전체 · 오늘 · 피드백 · 주간) -->
+    <section class="rankcard" id="rankCard" aria-labelledby="rankCardTitle">
+      <div class="rk-head">
+        <h2 id="rankCardTitle">🏆 실시간 랭킹</h2>
+        <span id="rkSide">12월 전체</span>
+      </div>
+      <div class="rk-tabs" role="tablist" aria-label="랭킹 종류">
+        <button type="button" class="rk-tab on" data-rank="all" role="tab" aria-selected="true">전체</button>
+        <button type="button" class="rk-tab" data-rank="today" role="tab" aria-selected="false">오늘</button>
+        <button type="button" class="rk-tab" data-rank="feedback" role="tab" aria-selected="false">피드백</button>
+        <button type="button" class="rk-tab" data-rank="week" role="tab" aria-selected="false">주간</button>
+      </div>
+
+      <!-- 전체 -->
+      <div class="rk-pane" id="rkPane-all">
+        <div class="basis" data-scope="all" role="group" aria-label="순위 기준">
+          <button type="button" data-abasis="cpa" style="flex:1">CPA 기준</button>
+          <button type="button" data-abasis="total" class="on" style="flex:1">전체글 기준</button>
+        </div>
+        <div class="tpodium" id="allPodium"></div>
+        <div class="myrank" id="allMyRank" hidden></div>
+        <button type="button" class="morebtn" id="btnAllMore">전체 순위 더보기 <span id="allMoreCount"></span> <span id="allMoreArrow">▼</span></button>
+        <div class="rlist" id="allList" hidden></div>
+      </div>
+
+      <!-- 오늘 -->
+      <div class="rk-pane" id="rkPane-today" hidden>
+        <div class="daily-head" style="padding:0 2px 5px">
           <h2 id="dailyTitle">오늘의 순위 <em class="dttl-em">TOP 3</em></h2>
           <span class="dttl-side" id="dailyDate">오늘 포스팅 수 기준</span>
         </div>
@@ -731,34 +1048,47 @@
           <li class="dcard d2"><span class="dtop"><span class="drank">2</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
           <li class="dcard d3"><span class="dtop"><span class="drank">3</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
         </ol>
-      </section>
-    </div>
+      </div>
 
-    <section class="feedback-panel" id="feedbackPanel" aria-labelledby="feedbackTitle">
-      <div class="fb-head">
-        <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">이틀마다 2명</em></h2>
-        <span class="fb-side" id="fbDateLbl">전체 순위 순환</span>
+      <!-- 피드백 -->
+      <div class="rk-pane" id="rkPane-feedback" hidden>
+        <div class="daily-head" style="padding:0 2px 5px">
+          <h2>💖 피드백 랭킹</h2>
+          <span class="dttl-side">누적 피드백 수 기준</span>
+        </div>
+        <div class="tpodium" id="feedbackRanks" aria-live="polite"></div>
+        <p class="gridnote" style="text-align:center;border:0;padding:7px 0 0">
+          익명 피드백 1대상 = 🪙 1코인 · 누적 상위 3명에게 💖
+        </p>
       </div>
-      <div class="fb-duties" id="fbDuties">
-        <div class="fb-empty">오늘 피드백 대상자 확인 중…</div>
-      </div>
-      <div class="fb-next" id="fbNext" hidden></div>
-      <div class="fb-priority" id="fbPriority" hidden></div>
-      <div class="fb-form" id="fbForm">
-        <input id="fbUrlInput" type="url" inputmode="url" placeholder="오늘 피드백 받을 블로그 글 링크 (https://...)">
-        <button class="btn gold" id="btnFbSubmit" type="button">링크 제출</button>
-        <button class="fb-skip-btn" id="btnFbSkip" type="button" hidden>차례 넘기기</button>
-      </div>
-      <p class="fb-msg" id="fbMsg"></p>
-      <div class="fb-links-ttl">🔗 오늘의 피드백 대상 블로그 글</div>
-      <div class="fb-links" id="fbLinks">
-        <div class="fb-empty">제출된 링크를 불러오는 중…</div>
+
+      <!-- 주간 -->
+      <div class="rk-pane" id="rkPane-week" hidden>
+        <div class="rankctl">
+          <div class="nav">
+            <button class="btn ghost mini" id="wkPrev">◀</button>
+            <span class="weeklbl" id="weekLbl">-</span>
+            <button class="btn ghost mini" id="wkNext">▶</button>
+          </div>
+        </div>
+        <div class="basis" data-scope="week" role="group" aria-label="주간 순위 기준">
+          <button type="button" class="on" data-basis="cpa" style="flex:1">CPA 기준</button>
+          <button type="button" data-basis="total" style="flex:1">전체 글 기준</button>
+        </div>
+        <div class="tpodium" id="podium"></div>
+        <div class="rlist" id="rankList"></div>
+        <div class="actions">
+          <button class="btn dark" id="btnCopy">📋 순위 복사</button>
+          <button class="btn ghost" id="btnRefresh">🔄 새로고침</button>
+        </div>
+        <p class="gridnote" style="text-align:center;border:0;padding-top:9px" id="rankNote"></p>
       </div>
     </section>
   </section>
 
   <!-- ───── 탭 2: 로그인 / 포스팅 체크 ───── -->
   <section id="tab-checkin" hidden>
+  <button type="button" class="backbtn" id="btnBackHome">← 대시보드로 돌아가기</button>
   <!-- ───── 로그인 / 가입 ───── -->
   <section id="authView" hidden>
     <div class="card">
@@ -962,28 +1292,6 @@
       </p>
     </section>
 
-    <!-- 왕관 랭킹 -->
-    <section id="tab-rank" hidden>
-      <div class="rankctl">
-        <div class="nav">
-          <button class="btn ghost mini" id="wkPrev">◀</button>
-          <span class="weeklbl" id="weekLbl">-</span>
-          <button class="btn ghost mini" id="wkNext">▶</button>
-        </div>
-      </div>
-      <div class="basis" style="margin:0 0 12px">
-        <button class="on" data-basis="cpa" style="flex:1">CPA 기준</button>
-        <button data-basis="total" style="flex:1">전체 글 기준</button>
-      </div>
-      <div class="podium steps" id="podium"></div>
-      <div class="rlist" id="rankList"></div>
-      <div class="actions">
-        <button class="btn dark" id="btnCopy">📋 순위 복사</button>
-        <button class="btn ghost" id="btnRefresh">🔄 새로고침</button>
-      </div>
-      <p class="gridnote" style="text-align:center;border:0;padding-top:10px" id="rankNote"></p>
-    </section>
-
     <!-- 자료실 -->
     <section id="tab-resources" hidden>
       <div class="res-hero">
@@ -1085,6 +1393,34 @@
   </div>
 </div>
 
+<!-- 📮 산타에게 보내는 건의함 -->
+<div class="ver-modal" id="mailboxModal" hidden>
+  <div class="ver-backdrop" data-mb-close></div>
+  <div class="ver-card mb-card" role="dialog" aria-modal="true" aria-labelledby="mbTitle">
+    <button type="button" class="ver-x" data-mb-close aria-label="닫기">×</button>
+    <div class="mb-hero">
+      <svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><use href="#santaMailbox"></use></svg>
+    </div>
+    <h2 id="mbTitle">🎄 산타에게 보내는 건의함</h2>
+    <p class="ver-sub">불편했던 점, 추가됐으면 하는 기능, 응원 한마디까지 편하게 남겨 주세요!</p>
+    <div class="mb-cats" id="mbCats" role="group" aria-label="건의 종류">
+      <button type="button" class="mb-cat on" data-cat="기능 제안">✨ 기능 제안</button>
+      <button type="button" class="mb-cat" data-cat="오류/불편">🛠️ 오류/불편</button>
+      <button type="button" class="mb-cat" data-cat="기타">💌 기타</button>
+    </div>
+    <textarea id="mbContent" maxlength="1000" placeholder="예: 출석부에 내 이름이 항상 맨 위에 있으면 좋겠어요!"></textarea>
+    <div class="mb-count" id="mbCount">0 / 1,000자</div>
+    <label class="mb-anon" id="mbAnonWrap" for="mbAnon">
+      <input type="checkbox" id="mbAnon" checked> <span id="mbAnonLbl">익명으로 보내기</span>
+    </label>
+    <p class="mb-msg" id="mbMsg"></p>
+    <div class="mb-actions">
+      <button type="button" class="btn ghost" data-mb-close>닫기</button>
+      <button type="button" class="btn gold" id="btnMbSend">📮 건의함 넣기</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ══════════════════════════════════════════════════════════════
    ① 배포 후 여기에 Apps Script 웹 앱 URL(.../exec)을 붙여넣으세요
@@ -1128,6 +1464,9 @@ const state = {
   items: [],           // 이 날 내가 올린 포스팅 (한 건 = 한 행)
   day: null,           // 그 날 합산 결과 {types, type, total, items}
   rankBasis: 'cpa',
+  allBasis: 'total',        // 🏆 전체 랭킹 기준 (cpa | total)
+  rankTab: 'all',           // all | today | feedback | week
+  allExpanded: false,
   leadTab: 'posts',       // 🏆 포스팅 순위 / 💖 피드백 랭킹
   weekOffset: 0,
   busy: false,
@@ -1700,6 +2039,11 @@ function demoApi(action, p){
         feedback_tickets: all.filter(o => o.item_code === 'priority_feedback').length,
         order, message: item.emoji + ' ' + item.name + ' 구매 완료!' });
     }
+    if (action === 'add_mailbox') {
+      const anonymous = !(p.is_anonymous === false || String(p.is_anonymous).toLowerCase() === 'false' || String(p.is_anonymous) === '0');
+      return resolve({ ok:true, action:'add_mailbox', id:'demo_mb_' + Date.now(),
+        created_at:new Date().toISOString(), is_anonymous:anonymous, message:'미리보기 모드: 건의 저장' });
+    }
     resolve({ok:false, message:'미리보기 모드에서는 지원하지 않아요.'});
   }, 250));
 }
@@ -1760,6 +2104,7 @@ async function loadSummary(){
     if (!res || res.ok !== true) throw new Error(res?.message || '요약을 불러오지 못했어요');
     if (seq !== summarySeq) return;   // 내가 보낸 더 새로운 요청이 있으면 이 응답은 버린다
     state.summary = res;
+    renderHero();
     renderOverallRanks();
     renderDailyRanks();
     renderFeedback();
@@ -1840,12 +2185,14 @@ function renderItems(items, future){
 
 /* ───────────── 렌더 ───────────── */
 function renderAll(){
+  renderHero();
   renderMissions();
   renderCheckin();
   renderBook();
   renderBoard();
   renderReadingBoard();
   renderRank();
+  renderOverallRanks();
   renderDailyRanks();
   renderFeedback();
   renderShop();
@@ -1875,6 +2222,102 @@ function syncBookFromMe(){
     total: state.book.total || total,
     updatedAt: state.book.updatedAt || ''
   };
+}
+
+/* --- 🎄 히어로 카드: 3단계 트리 게이지 · 5일 불꽃 · 오늘 미션 --- */
+function treeGaugeSvg(count){
+  const n = Math.max(0, Math.min(3, Number(count) || 0));
+  const lit = [n >= 1, n >= 2, n >= 3];
+  const G = ['#2b7f57', '#2f8f63', '#3aa171'];
+  const DARK = '#16443a';
+  const tier = (pts, on, fill) => `<polygon points="${pts}" fill="${on ? fill : DARK}" stroke="${on ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.10)'}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  const garland = (y, d, on) => on ? `<path d="M${50 - d} ${y} Q50 ${y + 6} ${50 + d} ${y}" fill="none" stroke="rgba(255,255,255,.42)" stroke-width="1.5" stroke-linecap="round"/>` : '';
+  const orn = (x, y, c, on) => on ? `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>` : '';
+  return `<defs>
+      <radialGradient id="tgGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffe6a8" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="50" cy="101" rx="30" ry="5" fill="rgba(0,0,0,.22)"/>
+    <rect x="46" y="86" width="8" height="13" rx="1.6" fill="#8a5a2b"/>
+    ${tier('50,58 15,88 85,88', lit[0], G[0])}
+    ${garland(80, 24, lit[0])}
+    ${orn(37, 80, '#f2c04b', lit[0])}${orn(64, 79, '#e2492b', lit[0])}${orn(50, 74, '#7fc3e8', lit[0])}
+    ${tier('50,38 23,68 77,68', lit[1], G[1])}
+    ${garland(61, 19, lit[1])}
+    ${orn(43, 59, '#e2492b', lit[1])}${orn(60, 56, '#f2c04b', lit[1])}
+    ${tier('50,19 31,48 69,48', lit[2], G[2])}
+    ${lit[2] ? '<circle cx="50" cy="12" r="13" fill="url(#tgGlow)"/>' : ''}
+    <path d="M50 5.5l2.1 4.8 5.2.5-3.9 3.5 1.1 5-4.5-2.7-4.5 2.7 1.1-5-3.9-3.5 5.2-.5z"
+      fill="${lit[2] ? '#ffd35c' : '#3a5a4e'}" stroke="${lit[2] ? '#ffefb8' : 'rgba(255,255,255,.14)'}" stroke-width="1" stroke-linejoin="round"/>
+  `;
+}
+
+function heroPostCount(){
+  const mine = meMember();
+  if (!mine) return 0;
+  const date = dailyDate();
+  const dp = mine.day_posts ? mine.day_posts[date] : null;
+  return (typeof dp === 'number' && dp >= 0) ? dp : (typesOfDay(mine, date).length ? 1 : 0);
+}
+
+function renderHero(){
+  if (!$('#heroCard')) return;
+  const mine = meMember();
+  const date = dailyDate();
+  const count = heroPostCount();
+
+  const badge = $('#heroBadge');
+  if (badge) badge.textContent = state.me ? `${state.me.nickname}님 오늘 미션` : '오늘의 스터디 미션';
+
+  const coin = $('#heroCoin');
+  if (coin) {
+    coin.textContent = state.me ? `🪙 ${coinsOf(mine).balance}코인` : '🪙 -';
+    coin.title = state.me ? '상점에서 코인을 써요' : '로그인하면 내 코인이 보여요';
+  }
+
+  const line = $('#heroLine');
+  if (line) {
+    if (!mine || count === 0) {
+      line.innerHTML = '<b class="hero-big">오늘 첫 글 시작해 볼까요?</b>';
+    } else if (count < 3) {
+      line.innerHTML = `<span class="hero-pre">트리 별 켜기까지</span><b class="hero-big">딱 ${3 - count}편 남았어요!</b>`;
+    } else {
+      line.innerHTML = '<b class="hero-big">오늘 크리스마스 트리 완성! ✨</b>';
+    }
+  }
+
+  const proof = $('#heroProof');
+  if (proof) {
+    const members = (state.summary && state.summary.members) || [];
+    const done = members.filter(m => typesOfDay(m, date).length >= 3).length;
+    proof.innerHTML = done > 0
+      ? `오늘 이미 <b>${done}명</b>이 트리를 완성했어요`
+      : '오늘 아직 트리를 완성한 사람이 없어요 · <b>내가 첫 번째!</b>';
+  }
+
+  const st = computeTreeStreak(mine, state.summary && state.summary.study);
+  const streak = (mine && st.streak) || 0;
+  const lbl = $('#heroStreakLbl');
+  if (lbl) {
+    const onFire = streak >= FIRE_STREAK_DAYS;
+    lbl.textContent = onFire ? `🔥 불꽃 ON! · ${streak}일 연속` : `연속 불꽃 게이지 ${streak} / ${FIRE_STREAK_DAYS}일`;
+    lbl.classList.toggle('on', onFire);
+  }
+  const bar = $('#heroStreakBar');
+  if (bar) {
+    const filled = Math.min(streak, FIRE_STREAK_DAYS);
+    bar.innerHTML = Array.from({ length: FIRE_STREAK_DAYS }, (_, i) => `<i class="hs-seg ${i < filled ? 'on' : ''}"></i>`).join('');
+  }
+
+  const tree = $('#treeGauge');
+  if (tree) tree.innerHTML = treeGaugeSvg(count);
+  const tl = $('#treeLbl');
+  if (tl) {
+    tl.textContent = count >= 3 ? '트리 완성! 🎄' : `${count} / 3편 완료`;
+    tl.classList.toggle('done', count >= 3);
+  }
 }
 
 /* --- ✅ 상단 오늘 미션 2종 (독서 제외) --- */
@@ -2083,11 +2526,11 @@ function renderBoard(){
   const start = s.study.start, end = s.study.end;
   const daysTotal = Number(end.slice(8));
   const today = s.study.today;
-  const myNick = state.me ? state.me.nickname.toLowerCase() : '';
+  const myNick = state.me ? String(state.me.nickname).trim().toLowerCase() : '';
   const members = s.members.slice().sort((a,b) => {
     if (myNick) {
-      const am = a.nickname.toLowerCase() === myNick ? 1 : 0;
-      const bm = b.nickname.toLowerCase() === myNick ? 1 : 0;
+      const am = String(a.nickname).trim().toLowerCase() === myNick ? 1 : 0;
+      const bm = String(b.nickname).trim().toLowerCase() === myNick ? 1 : 0;
       if (am !== bm) return bm - am;
     }
     return b.cpa - a.cpa || b.total - a.total || (a.nickname < b.nickname ? -1 : 1);
@@ -2102,9 +2545,9 @@ function renderBoard(){
 
   let body = '';
   members.forEach(m => {
-    const isMe = state.me && m.nickname.toLowerCase() === state.me.nickname.toLowerCase();
+    const isMe = myNick && String(m.nickname).trim().toLowerCase() === myNick;
     const sh = computeTreeShields(m, s.study);
-    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}"><span class="nickin"><span class="nickname">${esc(m.nickname)}</span>${heartBadgeNick(m.nickname)}${fireBadge(m)}</span></td>`;
+    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}"><span class="nickin"><span class="nickname">${esc(m.nickname)}</span>${isMe?'<span class="me-tag">나</span>':''}${heartBadgeNick(m.nickname)}${fireBadge(m)}</span></td>`;
     for (let d = 1; d <= daysTotal; d++) {
       const date = `${s.study.month}-${pad2(d)}`;
       const arr = typesOfDay(m, date);
@@ -2206,61 +2649,104 @@ function rankRows(win = weekWindow(state.weekOffset), basis = state.rankBasis){
   return {rows, win};
 }
 
+/* 🏆 전체 랭킹 — 3단 시상대 + 내 순위 + 전체 순위 더보기 */
 function renderOverallRanks(unavailable = false){
-  const isFb = state.leadTab === 'feedback';
-  $$('.lead-tab').forEach(b => {
-    const on = b.dataset.lead === (isFb ? 'feedback' : 'posts');
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-  const ov = $('#overallRanks');
-  const fv = $('#feedbackRanks');
-  if (ov) ov.hidden = isFb;
-  if (fv) fv.hidden = !isFb;
-  const title = $('#overallTitle');
-  const sub = $('#leadSub');
-  if (title) title.textContent = isFb ? '12월 피드백 순위' : '12월 전체 순위';
-  if (sub) sub.textContent = isFb ? '누적 피드백 수 기준' : '누적 포스팅 수 기준';
+  const pod = $('#allPodium');
+  if (!pod) return;
+  const basis = state.allBasis === 'cpa' ? 'cpa' : 'total';
+  $$('#rkPane-all .basis button').forEach(b => b.classList.toggle('on', (b.dataset.abasis || 'total') === basis));
 
-  if (isFb) { renderFeedbackRanks(unavailable); return; }
+  if (!state.summary) {
+    if (unavailable) pod.innerHTML = '<div class="dempty">순위를 불러오지 못했어요.</div>';
+    return;
+  }
 
-  const {rows} = rankRows({start: monthStart(), end: monthEnd()}, 'total');
-  const top = rows.filter(row => row.total > 0).slice(0, 3);
-  $$('#overallRanks .leader').forEach((slot, i) => {
-    const row = top[i];
-    const nameEl = slot.querySelector('.leader-name');
-    nameEl.innerHTML = row ? esc(row.nickname) + heartBadgeNick(row.nickname) + fireBadgeNick(row.nickname) : (unavailable ? '조회 실패' : '아직 없어요');
-    slot.querySelector('.leader-score').textContent = row ? row.total + '편' : '';
-  });
+  const {rows} = rankRows({start: monthStart(), end: monthEnd()}, basis);
+  const val = (r) => basis === 'cpa' ? r.cpa : r.total;
+  const unit = basis === 'cpa' ? '일' : '편';
+  const top = rows.filter(r => val(r) > 0).slice(0, 3);
+
+  if (!top.length) {
+    pod.innerHTML = '<div class="dempty">아직 올린 글이 없어요 · 첫 칸을 채워 볼까요? 🎄</div>';
+  } else {
+    const order = [1, 0, 2];   // 2위 · 1위 · 3위 순서로 시상대를 세운다
+    pod.innerHTML = order.map(i => {
+      const r = top[i];
+      if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
+      return `<div class="tcard r${i+1}">` +
+        `<span class="tnum">${i+1}</span>` +
+        `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
+        `<span class="tcnt">${val(r)}${unit}</span>` +
+      `</div>`;
+    }).join('');
+  }
+
+  // 내 순위 하이라이트
+  const bar = $('#allMyRank');
+  if (bar) {
+    const myNick = state.me ? state.me.nickname.trim().toLowerCase() : '';
+    const idx = myNick ? rows.findIndex(r => String(r.nickname).trim().toLowerCase() === myNick) : -1;
+    if (idx >= 0) {
+      const r = rows[idx];
+      bar.hidden = false;
+      bar.className = 'myrank';
+      bar.innerHTML = `<span>내 순위 · <b>${idx + 1}위</b> ${esc(r.nickname)}</span>` +
+        `<span class="myrank-side">CPA ${r.cpa}일 · ${r.total}편</span>`;
+    } else if (!state.me) {
+      bar.hidden = false;
+      bar.className = 'myrank guest';
+      bar.innerHTML = '<span>로그인하면 내 순위가 여기에 보여요</span><span class="myrank-side">🔑</span>';
+    } else {
+      bar.hidden = true;
+    }
+  }
+
+  // 전체 순위 더보기 (기본 접힘)
+  const cnt = $('#allMoreCount');
+  if (cnt) cnt.textContent = `(${rows.length}명)`;
+  const list = $('#allList');
+  if (list) {
+    list.innerHTML = rows.map((r, i) => {
+      const isMe = state.me && String(r.nickname).trim().toLowerCase() === state.me.nickname.trim().toLowerCase();
+      return `<div class="rrow ${isMe ? 'me' : ''}">` +
+        `<span class="rk">${i + 1}</span>` +
+        `<span class="nm ${val(r) === 0 ? 'zero' : ''}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}${isMe ? ' (나)' : ''}</span>` +
+        `<span class="n">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : r.total + '편'} <small>· ${basis === 'cpa' ? '전체 ' + r.total + '편' : 'CPA ' + r.cpa + '일'}</small></span>` +
+      `</div>`;
+    }).join('');
+    list.hidden = !state.allExpanded;
+  }
+  const arr = $('#allMoreArrow');
+  if (arr) arr.textContent = state.allExpanded ? '▲' : '▼';
+  const rkSide = $('#rkSide');
+  if (rkSide) rkSide.textContent = state.summary && state.summary.count ? `12월 · ${state.summary.count}명` : '12월 전체';
+  renderFeedbackRanks(unavailable);
 }
 
 /* 💖 피드백 랭킹 시상대 — 누적 피드백 작성 수 1~3등 */
 function renderFeedbackRanks(unavailable = false){
   const list = $('#feedbackRanks');
   if (!list) return;
-  const medals = ['👑', '🥈', '🥉'];
   if (!state.summary) {
-    list.innerHTML = [0,1,2].map(i => `<li class="leader"><span class="leader-rank">${medals[i]}</span><strong class="leader-name">집계 중…</strong><span class="leader-score"></span></li>`).join('');
+    list.innerHTML = '<div class="dempty" style="grid-column:1/-1">집계 중…</div>';
     return;
   }
   const rows = feedbackRankRows().slice(0, 3);
   if (!rows.length) {
-    list.innerHTML = `<li class="leader" style="grid-column:1/-1;width:100%"><span class="leader-name">${unavailable ? '조회 실패' : '아직 남긴 피드백이 없어요'}</span></li>`;
+    list.innerHTML = `<div class="dempty" style="grid-column:1/-1">${unavailable ? '조회 실패' : '아직 남긴 피드백이 없어요 · 첫 익명 피드백을 남겨 보세요!'}</div>`;
     return;
   }
-  list.innerHTML = [0,1,2].map(i => {
+  const order = [1, 0, 2];
+  list.innerHTML = order.map(i => {
     const r = rows[i];
-    if (!r) return `<li class="leader"><span class="leader-rank">${medals[i]}</span><strong class="leader-name">-</strong><span class="leader-score"></span></li>`;
-    return `<li class="leader"><span class="leader-rank">${medals[i]}</span>` +
-      `<strong class="leader-name">${esc(r.nickname)}${heartBadgeNick(r.nickname)}</strong>` +
-      `<span class="leader-score">${r.count}건 · ${r.coins}코인</span></li>`;
+    if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
+    return `<div class="tcard r${i+1}">` +
+      `<span class="tnum">${i+1}</span>` +
+      `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
+      `<span class="tcnt">${r.count}건 · ${r.coins}코인</span>` +
+    `</div>`;
   }).join('');
 }
-
-$$('.lead-tab').forEach(b => b.addEventListener('click', () => {
-  state.leadTab = b.dataset.lead === 'feedback' ? 'feedback' : 'posts';
-  renderOverallRanks();
-}));
 
 /* --- 오늘의 순위(일간): 오늘 날짜의 포스팅 수 상위 3명 --- */
 /* 서버가 준 '오늘'(KST)이 있으면 그걸 쓰고, 없으면 기기에서 KST 날짜를 직접 계산 */
@@ -2373,165 +2859,134 @@ function renderPriorityPreview(){
 
 function renderFeedback(unavailable = false){
   const dutiesEl = $('#fbDuties');
-  const linksEl = $('#fbLinks');
   const inputEl = $('#fbUrlInput');
   const btnEl = $('#btnFbSubmit');
   const skipEl = $('#btnFbSkip');
   const msgEl = $('#fbMsg');
   const badgeEl = $('#fbRoundBadge');
   const dateEl = $('#fbDateLbl');
-  if (!dutiesEl || !linksEl) return;
+  const formEl = $('#fbForm');
+  if (!dutiesEl) return;
+
+  if (badgeEl) badgeEl.textContent = '댓글 시 +1코인';
 
   if (!state.summary) {
-    if (unavailable) {
-      dutiesEl.innerHTML = '<div class="fb-empty">오늘 피드백 대상자를 불러오지 못했어요.</div>';
-      linksEl.innerHTML = '<div class="fb-empty">목록을 불러오지 못했어요.</div>';
-    }
+    if (unavailable) dutiesEl.innerHTML = '<div class="fb-empty">오늘 피드백 대상자를 불러오지 못했어요.</div>';
     const nx = $('#fbNext'); if (nx) nx.hidden = true;
     const pr = $('#fbPriority'); if (pr) pr.hidden = true;
+    if (formEl) formEl.hidden = true;
     return;
   }
 
   const fb = feedbackSlotsFromSummary();
   const slots = fb ? (fb.slots || []) : [];
   renderPriorityPreview();
-  const formEl = $('#fbForm');
-  const linksTtl = $('.fb-links-ttl');
-  if (badgeEl) badgeEl.textContent = fb && fb.round ? `${fb.round}바퀴 · 이틀마다 2명` : '이틀마다 2명';
+
   if (dateEl && fb && fb.date) {
     const endLbl = fb.end_date && fb.end_date !== fb.date ? `~${fmtMDW(fb.end_date)}` : '';
     dateEl.textContent = `${fmtMDW(fb.date)}${endLbl} · ~새벽 2시`;
   }
 
+  // 아직 피드백 라운드가 열리기 전
   if (fb && fb.started === false) {
     const startLbl = fb.start_date ? fmtMDW(fb.start_date) : '내일';
     const nxEl = $('#fbNext'); if (nxEl) nxEl.hidden = true;
-    renderPriorityPreview();
     if (dateEl) dateEl.textContent = `${startLbl} 시작`;
     const nextSlots = fb.next_slots || [];
-    if (nextSlots.length) {
-      dutiesEl.innerHTML = nextSlots.map(s => {
-        const meta = s.rank ? `전체 ${s.rank}위 · ${s.total}편` : `총 ${s.total || 0}편`;
-        return `<div class="fb-duty">
-          <div class="fb-duty-info">
-            <span class="fb-duty-name">${esc(s.nickname)}</span>
-            <span class="fb-duty-meta">${meta}</span>
-          </div>
-          <span class="fb-pill wait">내일 대상</span>
-        </div>`;
-      }).join('');
-    } else {
-      dutiesEl.innerHTML = `<div class="fb-empty">💌 ${esc(startLbl)}부터 이틀마다 2명씩 시작해요!</div>`;
-    }
+    dutiesEl.innerHTML = nextSlots.length
+      ? nextSlots.map(s => {
+          const meta = s.rank ? `전체 ${s.rank}위 · ${s.total}편` : `총 ${s.total || 0}편`;
+          return `<div class="fb-person">
+            <div class="fb-row">
+              <div class="fb-who"><b>${esc(s.nickname)}</b><span>${meta}</span></div>
+              <span class="fb-mini off">내일 대상</span>
+            </div>
+          </div>`;
+        }).join('')
+      : `<div class="fb-empty">💌 ${esc(startLbl)}부터 이틀마다 2명씩 시작해요!</div>`;
     if (formEl) formEl.hidden = true;
     if (skipEl) skipEl.hidden = true;
-    if (linksTtl) linksTtl.hidden = true;
-    linksEl.innerHTML = `<div class="fb-empty">${esc(startLbl)}부터 피드백 받을 글 링크가 여기에 올라와요.</div>`;
     return;
   }
-  if (linksTtl) linksTtl.hidden = false;
 
   if (!slots.length) {
     const nxEl = $('#fbNext'); if (nxEl) nxEl.hidden = true;
     dutiesEl.innerHTML = '<div class="fb-empty">아직 글을 1편 이상 올린 분이 없어요.</div>';
-    linksEl.innerHTML = '<div class="fb-empty">대상자가 정해지면 여기에 글 링크가 떠요.</div>';
+    if (formEl) formEl.hidden = true;
     if (inputEl) { inputEl.disabled = true; inputEl.value = ''; inputEl.placeholder = '1편 이상 제출자가 나오면 열려요'; }
     if (btnEl) btnEl.disabled = true;
     return;
   }
 
-  const meNick = state.me ? state.me.nickname.toLowerCase() : '';
-  const mySlot = slots.find(s => s.nickname.toLowerCase() === meNick) || null;
+  const meNick = state.me ? state.me.nickname.trim().toLowerCase() : '';
+  const mySlot = slots.find(s => String(s.nickname).trim().toLowerCase() === meNick) || null;
 
   dutiesEl.innerHTML = slots.map(s => {
-    const isMe = meNick && s.nickname.toLowerCase() === meNick;
-    const done = !!s.post_url;
+    const isMe = meNick && String(s.nickname).trim().toLowerCase() === meNick;
+    const cmts = Array.isArray(s.comments) ? s.comments : [];
+    const isOpen = !!state.openCommentSlots[s.slot];
     const meta = s.rank ? `전체 ${s.rank}위 · ${s.total}편` : `총 ${s.total || 0}편`;
-    return `<div class="fb-duty ${isMe ? 'me' : ''}">
-      <div class="fb-duty-info">
-        <span class="fb-duty-name">${esc(s.nickname)}${isMe ? ' (나)' : ''}</span>
-        <span class="fb-duty-meta">${meta}</span>
+    const viewBtn = s.post_url
+      ? `<a class="fb-mini" href="${esc(s.post_url)}" target="_blank" rel="noopener">글 보기</a>`
+      : `<span class="fb-mini off">글 대기</span>`;
+    const cmtBtn = s.post_url
+      ? `<button type="button" class="fb-mini dark fb-cmt-toggle" data-slot="${s.slot}" aria-expanded="${isOpen ? 'true' : 'false'}">댓글 ${cmts.length}</button>`
+      : '';
+    const cmtListHtml = cmts.length
+      ? cmts.map(c => {
+          const ctm = itemTimeOf(c.created_at);
+          return `<div class="fb-cmt-row">
+            <div class="fb-cmt-meta"><span>익명 스터디원</span><span>${ctm || ''}</span></div>
+            <div>${esc(c.comment)}</div>
+          </div>`;
+        }).join('')
+      : `<div class="fb-cmt-empty">아직 달린 익명 피드백이 없어요. 첫 피드백을 남겨 보세요!</div>`;
+    const cmtFormHtml = state.me
+      ? `<div class="fb-cmt-form" data-slot="${s.slot}">
+          <textarea class="fb-cmt-input" placeholder="좋았던 점, 아쉬운 점을 익명으로 남겨 주세요 (닉네임 비공개 · 1대상 = +1코인)"></textarea>
+          <button type="button" class="fb-cmt-btn" data-slot="${s.slot}">익명 등록</button>
+        </div>`
+      : `<div class="fb-cmt-login">
+          <span>로그인한 스터디원만 익명 피드백을 남길 수 있어요</span>
+          <button type="button" class="fb-cmt-go-login">로그인</button>
+        </div>`;
+    return `<div class="fb-person ${isMe ? 'me' : ''}">
+      <div class="fb-row">
+        <div class="fb-who"><b>${esc(s.nickname)}${isMe ? ' (나)' : ''}</b><span>${meta}</span></div>
+        ${viewBtn}
+        ${cmtBtn}
       </div>
-      <span class="fb-pill ${done ? 'done' : 'wait'}">${done ? '제출 완료' : '대기 중'}</span>
+      <div class="fb-thread" data-slot="${s.slot}" ${isOpen ? '' : 'hidden'}>
+        <div class="fb-cmt-list">${cmtListHtml}</div>
+        ${cmtFormHtml}
+      </div>
     </div>`;
   }).join('');
 
   renderNextDuty(fb, slots);
 
-  if (inputEl && btnEl) {
+  // 내가 오늘 대상자면 링크 등록/수정
+  if (inputEl && btnEl && formEl) {
     if (mySlot) {
-      if (formEl) formEl.hidden = false;
+      formEl.hidden = false;
       inputEl.disabled = false;
       btnEl.disabled = false;
       if (skipEl) { skipEl.hidden = false; skipEl.disabled = false; }
       if (document.activeElement !== inputEl) inputEl.value = mySlot.post_url || '';
       inputEl.placeholder = '피드백 받을 내 블로그 글 링크 (https://...)';
       btnEl.textContent = mySlot.post_url ? '링크 수정' : '링크 제출';
-    } else if (!state.me) {
-      if (formEl) formEl.hidden = false;
-      inputEl.disabled = false;
-      btnEl.disabled = false;
-      if (skipEl) skipEl.hidden = true;
-      inputEl.placeholder = '오늘 대상자로 로그인 후 링크를 넣어 주세요';
-      btnEl.textContent = '링크 제출';
     } else {
-      if (formEl) formEl.hidden = true;
+      formEl.hidden = true;
       if (skipEl) skipEl.hidden = true;
     }
   }
   if (msgEl && !msgEl.dataset.sticky) msgEl.textContent = '';
-
-  linksEl.innerHTML = slots.map(s => {
-    if (s.post_url) {
-      const tm = itemTimeOf(s.updated_at);
-      const cmts = Array.isArray(s.comments) ? s.comments : [];
-      const isOpen = !!state.openCommentSlots[s.slot];
-      const cmtListHtml = cmts.length
-        ? cmts.map(c => {
-            const ctm = itemTimeOf(c.created_at);
-            return `<div class="fb-cmt-row">
-              <div class="fb-cmt-meta"><span>익명 스터디원</span><span>${ctm || ''}</span></div>
-              <div>${esc(c.comment)}</div>
-            </div>`;
-          }).join('')
-        : `<div class="fb-cmt-empty">아직 달린 익명 피드백이 없어요. 첫 피드백을 남겨 보세요!</div>`;
-      const formHtml = state.me
-        ? `<div class="fb-cmt-form" data-slot="${s.slot}">
-            <textarea class="fb-cmt-input" placeholder="좋았던 점, 아쉬운 점 등을 익명으로 남겨 주세요 (닉네임 비공개 · 1대상 = +1코인)"></textarea>
-            <button type="button" class="fb-cmt-btn" data-slot="${s.slot}">익명 등록</button>
-          </div>`
-        : `<div class="fb-cmt-login">
-            <span>로그인한 스터디원만 익명 피드백을 남길 수 있어요</span>
-            <button type="button" class="fb-cmt-go-login">로그인</button>
-          </div>`;
-      return `<div class="fb-link-item">
-        <a class="fb-link-card" href="${esc(s.post_url)}" target="_blank" rel="noopener">
-          <div class="fb-link-left">
-            <span class="fb-link-nick">📝 ${esc(s.nickname)}님의 오늘의 글</span>
-            <span class="fb-link-url">${esc(shortUrl(s.post_url))}${tm ? ' · ' + tm : ''}</span>
-          </div>
-          <span class="fb-link-go">보러가기 ↗</span>
-        </a>
-        <button type="button" class="fb-cmt-toggle" data-slot="${s.slot}">💬 익명 피드백 <b>${cmts.length}</b>개 · ${isOpen ? '접기 ▲' : '남기기/보기 ▼'}</button>
-        <div class="fb-cmt-box" ${isOpen ? '' : 'hidden'}>
-          <div class="fb-cmt-list">${cmtListHtml}</div>
-          ${formHtml}
-        </div>
-      </div>`;
-    }
-    return `<div class="fb-link-card empty">
-      <div class="fb-link-left">
-        <span class="fb-link-nick">📝 ${esc(s.nickname)}님</span>
-        <span class="fb-link-url">아직 피드백 받을 글을 올리지 않았어요</span>
-      </div>
-    </div>`;
-  }).join('');
 }
 
 (function bindFeedbackComments(){
-  const linksEl = document.getElementById('fbLinks');
-  if (!linksEl) return;
-  linksEl.addEventListener('click', async (e) => {
+  const panel = document.getElementById('feedbackPanel');
+  if (!panel) return;
+  panel.addEventListener('click', async (e) => {
     const tgl = e.target.closest('.fb-cmt-toggle');
     if (tgl) {
       const slot = Number(tgl.dataset.slot);
@@ -2919,7 +3374,7 @@ function renderRank(){
   const unit = basis === 'cpa' ? '일' : '편';
 
   $('#weekLbl').textContent = win ? `${fmtMD(win.start)}(${WEEK_KO[dowOf(win.start)]}) ~ ${fmtMD(win.end)}(${WEEK_KO[dowOf(win.end)]})` : '주간 집계 없음';
-  $$('.basis button').forEach(b => b.classList.toggle('on', b.dataset.basis === basis));
+  $$('#rkPane-week .basis button').forEach(b => b.classList.toggle('on', b.dataset.basis === basis));
   $('#wkNext').disabled = !weekWindow(state.weekOffset + 1);
   $('#wkPrev').disabled = !weekWindow(state.weekOffset - 1);
 
@@ -2931,16 +3386,20 @@ function renderRank(){
   }
 
   const top = rows.filter(r => val(r) > 0);
-  $('#podium').innerHTML = top.length ? [0,1,2].map(i => {
-    const r = top[i];
-    const detail = r ? (basis === 'cpa' ? '전체 ' + r.total + '편' : 'CPA ' + r.cpa + '일') : '';
-    const score = r ? (basis === 'cpa'
-      ? 'CPA ' + r.cpa + '일 · ' + detail
-      : '전체 ' + r.total + '편 · ' + detail) : '';
-    return '<div class="leader"><span class="leader-rank">' + (i+1) + '등</span><strong class="leader-name">' +
-      (r ? esc(r.nickname) + heartBadgeNick(r.nickname) + fireBadgeNick(r.nickname) : '아직 없어요') + '</strong><span class="leader-score">' +
-      score + '</span></div>';
-  }).join('') : '<div class="empty">이번 주는 아직 인증이 없어요.</div>';
+  if (!top.length) {
+    $('#podium').innerHTML = '<div class="dempty" style="grid-column:1/-1">이번 주는 아직 인증이 없어요.</div>';
+  } else {
+    const order = [1, 0, 2];
+    $('#podium').innerHTML = order.map(i => {
+      const r = top[i];
+      if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
+      return `<div class="tcard r${i+1}">` +
+        `<span class="tnum">${i+1}</span>` +
+        `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
+        `<span class="tcnt">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : r.total + '편'}</span>` +
+      `</div>`;
+    }).join('');
+  }
 
   let list = '';
   rows.forEach((r, i) => {
@@ -3071,6 +3530,8 @@ $('#btnLogout').addEventListener('click', () => {
   $('#appView').hidden = true; $('#authView').hidden = false;
   const topBtn = $('#topAuthBtn');
   if (topBtn) topBtn.textContent = '로그인';
+  renderHero();
+  renderOverallRanks();
   renderFeedback();
   renderMissions();
 });
@@ -3078,15 +3539,60 @@ $('#btnLogout').addEventListener('click', () => {
 /* ───────────── 이벤트: 탭 ───────────── */
 function switchTab(tab){
   state.tab = tab;
-  $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
-  ['home','checkin','board','rank','resources','shop'].forEach(t => { $('#tab-' + t).hidden = (t !== tab); });
+  const active = (tab === 'checkin') ? 'home' : tab;
+  $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === active));
+  ['home','checkin','board','resources','shop'].forEach(t => { const el = $('#tab-' + t); if (el) el.hidden = (t !== tab); });
   if (tab === 'board') { renderBoard(); renderReadingBoard(); }
-  if (tab === 'rank') renderRank();
   if (tab === 'resources') renderResources();
   if (tab === 'shop') renderShop();
+  if (tab === 'home') { renderHero(); renderOverallRanks(); }
 }
 
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+/* 🏆 실시간 랭킹 4개 서브탭 */
+function switchRankTab(tab){
+  state.rankTab = tab;
+  $$('.rk-tab').forEach(b => {
+    const on = b.dataset.rank === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  ['all','today','feedback','week'].forEach(t => { const el = $('#rkPane-' + t); if (el) el.hidden = (t !== tab); });
+  if (tab === 'week') renderRank();
+  else if (tab === 'today') renderDailyRanks();
+  else if (tab === 'feedback') renderFeedbackRanks();
+  else renderOverallRanks();
+}
+$$('.rk-tab').forEach(b => b.addEventListener('click', () => switchRankTab(b.dataset.rank || 'all')));
+
+/* 전체 랭킹 기준 토글 · 전체 순위 더보기 */
+$$('#rkPane-all .basis button').forEach(b => b.addEventListener('click', () => {
+  state.allBasis = (b.dataset.abasis === 'cpa') ? 'cpa' : 'total';
+  renderOverallRanks();
+}));
+if ($('#btnAllMore')) {
+  $('#btnAllMore').addEventListener('click', () => {
+    state.allExpanded = !state.allExpanded;
+    renderOverallRanks();
+  });
+}
+
+/* 히어로 카드 · 체크 화면 이동 */
+function gotoCheck(){
+  switchTab('checkin');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+if ($('#btnHeroCheck')) $('#btnHeroCheck').addEventListener('click', gotoCheck);
+if ($('#heroCoin')) $('#heroCoin').addEventListener('click', () => { switchTab('shop'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+if ($('#btnHeroFb')) $('#btnHeroFb').addEventListener('click', () => {
+  const p = $('#feedbackPanel');
+  if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+if ($('#btnBackHome')) $('#btnBackHome').addEventListener('click', () => {
+  switchTab('home');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 if ($('#topAuthBtn')) {
   $('#topAuthBtn').addEventListener('click', () => {
@@ -3329,7 +3835,7 @@ $('#btnBookOn').addEventListener('click', async () => {
 /* ───────────── 이벤트: 랭킹 ───────────── */
 $('#wkPrev').addEventListener('click', () => { state.weekOffset -= 1; renderRank(); });
 $('#wkNext').addEventListener('click', () => { state.weekOffset += 1; renderRank(); });
-$$('.basis button').forEach(b => b.addEventListener('click', () => {
+$$('#rkPane-week .basis button').forEach(b => b.addEventListener('click', () => {
   state.rankBasis = b.dataset.basis; renderRank();
 }));
 $('#btnCopy').addEventListener('click', async () => {
@@ -3467,6 +3973,106 @@ document.addEventListener('keydown', (e) => {
   }
 });
 maybeShowVersion();
+
+/* ───────────── 📮 산타에게 보내는 건의함 ───────────── */
+const mbState = { cat: '기능 제안' };
+
+function mbSetAnonAvailability(){
+  const anon = $('#mbAnon');
+  const wrap = $('#mbAnonWrap');
+  const lbl = $('#mbAnonLbl');
+  if (!anon || !wrap || !lbl) return;
+  if (state.me) {
+    anon.disabled = false;
+    wrap.classList.remove('off');
+    lbl.textContent = '익명으로 보내기 (풀면 내 닉네임으로 전송)';
+  } else {
+    anon.checked = true;
+    anon.disabled = true;
+    wrap.classList.add('off');
+    lbl.textContent = '익명으로 보내기 (로그인하면 닉네임으로 보낼 수 있어요)';
+  }
+}
+function openMailbox(){
+  const m = $('#mailboxModal');
+  if (!m) return;
+  m.hidden = false;
+  document.body.style.overflow = 'hidden';
+  mbState.cat = '기능 제안';
+  $$('.mb-cat').forEach(b => b.classList.toggle('on', b.dataset.cat === mbState.cat));
+  const msg = $('#mbMsg'); if (msg) { msg.textContent = ''; msg.className = 'mb-msg'; }
+  mbSetAnonAvailability();
+  const c = $('#mbContent');
+  if (c) { const n = c.value.length; const cnt = $('#mbCount'); if (cnt) cnt.textContent = `${n.toLocaleString()} / 1,000자`; }
+}
+function closeMailbox(){
+  const m = $('#mailboxModal');
+  if (!m) return;
+  m.hidden = true;
+  document.body.style.overflow = '';
+}
+if ($('#btnMailbox')) $('#btnMailbox').addEventListener('click', openMailbox);
+$$('[data-mb-close]').forEach(el => el.addEventListener('click', closeMailbox));
+$('#mbCats').addEventListener('click', (e) => {
+  const b = e.target.closest('.mb-cat');
+  if (!b) return;
+  mbState.cat = b.dataset.cat || '기타';
+  $$('.mb-cat').forEach(x => x.classList.toggle('on', x === b));
+});
+$('#mbContent').addEventListener('input', () => {
+  const n = $('#mbContent').value.length;
+  const cnt = $('#mbCount');
+  if (cnt) cnt.textContent = `${n.toLocaleString()} / 1,000자`;
+});
+$('#btnMbSend').addEventListener('click', async () => {
+  const msg = $('#mbMsg');
+  const content = ($('#mbContent').value || '').trim();
+  if (!content) {
+    msg.className = 'mb-msg';
+    msg.textContent = '건의 내용을 먼저 적어 주세요.';
+    $('#mbContent').focus();
+    return;
+  }
+  if (content.length > 1000) {
+    msg.className = 'mb-msg';
+    msg.textContent = '건의는 1,000자 이내로 적어 주세요.';
+    return;
+  }
+  const anonEl = $('#mbAnon');
+  const anonymous = !state.me || !anonEl || anonEl.checked;
+  const btn = $('#btnMbSend');
+  btn.disabled = true;
+  msg.className = 'mb-msg';
+  msg.textContent = '산타 우체통에 넣는 중…';
+  try {
+    const res = await api('add_mailbox', {
+      category: mbState.cat,
+      content,
+      is_anonymous: anonymous ? 'true' : 'false',
+      nickname: state.me ? state.me.nickname : '',
+      pin: state.pin || ''
+    });
+    if (!res || !res.ok) throw new Error((res && res.message) || '건의를 넣지 못했어요.');
+    $('#mbContent').value = '';
+    const cnt = $('#mbCount'); if (cnt) cnt.textContent = '0 / 1,000자';
+    msg.className = 'mb-msg ok';
+    msg.textContent = '우체통에 잘 넣었어요! 📮';
+    toast('우체통에 잘 넣었어요! 📮');
+    setTimeout(closeMailbox, 700);
+  } catch (e) {
+    msg.className = 'mb-msg';
+    msg.textContent = e.message || '연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const m = $('#mailboxModal');
+    if (m && !m.hidden) closeMailbox();
+  }
+});
 
 paintLegendMarks();
 boot();
