@@ -624,6 +624,10 @@
   /* 🎄 v8 업데이트 안내 팝업 */
   .ver-modal{position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:18px}
   .ver-modal[hidden]{display:none}
+  .fb-pop-targets{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 14px}
+  .fb-pop-chip{display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:12px;
+    background:#fff6e5; border:1px solid #e7c98d; color:var(--cocoa); font-size:14px; font-weight:800}
+  .fb-pop-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px}
   .ver-backdrop{position:absolute; inset:0; background:rgba(46,32,22,.52); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px)}
   .ver-card{position:relative; width:min(92vw,400px); max-height:86vh; overflow:auto; background:var(--card);
     border:1px solid #e6d3ae; border-radius:20px; box-shadow:0 18px 50px rgba(50,30,15,.28); padding:20px 18px 18px;
@@ -1017,6 +1021,26 @@
       <li><span class="vi">💌</span><span><b>추가 피드백 1회권 (50코인)</b> — 사면 다다음 피드백 <b>최우선 대상자</b>로 자동 등록돼요.</span></li>
     </ul>
     <button type="button" class="btn gold full" id="btnVerClose">확인했어요!</button>
+  </div>
+</div>
+
+<!-- 💌 2일마다 새벽 2시 이후 아침 피드백 데이 팝업 -->
+<div class="ver-modal" id="fbModal" hidden>
+  <div class="ver-backdrop" data-fb-close></div>
+  <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
+    <button type="button" class="ver-x" data-fb-close aria-label="닫기">×</button>
+    <div class="ver-top" id="fbModalBadge">💌 오늘의 피드백 데이 · 이틀마다 2명</div>
+    <h2 id="fbModalTitle">오늘 피드백 대상자가 열렸어요!</h2>
+    <p class="ver-sub" id="fbModalPeriod">새벽 2시 기준 새 피드백 라운드가 시작됐어요.</p>
+    <div class="fb-pop-targets" id="fbModalTargets"></div>
+    <ul class="ver-list">
+      <li><span class="vi">🔗</span><span><b>대상자분들</b>은 오늘 피드백 받을 블로그 글 <b>링크를 업데이트</b>해 주세요!</span></li>
+      <li><span class="vi">🫶</span><span><b>나머지 스터디원분들</b>은 정성껏 <b>피드백 많이많이 달아주세요🫶</b></span></li>
+    </ul>
+    <div class="fb-pop-actions">
+      <button type="button" class="btn" id="btnFbModalClose">확인했어요</button>
+      <button type="button" class="btn gold" id="btnFbModalGo">피드백 바로가기</button>
+    </div>
   </div>
 </div>
 
@@ -1680,6 +1704,7 @@ function renderAll(){
   renderDailyRanks();
   renderFeedback();
   renderShop();
+  maybeShowFeedbackModal();
 }
 
 function meMember(){
@@ -3104,6 +3129,7 @@ function closeVersionModal(save){
   m.hidden = true;
   document.body.style.overflow = '';
   if (save) { try { localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION); } catch(e){} }
+  maybeShowFeedbackModal();
 }
 function maybeShowVersion(){
   let seen = '';
@@ -3114,7 +3140,78 @@ function maybeShowVersion(){
 $$('[data-ver-close]').forEach(el => el.addEventListener('click', () => closeVersionModal(true)));
 if ($('#btnVerClose')) $('#btnVerClose').addEventListener('click', () => closeVersionModal(true));
 if ($('#verBadge')) $('#verBadge').addEventListener('click', openVersionModal);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVersionModal(true); });
+
+/* ───────────── 💌 2일마다 새벽 2시 이후 피드백 데이 팝업 ───────────── */
+const FB_POPUP_KEY = 'study_fb_popup_date';
+let fbModalShownThisLoad = false;
+
+function feedbackDateKST(){
+  const shifted = new Date(Date.now() + (9 - 2) * 3600 * 1000);
+  return shifted.toISOString().slice(0, 10);
+}
+function openFeedbackModal(fb){
+  const m = $('#fbModal');
+  if (!m || !fb || !Array.isArray(fb.slots) || !fb.slots.length) return;
+  const badge = $('#fbModalBadge');
+  const period = $('#fbModalPeriod');
+  const targets = $('#fbModalTargets');
+  if (badge) badge.textContent = fb.round ? `💌 ${fb.round}바퀴 피드백 데이 · 이틀마다 2명` : '💌 오늘의 피드백 데이 · 이틀마다 2명';
+  if (period && fb.date) {
+    const endLbl = fb.end_date && fb.end_date !== fb.date ? ` ~ ${fmtMDW(fb.end_date)}` : '';
+    period.textContent = `${fmtMDW(fb.date)}${endLbl} (새벽 2시 오픈)`;
+  }
+  if (targets) {
+    targets.innerHTML = fb.slots.map(s => `<span class="fb-pop-chip">👑 ${esc(s.nickname)} 님</span>`).join('');
+  }
+  m.hidden = false;
+  document.body.style.overflow = 'hidden';
+  fbModalShownThisLoad = true;
+}
+function closeFeedbackModal(save){
+  const m = $('#fbModal');
+  if (!m) return;
+  m.hidden = true;
+  document.body.style.overflow = '';
+  const fb = feedbackSlotsFromSummary();
+  if (save && fb && fb.date) {
+    try { localStorage.setItem(FB_POPUP_KEY, fb.date); } catch(e){}
+  }
+}
+function maybeShowFeedbackModal(){
+  if (fbModalShownThisLoad) return;
+  const ver = $('#verModal');
+  if (ver && !ver.hidden) return;
+  const fb = state.summary && state.summary.feedback;
+  if (!fb || fb.started === false || !Array.isArray(fb.slots) || !fb.slots.length) return;
+  if (!fb.date || fb.date !== feedbackDateKST()) return;
+  let seenDate = '';
+  try { seenDate = localStorage.getItem(FB_POPUP_KEY) || ''; } catch(e){}
+  if (seenDate === fb.date) return;
+  setTimeout(() => {
+    if (fbModalShownThisLoad) return;
+    const v = $('#verModal');
+    if (v && !v.hidden) return;
+    openFeedbackModal(fb);
+  }, 450);
+}
+$$('[data-fb-close]').forEach(el => el.addEventListener('click', () => closeFeedbackModal(true)));
+if ($('#btnFbModalClose')) $('#btnFbModalClose').addEventListener('click', () => closeFeedbackModal(true));
+if ($('#btnFbModalGo')) $('#btnFbModalGo').addEventListener('click', () => {
+  closeFeedbackModal(true);
+  const homeTab = document.querySelector('[data-tab="home"]');
+  if (homeTab) homeTab.click();
+  setTimeout(() => {
+    const p = $('#feedbackPanel');
+    if (p) p.scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 80);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeVersionModal(true);
+    closeFeedbackModal(true);
+  }
+});
 maybeShowVersion();
 
 paintLegendMarks();
