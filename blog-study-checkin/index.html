@@ -264,6 +264,13 @@
   .c-cpa-search{background:linear-gradient(90deg,var(--cpa) 43%,var(--search) 43%);}
   .c-home-search{background:linear-gradient(90deg,var(--home) 50%,var(--search) 50%);}
   .c-all{background:#e6f4ec; box-shadow:inset 0 0 0 1px #b9dec8;}
+  .c-shield{background:linear-gradient(135deg,#e6f4ec 55%,#fff4d6 100%); box-shadow:inset 0 0 0 1.5px #d9a327; position:relative;}
+  .c-shield::after{content:"🛡️"; position:absolute; top:-4px; right:-4px; font-size:9.5px; line-height:1; filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));}
+  .shieldbar{margin:10px 0 0; padding:9px 12px; border-radius:12px; background:linear-gradient(180deg,#fff9ea,#fffdf6);
+    border:1px solid #f0dc9e; font-size:11.5px; font-weight:700; color:var(--ink2); line-height:1.45;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;}
+  .shieldbar b{color:#a86d0a; font-weight:800;}
+  .shieldbar .cnt{white-space:nowrap; font-size:11px; padding:3px 8px; border-radius:999px; background:#f7e8b8; color:#7c4e05; font-weight:800;}
   table.grid td.day.future{background:repeating-linear-gradient(135deg,#fbf8f1,#fbf8f1 3px,#f6f1e6 3px,#f6f1e6 6px);}
   table.grid td.tot{width:44px; font-size:11px; font-weight:800; color:var(--ink2); background:#fdfaf3;}
   .legend{padding:11px 14px; border-top:1px solid var(--line2);
@@ -754,6 +761,7 @@
           <div><b id="myRate">-</b><span>1일 1포 달성률</span></div>
           <div><b id="myBookStat">-</b><span>케넨 독서율</span></div>
         </div>
+        <div class="shieldbar" id="shieldBar" hidden></div>
       </div>
 
       <!-- 케넨 책 진도 -->
@@ -805,6 +813,7 @@
         <div class="legend">
           <div class="lgrow">
             <span class="lg"><span class="dot v3 c-all" data-mark="3"></span>3개 다</span>
+            <span class="lg"><span class="dot v3 c-shield" data-mark="3"></span>방어 트리(20편당 1개)</span>
             <span class="lg"><span class="dot v1 c-cpa">C</span>CPA</span>
             <span class="lg"><span class="dot v1 c-home">홈</span>홈피드</span>
             <span class="lg"><span class="dot v1 c-search">검</span>검색형</span>
@@ -995,6 +1004,31 @@ function paintLegendMarks(){
 }
 function daysWith(member, t){ return member && typeof member[t] === 'number' ? member[t] : null; }
 function pctOf(page, total){ return Math.max(0, Math.min(100, Math.round(page / total * 1000) / 10)); }
+
+/* 20편 포스팅마다 트리 방어권 1개 자동 지급 → 오늘 전까지 트리 미완성일 앞날짜부터 자동 방어 */
+function computeTreeShields(member, study){
+  const total = Number(member?.total) || 0;
+  const earned = Math.floor(total / 20);
+  const nextIn = 20 - (total % 20);
+  const shieldedDates = new Set();
+  if (!member || !study || earned <= 0) return { earned, used: 0, left: earned, nextIn, shieldedDates };
+  const start = study.start || monthStart();
+  const end = study.end || monthEnd();
+  const today = study.today || todayStr();
+  const month = study.month || start.slice(0, 7);
+  const daysTotal = Number(end.slice(8));
+  let left = earned;
+  for (let d = 1; d <= daysTotal && left > 0; d++) {
+    const date = `${month}-${pad2(d)}`;
+    if (date < start || date >= today || date > end) continue;
+    const arr = typesOfDay(member, date);
+    if (arr.length < 3) {
+      shieldedDates.add(date);
+      left--;
+    }
+  }
+  return { earned, used: shieldedDates.size, left, nextIn, shieldedDates };
+}
 
 function showBanner(text, isErr){
   const b = $('#banner');
@@ -1425,6 +1459,8 @@ function renderCheckin(){
 
   // 이번 주 칩
   const chips = $('#chipRow');
+  const mine = meMember();
+  const myShield = computeTreeShields(mine, state.summary?.study);
   const base = state.date || clampDate(today);
   const mon = addDays(base, -(dowOf(base) === 0 ? 6 : dowOf(base)-1));
   let html = '';
@@ -1432,8 +1468,8 @@ function renderCheckin(){
     const d = addDays(mon, i);
     if (d < start || d > end) continue;
     const future = d > today;
-    const arr = typesOfDay(meMember(), d);
-    const mark = arr.length ? markText(arr) : '';
+    const arr = typesOfDay(mine, d);
+    const mark = myShield.shieldedDates.has(d) ? '🎄🛡️' : (arr.length ? markText(arr) : '');
     html += `<button class="chip ${d === state.date ? 'on' : ''}" data-date="${d}" ${future?'disabled':''}>${fmtMDW(d)} ${mark}</button>`;
   }
   chips.innerHTML = html;
@@ -1442,7 +1478,6 @@ function renderCheckin(){
   $('#dateInput').value = state.date;
 
   // 현재 체크 상태 (그 날 올린 모든 포스팅 합산)
-  const mine = meMember();
   const items = state.items || [];
   const day = state.day || { types: [], type: '', total: 0 };
   const saved = day.types || [];
@@ -1500,6 +1535,24 @@ function renderCheckin(){
     $('#myBookStat').textContent = (mine && mine.has_book === 'Y')
       ? pctOf(mine.book_page || 0, bookTotal()) + '%' : '-';
   }
+
+  // 🛡️ 트리 방어권 현황 바
+  const sb = $('#shieldBar');
+  if (sb) {
+    if (!mine) {
+      sb.hidden = true;
+    } else {
+      sb.hidden = false;
+      const sh = myShield;
+      if (sh.earned > 0) {
+        sb.innerHTML = `<span>🛡️ <b>트리 방어권 ${sh.earned}개</b> 획득 (<b>${sh.used}개</b> 사용 · 남은 <b>${sh.left}개</b> · 다음 방어권까지 ${sh.nextIn}편)</span>
+          <span class="cnt">20편당 1개</span>`;
+      } else {
+        sb.innerHTML = `<span>🛡️ 누적 <b>${total}편</b> · <b>${sh.nextIn}편</b> 더 쓰면 첫 <b>트리 방어권</b> 획득!</span>
+          <span class="cnt">0 / 20편</span>`;
+      }
+    }
+  }
 }
 
 /* --- 케넨 책 진도 카드 --- */
@@ -1555,12 +1608,17 @@ function renderBoard(){
   let body = '';
   members.forEach(m => {
     const isMe = state.me && m.nickname.toLowerCase() === state.me.nickname.toLowerCase();
+    const sh = computeTreeShields(m, s.study);
     body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}">${esc(m.nickname)}</td>`;
     for (let d = 1; d <= daysTotal; d++) {
       const date = `${s.study.month}-${pad2(d)}`;
       const arr = typesOfDay(m, date);
       const future = date > today;
-      if (arr.length) {
+      if (sh.shieldedDates.has(date)) {
+        const orig = arr.length ? ` (기존: ${comboLabel(arr)})` : '';
+        const tip = `${fmtMDW(date)} 🛡️ 트리 방어권으로 트리 복구!${orig}`;
+        body += `<td class="day"><span class="dot v3 c-shield" title="${esc(tip)}">${MARK_SVG[3]}</span></td>`;
+      } else if (arr.length) {
         const tip = `${fmtMDW(date)} ${comboLabel(arr)}`;
         body += `<td class="day"><span class="dot ${cellV(arr)} ${comboCls(arr)}" title="${esc(tip)}">${markHtml(arr)}</span></td>`;
       } else {
@@ -1574,7 +1632,7 @@ function renderBoard(){
   $('#boardSide').textContent = `${members.length}명`;
   const elapsed = s.study.daysElapsed;
   $('#boardNote').innerHTML = elapsed > 0
-    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · 칸 글자: <b>C</b> CPA · <b>홈</b> 홈피드 · <b>검</b> 검색형 · 두 개면 붙여서 <b>C홈</b> · 세 개면 🎄`
+    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · <b>20편 포스팅마다 트리 방어권 1개</b> 자동 지급 (못 채운 날 앞날짜부터 🎄🛡️ 방어)`
     : `${fmtMD(start)} 시작 전이에요 · 12월 1일부터 체크할 수 있어요 · 칸 글자 <b>C</b> CPA · <b>홈</b> 홈피드 · <b>검</b> 검색형`;
 }
 
