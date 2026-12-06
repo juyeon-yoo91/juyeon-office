@@ -1799,12 +1799,14 @@ function renderCheckin(){
       sb.hidden = false;
       const sh = myShield;
       const purse = coinsOf(mine);
+      const tickets = Number(mine.feedback_tickets) || 0;
+      const purseLbl = `🪙 ${purse.balance}코인` + (tickets ? ` · 💌 ${tickets}장` : '');
       if (sh.earned > 0) {
         sb.innerHTML = `<span>🛡️ <b>트리 방어권 ${sh.earned}개</b> 보유 (<b>${sh.used}개</b> 사용 · 남은 <b>${sh.left}개</b>)</span>
-          <span class="cnt">🪙 ${purse.balance}코인</span>`;
+          <span class="cnt">${purseLbl}</span>`;
       } else {
         sb.innerHTML = `<span>🛡️ 아직 트리 방어권이 없어요 · 🛍️ 상점에서 <b>20코인</b>으로 살 수 있어요</span>
-          <span class="cnt">🪙 ${purse.balance}코인</span>`;
+          <span class="cnt">${purseLbl}</span>`;
       }
     }
   }
