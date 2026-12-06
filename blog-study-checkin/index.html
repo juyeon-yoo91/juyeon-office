@@ -3074,8 +3074,6 @@ function openVersionModal(){
   if (!m) return;
   m.hidden = false;
   document.body.style.overflow = 'hidden';
-  const btn = $('#btnVerClose');
-  if (btn) setTimeout(() => btn.focus(), 80);
 }
 function closeVersionModal(save){
   const m = $('#verModal');
