@@ -2794,9 +2794,10 @@ function renderBoard(){
   });
 
   let head = '<table class="grid"><thead><tr><th class="nick">스터디원</th>';
+  const todayDay = (today && today.startsWith(s.study.month + '-')) ? Number(today.slice(8)) : 0;
   for (let d = 1; d <= daysTotal; d++) {
     const date = `${s.study.month}-${pad2(d)}`;
-    head += `<th><span class="d">${d}</span><span class="w">${WEEK_KO[dowOf(date)]}</span></th>`;
+    head += `<th${d===todayDay?' data-today="1"':''}><span class="d">${d}</span><span class="w">${WEEK_KO[dowOf(date)]}</span></th>`;
   }
   head += '<th class="tot">글</th></tr></thead><tbody>';
 
@@ -2829,6 +2830,26 @@ function renderBoard(){
   $('#boardNote').innerHTML = elapsed > 0
     ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · 🛍️ 상점에서 <b>20코인</b>으로 산 트리 방어권만큼 못 채운 날 앞날짜부터 🎄🛡️ 방어 · 🔥 5일 연속 트리`
     : `${fmtMD(start)} 시작 전이에요 · 12월 1일부터 체크할 수 있어요 · 칸 글자 <b>C</b> CPA · <b>홈</b> 홈피드 · <b>검</b> 검색형`;
+
+  const sc = $('#gridScroll');
+  if (sc && !sc.dataset.scrolledToday) {
+    scrollBoardToToday();
+    if (sc.querySelector('th[data-today="1"]')) sc.dataset.scrolledToday = '1';
+  }
+}
+
+function scrollBoardToToday(){
+  requestAnimationFrame(() => {
+    const sc = $('#gridScroll');
+    if (!sc) return;
+    const todayTh = sc.querySelector('th[data-today="1"]');
+    const nickTh = sc.querySelector('th.nick');
+    if (!todayTh || !nickTh) return;
+    const visibleW = sc.clientWidth - nickTh.offsetWidth;
+    if (visibleW <= 0) return;
+    const targetLeft = todayTh.offsetLeft - nickTh.offsetWidth - (visibleW / 2) + (todayTh.offsetWidth / 2);
+    sc.scrollLeft = Math.max(0, targetLeft);
+  });
 }
 
 /* --- 📚 12월 독서 상황판 --- */
@@ -3930,7 +3951,7 @@ function switchTab(tab){
   const active = (tab === 'checkin') ? 'home' : tab;
   $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === active));
   ['home','checkin','board','resources','shop'].forEach(t => { const el = $('#tab-' + t); if (el) el.hidden = (t !== tab); });
-  if (tab === 'board') { renderBoard(); renderReadingBoard(); }
+  if (tab === 'board') { renderBoard(); renderReadingBoard(); scrollBoardToToday(); }
   if (tab === 'resources') renderResources();
   if (tab === 'shop') renderShop();
   if (tab === 'home') { renderHero(); renderOverallRanks(); }
