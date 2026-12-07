@@ -3199,6 +3199,19 @@ function renderFeedback(unavailable = false){
   const meNick = state.me ? state.me.nickname.trim().toLowerCase() : '';
   const mySlot = slots.find(s => String(s.nickname).trim().toLowerCase() === meNick) || null;
 
+  // 작성 중이던 피드백 댓글 내용·포커스 백업 (자동 새로고침 시 글 증발 방지)
+  const savedDrafts = {};
+  let focusedSlot = null, selStart = 0, selEnd = 0;
+  dutiesEl.querySelectorAll('.fb-cmt-form').forEach(f => {
+    const ta = f.querySelector('.fb-cmt-input');
+    const sl = f.dataset.slot;
+    if (ta && sl && ta.value) savedDrafts[sl] = ta.value;
+    if (ta && document.activeElement === ta) {
+      focusedSlot = sl;
+      try { selStart = ta.selectionStart || 0; selEnd = ta.selectionEnd || 0; } catch(e){}
+    }
+  });
+
   dutiesEl.innerHTML = slots.map(s => {
     const isMe = meNick && String(s.nickname).trim().toLowerCase() === meNick;
     const cmts = Array.isArray(s.comments) ? s.comments : [];
@@ -3240,6 +3253,21 @@ function renderFeedback(unavailable = false){
       </div>
     </div>`;
   }).join('');
+
+  // 작성 중이던 피드백 댓글 내용·포커스 복원
+  dutiesEl.querySelectorAll('.fb-cmt-form').forEach(f => {
+    const ta = f.querySelector('.fb-cmt-input');
+    const sl = f.dataset.slot;
+    if (ta && sl && savedDrafts[sl] !== undefined) {
+      ta.value = savedDrafts[sl];
+    }
+    if (ta && sl && focusedSlot === sl) {
+      try {
+        ta.focus({preventScroll: true});
+        ta.setSelectionRange(selStart, selEnd);
+      } catch(e){}
+    }
+  });
 
   renderNextDuty(fb, slots);
 
@@ -4270,6 +4298,9 @@ $$('input').forEach(i => i.addEventListener('focus', () => {
 /* 다른 사람이 체크한 걸 1분마다·화면 돌아올 때 조용히 새로 받아옴 */
 async function refreshQuietly(){
   if (state.busy) return;
+  const active = document.activeElement;
+  if (active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT')) return;
+  if ([...document.querySelectorAll('.fb-cmt-input')].some(el => el.value.trim().length > 0)) return;
   await loadSummary();
   if (!state.me) return;
   syncBookFromMe();
