@@ -134,7 +134,8 @@
 
   .sectTitle{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:16px 2px 8px;}
   .sectTitle h2{margin:0; font-size:14.5px; font-weight:800; letter-spacing:-0.02em;}
-  .sectTitle .side{font-size:11.5px; color:var(--muted); font-weight:600;}
+  .sectTitle .side{font-size:11.5px; color:var(--muted); font-weight:600; white-space:nowrap;}
+  .sectTitle .side .rb{font-size:10.5px; font-weight:800; color:var(--gold-d); letter-spacing:-0.02em;}
 
   /* checkin */
   .dateline{display:flex; gap:8px; align-items:center; margin:0 0 12px;}
@@ -1610,12 +1611,13 @@ const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate(
 function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
 function addDays(s, n){ const d = parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); }
 function dowOf(s){ return parseYmd(s).getDay(); }
-function todayStr(){ return ymd(new Date()); }
-/* 오늘의 순위는 기기 시간대와 상관없이 한국 시간(KST) 자정에 날짜가 바뀝니다 */
+/* 스터디의 '오늘'은 기기 시간대와 상관없이 한국 시간(KST) 새벽 2시에 바뀝니다.
+   00:00~01:59 에는 전날 날짜가 오늘로 유지되고, 02:00 정각부터 다음 날이 됩니다. */
+const STUDY_ROLLOVER_HOUR = 2;
 function kstToday(){
-  const now = new Date();
-  return ymd(new Date(now.getTime() + (540 + now.getTimezoneOffset()) * 60000));
+  return new Date(Date.now() + (9 - STUDY_ROLLOVER_HOUR) * 3600 * 1000).toISOString().slice(0, 10);
 }
+function todayStr(){ return kstToday(); }
 function monthStart(){ return (state.summary?.study?.start) || (FALLBACK_MONTH + '-01'); }
 function monthEnd(){ return (state.summary?.study?.end) || (FALLBACK_MONTH + '-31'); }
 function studyToday(){ return (state.summary && state.summary.study && state.summary.study.today) || todayStr(); }
@@ -2637,9 +2639,9 @@ function renderCheckin(){
   const start = monthStart(), end = monthEnd();
   const before = today < start;
 
-  $('#todayLbl').textContent = before
+  $('#todayLbl').innerHTML = before
     ? `${fmtMD(start)} 시작 · 오늘 ${fmtMDW(today)}`
-    : `오늘 ${fmtMDW(today)}`;
+    : `오늘 ${fmtMDW(today)} <b class="rb">~새벽 2시</b>`;
 
   // 이번 주 칩
   const chips = $('#chipRow');
@@ -4345,10 +4347,8 @@ if ($('#verBadge')) $('#verBadge').addEventListener('click', openVersionModal);
 const FB_POPUP_KEY = 'study_fb_popup_date';
 let fbModalShownThisLoad = false;
 
-function feedbackDateKST(){
-  const shifted = new Date(Date.now() + (9 - 2) * 3600 * 1000);
-  return shifted.toISOString().slice(0, 10);
-}
+/* 피드백 라운드도 같은 KST 새벽 2시 기준을 쓴다 */
+function feedbackDateKST(){ return kstToday(); }
 function openFeedbackModal(fb){
   const m = $('#fbModal');
   if (!m || !fb || !Array.isArray(fb.slots) || !fb.slots.length) return;
