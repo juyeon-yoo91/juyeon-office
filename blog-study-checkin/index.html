@@ -2286,6 +2286,17 @@ async function boot(){
   if (!state.summary) loadSummary();
 }
 
+const CACHE_SUMMARY_KEY = 'study_summary_cache_v1';
+function saveCachedSummary(res){
+  try { localStorage.setItem(CACHE_SUMMARY_KEY, JSON.stringify(res)); } catch(e){}
+}
+function loadCachedSummary(){
+  try {
+    const d = JSON.parse(localStorage.getItem(CACHE_SUMMARY_KEY) || 'null');
+    return (d && d.ok === true) ? d : null;
+  } catch(e){ return null; }
+}
+
 async function enterApp(silent){
   $('#authView').hidden = true;
   $('#appView').hidden = false;
@@ -2302,12 +2313,28 @@ async function enterApp(silent){
   if (state.demo && state.me && !DEMO_MEMBERS.some(m => m[0] === state.me.nickname)) {
     DEMO_MEMBERS.push([state.me.nickname, DEMO_BOOK_ON[state.me.nickname] || 'N', DEMO_BOOK_PAGES[state.me.nickname] || 0]);
   }
-  await loadSummary();
-  // 서버 요약을 받은 뒤에 '오늘'을 확정한다 (저장된 세션으로 바로 들어오면 요약이 아직 없어 12/1로 밀리는 문제 방지)
-  state.date = clampDate(studyToday());
-  $('#dateInput').value = state.date;
+  // 1) 직전 캐시가 있으면 즉시 화면을 그려 체감 로딩 0.1초로 단축
+  const cached = !state.demo ? loadCachedSummary() : null;
+  if (cached && !state.summary) {
+    state.summary = cached;
+    state.date = clampDate(studyToday());
+    $('#dateInput').value = state.date;
+    syncBookFromMe();
+    renderAll();
+  } else {
+    state.date = clampDate(studyToday());
+    $('#dateInput').value = state.date;
+  }
+  // 2) summary와 items를 직렬이 아닌 병렬로 동시 호출해 대기 시간 절반 단축
+  const prevDate = state.date;
+  await Promise.all([loadSummary(), loadItems()]);
+  const serverDate = clampDate(studyToday());
+  if (serverDate !== prevDate) {
+    state.date = serverDate;
+    $('#dateInput').value = state.date;
+    await loadItems();
+  }
   syncBookFromMe();
-  await loadItems();
   state.types = [];
   renderAll();
 }
@@ -2321,6 +2348,7 @@ async function loadSummary(){
     if (!res || res.ok !== true) throw new Error(res?.message || '요약을 불러오지 못했어요');
     if (seq !== summarySeq) return;   // 내가 보낸 더 새로운 요청이 있으면 이 응답은 버린다
     state.summary = res;
+    if (!state.demo) saveCachedSummary(res);
     renderHero();
     renderOverallRanks();
     renderDailyRanks();
