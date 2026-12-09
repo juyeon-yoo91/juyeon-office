@@ -2805,7 +2805,18 @@ function renderDailyRanks(unavailable = false){
 function feedbackSlotsFromSummary(){
   const s = state.summary;
   if (!s) return null;
-  if (s.feedback && Array.isArray(s.feedback.slots)) return s.feedback;
+  if (s.feedback && Array.isArray(s.feedback.slots)) {
+    // 같은 날 같은 사람이 두 줄로 기록돼도 한 번만 보여준다 (중복 배정 사고 방지)
+    const seen = new Set();
+    const slots = [];
+    for (const x of s.feedback.slots) {
+      const k = String((x && x.nickname) || '').toLowerCase();
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      slots.push(x);
+    }
+    return Object.assign({}, s.feedback, { slots });
+  }
   const date = dailyDate();
   const {rows} = rankRows({start: monthStart(), end: monthEnd()}, 'total');
   const eligible = rows.filter(r => r.total >= 1);
