@@ -911,6 +911,16 @@
   .rk-pane .basis{margin-bottom:9px}
   .rk-pane .actions{margin-top:10px}
 
+  /* 🏆 트리만들기 탭 — 12월 전체 출석부 위 '이번 달 순위' */
+  .bpcard{background:var(--card); border:1px solid #e2d8c8; border-radius:18px;
+    box-shadow:var(--shadow); padding:11px 11px 8px; margin:14px 0 0}
+  .bp-head{display:flex; align-items:center; justify-content:space-between; gap:7px; margin:0 1px 8px}
+  .bp-head h2{margin:0; font-size:14.5px; font-weight:800; letter-spacing:-.04em; color:var(--ink);
+    white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis}
+  .bp-head .basis{flex:0 0 auto; gap:3px; padding:3px; border-radius:10px}
+  .bp-head .basis button{font-size:11px; font-weight:800; padding:5px 8px; border-radius:8px; letter-spacing:-.03em}
+  #boardPodium{margin:0}
+
   /* 체크 화면 돌아가기 */
   .backbtn{display:inline-flex; align-items:center; gap:4px; appearance:none; font:inherit;
     font-size:11.5px; font-weight:800; letter-spacing:-.03em; color:var(--ink2);
@@ -1351,6 +1361,17 @@
 
     <!-- 전체 출석부 -->
     <section id="tab-board" hidden>
+      <!-- 🏆 이번 달 순위 (내 대시보드와 같은 기준·같은 시상대) -->
+      <div class="bpcard" id="boardPodiumCard">
+        <div class="bp-head">
+          <h2>🏆 이번 달 순위</h2>
+          <div class="basis" data-scope="board" role="group" aria-label="이번 달 순위 기준">
+            <button type="button" data-abasis="total" class="on" aria-pressed="true">전체글 기준</button>
+            <button type="button" data-abasis="cpa" aria-pressed="false">CPA 기준</button>
+          </div>
+        </div>
+        <div class="tpodium" id="boardPodium" aria-live="polite"></div>
+      </div>
       <div class="sectTitle">
         <h2>12월 전체 출석부</h2>
         <span class="side" id="boardSide"></span>
@@ -2860,6 +2881,7 @@ function bookPreview(){
 
 /* --- 전체 출석부 탭 --- */
 function renderBoard(){
+  renderBoardPodium();          // 표 위 '이번 달 순위'도 함께 최신으로
   const s = state.summary;
   if (!s) { $('#gridScroll').innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
 
@@ -3014,6 +3036,14 @@ function rankRows(win = weekWindow(state.weekOffset), basis = state.rankBasis){
 }
 
 /* 🏆 전체 랭킹 — 3단 시상대 + 내 순위 + 전체 순위 더보기 */
+/* 이번 달 1~3등: 내 대시보드와 트리만들기 탭이 같은 계산 결과를 함께 쓴다 */
+function overallTop3(basis){
+  const {rows} = rankRows({start: monthStart(), end: monthEnd()}, basis);
+  const val = (r) => basis === 'cpa' ? r.cpa : r.total;
+  return {rows, val, unit: basis === 'cpa' ? '일' : '편',
+          top: rows.filter(r => val(r) > 0).slice(0, 3)};
+}
+
 function renderOverallRanks(unavailable = false){
   const pod = $('#allPodium');
   if (!pod) return;
@@ -3025,10 +3055,7 @@ function renderOverallRanks(unavailable = false){
     return;
   }
 
-  const {rows} = rankRows({start: monthStart(), end: monthEnd()}, basis);
-  const val = (r) => basis === 'cpa' ? r.cpa : r.total;
-  const unit = basis === 'cpa' ? '일' : '편';
-  const top = rows.filter(r => val(r) > 0).slice(0, 3);
+  const {rows, val, unit, top} = overallTop3(basis);
 
   if (!top.length) {
     pod.innerHTML = '<div class="dempty">아직 올린 글이 없어요 · 첫 칸을 채워 볼까요? 🎄</div>';
@@ -3085,6 +3112,40 @@ function renderOverallRanks(unavailable = false){
   const rkSide = $('#rkSide');
   if (rkSide) rkSide.textContent = state.summary && state.summary.count ? `12월 · ${state.summary.count}명` : '12월 전체';
   renderFeedbackRanks(unavailable);
+  renderBoardPodium(unavailable);
+}
+
+/* 🏆 트리만들기 탭 — '12월 전체 출석부' 표 바로 위 이번 달 순위 시상대 */
+function renderBoardPodium(unavailable = false){
+  const pod = $('#boardPodium');
+  if (!pod) return;
+  const basis = state.allBasis === 'cpa' ? 'cpa' : 'total';
+  $$('#boardPodiumCard .basis button').forEach(b => {
+    const on = (b.dataset.abasis || 'total') === basis;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  if (!state.summary) {
+    pod.innerHTML = `<div class="dempty">${unavailable ? '순위를 불러오지 못했어요.' : '집계 중…'}</div>`;
+    return;
+  }
+
+  const {top, val, unit} = overallTop3(basis);
+  if (!top.length) {
+    pod.innerHTML = '<div class="dempty">아직 올린 글이 없어요 · 첫 칸을 채워 볼까요? 🎄</div>';
+    return;
+  }
+  const order = [1, 0, 2];   // 2위 · 1위 · 3위 순서로 시상대를 세운다
+  pod.innerHTML = order.map(i => {
+    const r = top[i];
+    if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
+    return `<div class="tcard r${i+1}">` +
+      `<span class="tnum">${i+1}</span>` +
+      `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
+      `<span class="tcnt">${val(r)}${unit}</span>` +
+    `</div>`;
+  }).join('');
 }
 
 /* 💖 피드백 랭킹 시상대 — 누적 피드백 작성 수 1~3등 */
@@ -4102,6 +4163,12 @@ $$('.rk-tab').forEach(b => b.addEventListener('click', () => switchRankTab(b.dat
 $$('#rkPane-all .basis button').forEach(b => b.addEventListener('click', () => {
   state.allBasis = (b.dataset.abasis === 'cpa') ? 'cpa' : 'total';
   renderOverallRanks();
+}));
+/* 트리만들기 탭 · 이번 달 순위 기준 토글 — 내 대시보드와 같은 기준(state.allBasis)을 함께 바꾼다 */
+$$('#boardPodiumCard .basis button').forEach(b => b.addEventListener('click', () => {
+  state.allBasis = (b.dataset.abasis === 'cpa') ? 'cpa' : 'total';
+  renderOverallRanks();
+  renderBoardPodium();
 }));
 if ($('#btnAllMore')) {
   $('#btnAllMore').addEventListener('click', () => {
