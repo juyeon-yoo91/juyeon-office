@@ -158,6 +158,24 @@
   .type .em{display:block; font-size:19px; line-height:1.2; margin-bottom:4px;}
   .type .nm{display:block; font-size:13px; font-weight:800; letter-spacing:-0.03em; color:var(--ink);}
   .type .dc{display:block; font-size:10.5px; color:var(--muted); margin-top:2px; font-weight:600;}
+  .type:focus-visible{outline:2px solid #b9a884; outline-offset:1px;}
+  .type .stp{
+    display:flex; align-items:center; justify-content:space-between; margin:7px auto 0;
+    width:100%; max-width:96px; height:27px; border:1px solid #e7dcc9; border-radius:999px;
+    background:#fffdf8; overflow:hidden;
+  }
+  .type.on .stp{border-color:#dccdaf;}
+  .type .stp .sb{
+    flex:0 0 27px; height:100%; display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:800; color:#8b7f6c; line-height:1; cursor:pointer;
+    -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+  }
+  .type .stp .sb:active{background:#f2e9da; color:#3a342c;}
+  .type .stp .num{
+    flex:1 1 auto; text-align:center; font-size:13px; font-weight:800; color:#b3a794;
+    line-height:1; font-variant-numeric:tabular-nums;
+  }
+  .type.on .stp .num{color:var(--ink);}
   .type .ck{
     position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%;
     background:#e7ddcb; color:#fffdf8; font-size:11px; line-height:16px; font-weight:800; text-align:center;
@@ -1247,12 +1265,12 @@
         <div class="chiprow" id="chipRow"></div>
 
         <div class="types" id="typeRow">
-          <button class="type" data-type="CPA"><span class="ck">✓</span><span class="em">💰</span><span class="nm">CPA</span><span class="dc">제휴 글</span></button>
-          <button class="type" data-type="홈피드"><span class="ck">✓</span><span class="em">💬</span><span class="nm">홈피드</span><span class="dc">일반 글</span></button>
-          <button class="type" data-type="검색형"><span class="ck">✓</span><span class="em">🔍</span><span class="nm">검색형</span><span class="dc">검색 최적화</span></button>
+          <div class="type" data-type="CPA" tabindex="0"><span class="ck">✓</span><span class="em">💰</span><span class="nm">CPA</span><span class="dc">제휴 글</span><span class="stp"><span class="sb" data-step="-1" aria-label="CPA 한 편 줄이기">−</span><span class="num" data-num="CPA">0</span><span class="sb" data-step="1" aria-label="CPA 한 편 늘리기">＋</span></span></div>
+          <div class="type" data-type="홈피드" tabindex="0"><span class="ck">✓</span><span class="em">💬</span><span class="nm">홈피드</span><span class="dc">일반 글</span><span class="stp"><span class="sb" data-step="-1" aria-label="홈피드 한 편 줄이기">−</span><span class="num" data-num="홈피드">0</span><span class="sb" data-step="1" aria-label="홈피드 한 편 늘리기">＋</span></span></div>
+          <div class="type" data-type="검색형" tabindex="0"><span class="ck">✓</span><span class="em">🔍</span><span class="nm">검색형</span><span class="dc">검색 최적화</span><span class="stp"><span class="sb" data-step="-1" aria-label="검색형 한 편 줄이기">−</span><span class="num" data-num="검색형">0</span><span class="sb" data-step="1" aria-label="검색형 한 편 늘리기">＋</span></span></div>
         </div>
         <div class="typehint">
-          <span>쓴 글 종류를 <b>여러 개</b> 고를 수 있어요</span>
+          <span>종류를 고르고, 다포는 <b>− / ＋</b>로 편수를 맞춰요</span>
           <span id="previewMark" class="pv">✓</span>
         </div>
 
@@ -1591,7 +1609,8 @@ const state = {
   summary: null,
   tab: 'home',
   date: '',
-  types: [],           // 이번에 추가할 체크 항목
+  types: [],           // 이번에 추가할 체크 항목 (숫자 1 이상인 종류)
+  counts: { 'CPA': 0, '홈피드': 0, '검색형': 0 },  // 종류별 편수 (다포)
   items: [],           // 이 날 내가 올린 포스팅 (한 건 = 한 행)
   day: null,           // 그 날 합산 결과 {types, type, total, items}
   rankBasis: 'cpa',
@@ -1605,6 +1624,19 @@ const state = {
   openCommentSlots: {},
   demo: !SCRIPT_URL || new URLSearchParams(location.search).has('demo'),
 };
+
+/* 종류별 편수(다포) 헬퍼 */
+const MAX_PER_TYPE = 20;
+function zeroCounts(){ return { 'CPA': 0, '홈피드': 0, '검색형': 0 }; }
+function resetPicks(){ state.counts = zeroCounts(); state.types = []; }
+function pickedTypes(){ return TYPES.filter(t => (state.counts[t] || 0) > 0); }
+function pickedTotal(){ return TYPES.reduce((sum, t) => sum + (state.counts[t] || 0), 0); }
+function setCount(t, n){
+  if (TYPES.indexOf(t) < 0) return;
+  const v = Math.max(0, Math.min(MAX_PER_TYPE, Math.round(Number(n) || 0)));
+  state.counts[t] = v;
+  state.types = pickedTypes();
+}
 
 /* ───────────── 유틸 ───────────── */
 const pad2 = (n) => String(n).padStart(2,'0');
@@ -2009,6 +2041,22 @@ function demoSeedRows(){
   return out;
 }
 
+/** counts(JSON 문자열 또는 객체) → {각 종류 0~20} | null */
+function demoParseCounts(raw){
+  if (raw === undefined || raw === null || raw === '') return null;
+  let obj = raw;
+  if (typeof obj === 'string') { try { obj = JSON.parse(obj); } catch (e) { return null; } }
+  if (!obj || typeof obj !== 'object') return null;
+  const out = zeroCounts();
+  let any = false;
+  TYPES.forEach(t => {
+    const v = Math.max(0, Math.min(MAX_PER_TYPE, parseInt(obj[t], 10) || 0));
+    out[t] = v;
+    if (v > 0) any = true;
+  });
+  return any ? out : null;
+}
+
 /** 그 날 여러 행 → {types, type, total, items} */
 function demoDay(rows){
   const types = [];
@@ -2117,12 +2165,21 @@ function demoApi(action, p){
       if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
       if (!DEMO_DAYS[p.nickname]) DEMO_DAYS[p.nickname] = {};
       if (!DEMO_DAYS[p.nickname][p.date]) DEMO_DAYS[p.nickname][p.date] = [];
-      const arr = parseTypes(p.types || p.type);
+      const cnt = demoParseCounts(p.counts);
+      const arr = cnt ? TYPES.filter(t => (cnt[t] || 0) > 0) : parseTypes(p.types || p.type);
       const now = new Date();
+      const stamp = `${p.date}T${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}+09:00`;
       DEMO_DAYS[p.nickname][p.date].push({
-        row: ++DEMO_SEQ, type: arr.join('+'), post_url: p.post_url || '',
-        created_at: `${p.date}T${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}+09:00`
+        row: ++DEMO_SEQ, type: arr.join('+'), post_url: p.post_url || '', created_at: stamp
       });
+      // 다포: 첫 묶음 외 추가 편수는 한 편씩 따로 쌓는다 (1행 = 1편)
+      if (cnt) {
+        TYPES.forEach(t => {
+          for (let k = 1; k < (cnt[t] || 0); k++) {
+            DEMO_DAYS[p.nickname][p.date].push({ row: ++DEMO_SEQ, type: t, post_url: '', created_at: stamp });
+          }
+        });
+      }
       return resolve(demoDayResponse('checkin', p, { mode:'created', message:'미리보기 모드: ' + p.date + ' 포스팅 추가!' }));
     }
     if (action === 'delete_checkin') {
@@ -2311,7 +2368,7 @@ async function enterApp(silent){
   $('#avatar').textContent = state.me.nickname.slice(0,1);
   $('#dateInput').min = monthStart();
   $('#dateInput').max = monthEnd();
-  state.types = [];
+  resetPicks();
   // 미리보기 모드: 이 브라우저에 저장된 닉네임도 예시 명단에 넣어 준다 (새로고침해도 내 줄이 보이게)
   if (state.demo && state.me && !DEMO_MEMBERS.some(m => m[0] === state.me.nickname)) {
     DEMO_MEMBERS.push([state.me.nickname, DEMO_BOOK_ON[state.me.nickname] || 'N', DEMO_BOOK_PAGES[state.me.nickname] || 0]);
@@ -2338,7 +2395,7 @@ async function enterApp(silent){
     await loadItems();
   }
   syncBookFromMe();
-  state.types = [];
+  resetPicks();
   renderAll();
 }
 
@@ -2689,7 +2746,7 @@ function renderCheckin(){
   const btnCheck = $('#btnCheckin');
   const btnUn = $('#btnUncheck');
   const future = state.date > today;
-  const picked = state.types || [];
+  const picked = pickedTypes();
 
   renderItems(items, future);
 
@@ -2714,8 +2771,13 @@ function renderCheckin(){
     btnUn.hidden = true;
   }
 
-  // 선택 상태·미리보기
-  $$('#typeRow .type').forEach(el => el.classList.toggle('on', picked.indexOf(el.dataset.type) >= 0));
+  // 선택 상태·미리보기 (종류별 편수)
+  $$('#typeRow .type').forEach(el => {
+    const n = state.counts[el.dataset.type] || 0;
+    el.classList.toggle('on', n > 0);
+    const num = el.querySelector('.num');
+    if (num) { num.textContent = n; num.classList.toggle('zero', n === 0); }
+  });
   const pv = $('#previewMark');
   if (pv) {
     if (picked.length) {
@@ -4113,7 +4175,7 @@ $('#dateInput').addEventListener('change', async () => {
   const v = $('#dateInput').value;
   if (!v) return;
   state.date = clampDate(v);
-  state.types = [];
+  resetPicks();
   $('#postUrl').value = '';
   $('#checkinMsg').textContent = '';
   await loadItems();
@@ -4124,7 +4186,7 @@ $('#chipRow').addEventListener('click', async (e) => {
   const b = e.target.closest('.chip');
   if (!b || b.disabled) return;
   state.date = b.dataset.date;
-  state.types = [];
+  resetPicks();
   $('#postUrl').value = '';
   $('#checkinMsg').textContent = '';
   await loadItems();
@@ -4133,27 +4195,44 @@ $('#chipRow').addEventListener('click', async (e) => {
 
 $('#btnToday').addEventListener('click', async () => {
   state.date = clampDate(studyToday());
-  state.types = [];
+  resetPicks();
   $('#postUrl').value = '';
   $('#checkinMsg').textContent = '';
   await loadItems();
   renderCheckin();
 });
 
+/* 카드: 바깥 터치는 0→1 토글, −/＋는 1편씩 증감 (다포) */
+function onTypeTap(card, step){
+  const t = card.dataset.type;
+  if (step) {
+    setCount(t, (state.counts[t] || 0) + Number(step));
+  } else {
+    setCount(t, (state.counts[t] || 0) > 0 ? 0 : 1);
+  }
+  $('#checkinMsg').textContent = '';
+  renderCheckin();
+}
 $('#typeRow').addEventListener('click', (e) => {
   const b = e.target.closest('.type');
   if (!b) return;
-  const t = b.dataset.type;
-  const i = state.types.indexOf(t);
-  if (i >= 0) state.types.splice(i, 1); else state.types.push(t);
-  state.types = TYPES.filter(x => state.types.indexOf(x) >= 0);
-  renderCheckin();
+  const st = e.target.closest('[data-step]');
+  const between = e.target.closest('.stp');
+  if (between && !st) return;  // 숫자 영역은 그냥 두기
+  onTypeTap(b, st ? st.dataset.step : 0);
+});
+$('#typeRow').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const b = e.target.closest('.type');
+  if (!b) return;
+  e.preventDefault();
+  onTypeTap(b, 0);
 });
 
 $('#btnCheckin').addEventListener('click', async () => {
   if (state.busy) return;
   const msg = $('#checkinMsg');
-  if (!state.types.length) { msg.textContent = '종류를 하나 이상 골라 주세요. (CPA / 홈피드 / 검색형)'; return; }
+  if (!pickedTotal()) { msg.textContent = '종류를 하나 이상 골라 주세요. (CPA / 홈피드 / 검색형)'; return; }
   if (state.date > studyToday()) { msg.textContent = '아직 오지 않은 날짜예요.'; return; }
   if (state.date < monthStart()) { msg.textContent = monthStart() + '부터 체크할 수 있어요.'; return; }
   state.busy = true;
@@ -4162,18 +4241,20 @@ $('#btnCheckin').addEventListener('click', async () => {
   try {
     const res = await api('checkin', {
       nickname: state.me.nickname, pin: state.pin, mode: 'add',
-      date: state.date, types: state.types.join('+'), post_url: $('#postUrl').value.trim()
+      date: state.date, types: pickedTypes().join('+'),
+      counts: JSON.stringify(state.counts),
+      post_url: $('#postUrl').value.trim()
     });
     if (!res.ok) { msg.textContent = res.message || '저장에 실패했어요'; return; }
     state.items = res.items || [];
     state.day = res.day || null;
-    state.types = [];
+    resetPicks();
     $('#postUrl').value = '';
     await loadSummary(false);
     renderAll();
     const n = (res.day && res.day.total) || 0;
     toast(res.mode === 'deduped' ? '방금 올린 포스팅이에요'
-      : (res.mode === 'updated' ? '수정했어요 ✍️' : `포스팅 추가! 이 날 합쳐 ${n}편 🎉`));
+      : (res.mode === 'updated' ? '수정했어요 ✍️' : `포스팅 추가 완료! 이 날 합쳐 ${n}편 🎉`));
   } catch (e) {
     msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 눌러 주세요.';
   } finally {
@@ -4184,7 +4265,7 @@ $('#btnCheckin').addEventListener('click', async () => {
 
 /* ＋ 포스팅 추가 — 입력칸을 비우고 바로 다음 포스팅을 올릴 수 있게 */
 $('#btnAddMore').addEventListener('click', () => {
-  state.types = [];
+  resetPicks();
   $('#postUrl').value = '';
   $('#checkinMsg').textContent = '';
   $('#itemMsg').textContent = '';
