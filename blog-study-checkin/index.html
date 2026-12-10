@@ -161,14 +161,15 @@
   .type:focus-visible{outline:2px solid #b9a884; outline-offset:1px;}
   .type .stp{
     display:flex; align-items:center; justify-content:space-between; margin:7px auto 0;
-    width:100%; max-width:96px; height:27px; border:1px solid #e7dcc9; border-radius:999px;
-    background:#fffdf8; overflow:hidden;
+    width:100%; max-width:96px; height:30px; border:1px solid #e7dcc9; border-radius:999px;
+    background:#fffdf8; overflow:hidden; touch-action:manipulation;
   }
   .type.on .stp{border-color:#dccdaf;}
   .type .stp .sb{
-    flex:0 0 27px; height:100%; display:flex; align-items:center; justify-content:center;
-    font-size:14px; font-weight:800; color:#8b7f6c; line-height:1; cursor:pointer;
+    flex:0 0 30px; height:100%; display:flex; align-items:center; justify-content:center;
+    font-size:15px; font-weight:800; color:#8b7f6c; line-height:1; cursor:pointer;
     -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
   }
   .type .stp .sb:active{background:#f2e9da; color:#3a342c;}
   .type .stp .num{
