@@ -2978,13 +2978,9 @@ function heroPostCount(){
   return (typeof dp === 'number' && dp >= 0) ? dp : (typesOfDay(mine, date).length ? 1 : 0);
 }
 
-function renderHero(){
-  if (!$('#heroCard')) return;
+/* 🎄 내 캐릭터 — 대시보드 히어로·체크 탭 프로필에 내가 꾸민 캐릭터(얼굴) */
+function renderMyAvatar(){
   const mine = meMember();
-  const date = dailyDate();
-  const count = heroPostCount();
-
-  // 🎄 내 캐릭터 — 대시보드 프로필 영역(라이벌 카드 좌상단 · 체크 탭 사용자바)
   const heroAv = $('#heroAvatar');
   if (heroAv) {
     if (mine) {
@@ -3005,6 +3001,14 @@ function renderHero(){
       avBox.textContent = state.me ? state.me.nickname.slice(0, 1) : '?';
     }
   }
+}
+
+function renderHero(){
+  if (!$('#heroCard')) return;
+  const mine = meMember();
+  const date = dailyDate();
+  const count = heroPostCount();
+  renderMyAvatar();
 
   const badge = $('#heroBadge');
   if (badge) badge.textContent = state.me ? `${state.me.nickname}님 오늘 미션` : '오늘의 스터디 미션';
@@ -3126,6 +3130,7 @@ function renderMissions(){
 
 /* --- 포스팅 체크 탭 --- */
 function renderCheckin(){
+  renderMyAvatar();
   const today = studyToday();
   const start = monthStart(), end = monthEnd();
   const before = today < start;
