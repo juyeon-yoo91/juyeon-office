@@ -402,17 +402,16 @@
   .holiday-head{overflow:hidden;border:1px solid #d9cdbc;border-radius:16px;background:var(--card);box-shadow:var(--shadow);margin-bottom:8px}
   .hd{position:relative;isolation:isolate;text-align:left;padding:12px 16px;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cocoa);color:#fff6df}
   .hd::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(ellipse,#eccd9e 1px,transparent 1.6px),radial-gradient(ellipse,#8fbfc2 1.2px,transparent 1.8px);background-position:10px 17px,36px 28px;background-size:65px 58px,83px 76px;opacity:.44}
-  .hero-copy{flex:1 1 auto;min-width:0;position:relative;z-index:1}
+  .hero-copy{flex:0 1 auto;min-width:0;position:relative;z-index:1}
   .study-name{margin:0 0 3px;color:#bce3df;font-size:10px;font-weight:800;letter-spacing:.08em}
   .hd h1{font-family:"Batang","AppleMyungjo","Nanum Myeongjo",serif;font-weight:700;letter-spacing:-.05em;font-size:clamp(19px,4.5vw,25px);line-height:1.15;margin:0}
   .hd h1 span{display:inline}
   .hd .sub{color:#f3dec9;font-size:10.5px;line-height:1.4;margin-top:3px}
   .holiday-art{position:absolute;right:0;top:0;height:100%;width:36%;object-fit:cover;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 18%);}
-  .top-auth-btn{position:relative;z-index:2;flex:0 0 auto;border:1px solid rgba(255,246,223,.35);background:rgba(47,42,36,.58);color:#fff6df;
+  .top-auth-btn{position:relative;z-index:2;flex:0 0 auto;margin-left:auto;border:1px solid rgba(255,246,223,.35);background:rgba(47,42,36,.58);color:#fff6df;
     font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px);white-space:nowrap}
   /* 📮 배너 안 콤팩트 건의함 (우체통) */
-  .hd-actions{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:5px}
-  .hd-mail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:38px;
+  .hd-mail{position:relative;z-index:2;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:38px;
     padding:2px 0 3px;border-radius:11px;border:1px solid rgba(255,246,223,.38);
     background:linear-gradient(180deg,#fffaf3,#f9dfd2);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
   .hd-mail:active{transform:scale(.95)}
@@ -1159,13 +1158,11 @@
         <h1>12월 블로그<span>스터디</span></h1>
         <p class="sub">순위·피드백 · 포스팅 체크 · 출석부</p>
       </div>
-      <div class="hd-actions">
-        <button type="button" class="hd-mail" id="btnMailbox" aria-label="건의함 열기" title="산타에게 보내는 건의함">
-          <span class="hd-mail-art"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><use href="#santaMailbox"></use></svg></span>
-          <span class="hd-mail-lbl">건의함</span>
-        </button>
-        <button type="button" class="top-auth-btn" id="topAuthBtn">로그인</button>
-      </div>
+      <button type="button" class="hd-mail" id="btnMailbox" aria-label="건의함 열기" title="산타에게 보내는 건의함">
+        <span class="hd-mail-art"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><use href="#santaMailbox"></use></svg></span>
+        <span class="hd-mail-lbl">건의함</span>
+      </button>
+      <button type="button" class="top-auth-btn" id="topAuthBtn">로그인</button>
     </div>
   </header>
 
