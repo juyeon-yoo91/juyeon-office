@@ -101,6 +101,7 @@
   .btn[disabled]{opacity:.45; cursor:default;}
   .msg{font-size:12.5px; font-weight:700; margin:10px 0 0; color:var(--danger); line-height:1.45;}
   .msg.ok{color:var(--cpa);}
+  .msg.err{color:#a3282f; font-weight:800;}
   .msg:empty{display:none;}
 
   /* user bar */
@@ -401,7 +402,7 @@
   .holiday-head{overflow:hidden;border:1px solid #d9cdbc;border-radius:16px;background:var(--card);box-shadow:var(--shadow);margin-bottom:8px}
   .hd{position:relative;isolation:isolate;text-align:left;padding:12px 16px;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cocoa);color:#fff6df}
   .hd::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(ellipse,#eccd9e 1px,transparent 1.6px),radial-gradient(ellipse,#8fbfc2 1.2px,transparent 1.8px);background-position:10px 17px,36px 28px;background-size:65px 58px,83px 76px;opacity:.44}
-  .hero-copy{width:68%;position:relative;z-index:1}
+  .hero-copy{flex:1 1 auto;min-width:0;position:relative;z-index:1}
   .study-name{margin:0 0 3px;color:#bce3df;font-size:10px;font-weight:800;letter-spacing:.08em}
   .hd h1{font-family:"Batang","AppleMyungjo","Nanum Myeongjo",serif;font-weight:700;letter-spacing:-.05em;font-size:clamp(19px,4.5vw,25px);line-height:1.15;margin:0}
   .hd h1 span{display:inline}
@@ -409,6 +410,15 @@
   .holiday-art{position:absolute;right:0;top:0;height:100%;width:36%;object-fit:cover;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 18%);}
   .top-auth-btn{position:relative;z-index:2;flex:0 0 auto;border:1px solid rgba(255,246,223,.35);background:rgba(47,42,36,.58);color:#fff6df;
     font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px);white-space:nowrap}
+  /* 📮 배너 안 콤팩트 건의함 (우체통) */
+  .hd-actions{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:5px}
+  .hd-mail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:38px;
+    padding:2px 0 3px;border-radius:11px;border:1px solid rgba(255,246,223,.38);
+    background:linear-gradient(180deg,#fffaf3,#f9dfd2);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .hd-mail:active{transform:scale(.95)}
+  .hd-mail-art{display:block;width:24px;height:27px}
+  .hd-mail-art svg{display:block;width:100%;height:100%}
+  .hd-mail-lbl{display:block;font-size:8px;font-weight:900;letter-spacing:-.05em;line-height:1.1;color:#8c3729}
   .top-tabs{margin:0 0 6px !important}
   .top-tabs .tab{font-size:13px;padding:11px 4px}
   .home-rank-card{overflow:hidden;border:1px solid #d9cdbc;border-radius:16px;background:var(--card);box-shadow:var(--shadow);margin-bottom:7px}
@@ -796,6 +806,19 @@
     border:1px solid #ecd49b; border-radius:999px; padding:1px 5px; line-height:1.35; vertical-align:1px;
     max-width:88px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 
+  .fb-skipopts{display:flex; flex-direction:column; gap:6px; margin:8px 0 0; padding:9px 10px;
+    background:#fff7e8; border:1px dashed #e0c290; border-radius:12px}
+  .fb-skipopts[hidden]{display:none}
+  .fb-skipq{margin:0 0 1px; font-size:11px; font-weight:800; color:#6b5330}
+  .fb-skipopt{display:flex; flex-direction:column; gap:2px; text-align:left; cursor:pointer;
+    background:#fffdf7; border:1px solid #e3cfa8; border-radius:10px; padding:8px 10px}
+  .fb-skipopt b{font-size:12px; font-weight:900; color:var(--ink)}
+  .fb-skipopt span{font-size:10.5px; font-weight:600; color:var(--muted); line-height:1.35}
+  .fb-skipopt:active{transform:scale(.99)}
+  .fb-skipcancel{align-self:flex-start; border:0; background:transparent; color:#8a7761; font:inherit;
+    font-size:10.5px; font-weight:800; text-decoration:underline; cursor:pointer; padding:2px 0}
+  .fb-next-basis{font-size:9.5px; font-weight:800; color:#9a8a74}
+
   /* 🎄 v8 업데이트 안내 팝업 */
   .ver-modal{position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:18px}
   .ver-modal[hidden]{display:none}
@@ -834,14 +857,47 @@
     letter-spacing:-.045em; padding:10px 2px; border-radius:11px; white-space:nowrap;
     overflow:hidden; text-overflow:ellipsis; border:0; cursor:pointer}
   .tabs-box .tab.on{background:#1d5a49; color:#f7f3e6; box-shadow:0 1px 4px rgba(18,60,49,.28)}
-  .mailbox-btn{flex:0 0 84px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:0; padding:3px 2px 4px; background:linear-gradient(180deg,#fffaf3,#fbe6da);
+  .mailbox-btn{flex:0 0 84px; display:flex; flex-direction:column; align-items:center; justify-content:center;    gap:0; padding:3px 2px 4px; background:linear-gradient(180deg,#fffaf3,#fbe6da);
     border:1px solid #e9cdbd; border-radius:16px; cursor:pointer; box-shadow:0 1px 5px rgba(120,70,50,.08)}
   .mailbox-btn:active{transform:scale(.97)}
   .mailbox-btn .mb-art{display:block; width:100%; height:60px; flex:1 1 auto; min-height:0; padding:1px 0}
   .mailbox-btn .mb-art svg{display:block; width:100%; height:100%}
   .mailbox-btn .mb-lbl{display:block; margin-top:0; font-size:11.5px; font-weight:800;
     color:#8c3729; letter-spacing:-.05em; line-height:1.1}
+
+  /* 🎄 탭 오른쪽 '내 캐릭터' 박스 (예전 건의함 자리) */
+  .myavatar{flex:0 0 84px; position:relative; display:flex; flex-direction:column; align-items:center;
+    justify-content:flex-end; gap:0; padding:4px 3px 5px; cursor:pointer; overflow:hidden;
+    background:linear-gradient(180deg,#4c5a7c,#313b53); border:1px solid #3b4459; border-radius:16px;
+    box-shadow:0 1px 5px rgba(40,50,80,.2)}
+  .myavatar:active{transform:scale(.97)}
+  .myavatar::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.7;
+    background-image:radial-gradient(circle,rgba(255,255,255,.75) 1.1px,transparent 1.1px);
+    background-size:17px 17px; background-position:0 0}
+  .myavatar.snow::before{animation:avSnow 9s linear infinite}
+  .myavatar > *{position:relative; z-index:1}
+  .ma-stage{display:flex; flex:1 1 auto; width:100%; min-height:0; align-items:center; justify-content:center}
+  .ma-stage svg{display:block; width:62px; height:auto; max-height:100%}
+  .ma-lbl{display:block; margin-top:1px; font-size:10px; font-weight:900; color:#fff6df;
+    letter-spacing:-.05em; line-height:1.1; white-space:nowrap}
+
+  /* 🎄 옷장 모달 */
+  .avmodal-card{width:min(94vw,420px); max-height:88vh; padding:16px 14px 16px}
+  .avmodal-card .ver-x{top:6px; right:8px}
+  .av-entry{display:flex; align-items:center; gap:10px; padding:11px 12px; margin-top:12px}
+  .av-entry .ave-left{display:flex; align-items:center; gap:10px; min-width:0; flex:1 1 auto}
+  .av-entry .ave-face{flex:0 0 auto; width:44px; height:44px; border-radius:13px; display:grid; place-items:center;
+    background:linear-gradient(180deg,#4c5a7c,#313b53); overflow:hidden}
+  .av-entry .ave-face svg{width:100%; height:100%}
+  .av-entry b{display:block; font-size:13px; font-weight:800; letter-spacing:-.03em; color:var(--ink)}
+  .av-entry span.ave-line{display:block; font-size:10.5px; font-weight:700; color:var(--muted); margin-top:2px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .av-entry .btn{flex:0 0 auto; font-size:11.5px; padding:8px 11px; border-radius:10px}
+  .avcoinrow{display:flex; align-items:center; gap:7px; margin:0 0 9px}
+  .avcoin{display:inline-flex; align-items:center; gap:3px; font-size:11.5px; font-weight:900; color:#7a4a00;
+    background:#fdf0c9; border:1px solid #ecd49b; border-radius:999px; padding:3px 10px}
+  .avcoin-hint{font-size:10px; font-weight:700; color:var(--muted)}
+  .avfoot{margin-top:11px}
 
   /* ── ① 딥그린 히어로 카드 ── */
   .hero{position:relative; overflow:hidden; border-radius:20px; padding:13px 13px 12px;
@@ -1103,7 +1159,13 @@
         <h1>12월 블로그<span>스터디</span></h1>
         <p class="sub">순위·피드백 · 포스팅 체크 · 출석부</p>
       </div>
-      <button type="button" class="top-auth-btn" id="topAuthBtn">로그인</button>
+      <div class="hd-actions">
+        <button type="button" class="hd-mail" id="btnMailbox" aria-label="건의함 열기" title="산타에게 보내는 건의함">
+          <span class="hd-mail-art"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><use href="#santaMailbox"></use></svg></span>
+          <span class="hd-mail-lbl">건의함</span>
+        </button>
+        <button type="button" class="top-auth-btn" id="topAuthBtn">로그인</button>
+      </div>
     </div>
   </header>
 
@@ -1114,9 +1176,9 @@
       <button class="tab" data-tab="resources" role="tab">📚 자료실</button>
       <button class="tab" data-tab="shop" role="tab">🛍️ 상점</button>
     </div>
-    <button type="button" class="mailbox-btn" id="btnMailbox" aria-label="건의함 열기">
-      <span class="mb-art"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><use href="#santaMailbox"></use></svg></span>
-      <span class="mb-lbl">건의함</span>
+    <button type="button" class="myavatar" id="btnMyAvatar" aria-label="내 캐릭터 옷장 열기" title="내 캐릭터 꾸미기">
+      <span class="ma-stage" id="maStage"></span>
+      <span class="ma-lbl">내 캐릭터</span>
     </button>
   </div>
 
@@ -1169,7 +1231,19 @@
       <div class="fb-form" id="fbForm" hidden>
         <input id="fbUrlInput" type="url" inputmode="url" placeholder="오늘 피드백 받을 블로그 글 링크 (https://...)">
         <button class="btn gold" id="btnFbSubmit" type="button">링크 제출</button>
-        <button class="fb-skip-btn" id="btnFbSkip" type="button" hidden>차례 넘기기</button>
+        <button class="fb-skip-btn" id="btnFbSkip" type="button" hidden>차례 미루기</button>
+      </div>
+      <div class="fb-skipopts" id="fbSkipOpts" hidden>
+        <p class="fb-skipq">차례를 어떻게 미룰까요?</p>
+        <button type="button" class="fb-skipopt" data-skipmode="turn">
+          <b>이번 1차례만 미루기</b>
+          <span>오늘 자리만 다음 분께 양보 · 다음 차례에 다시 올라와요</span>
+        </button>
+        <button type="button" class="fb-skipopt" data-skipmode="round">
+          <b>한 바퀴 뒤로 미루기</b>
+          <span>이번 바퀴에서는 빠지고 · 다음 바퀴에 다시 올라와요</span>
+        </button>
+        <button type="button" class="fb-skipcancel" id="fbSkipCancel">이번 차례는 그냥 할게요</button>
       </div>
       <p class="fb-msg" id="fbMsg"></p>
       <div class="fb-next" id="fbNext" hidden></div>
@@ -1529,24 +1603,16 @@
         </div>
         <p class="shop-note">포스팅 1편 = 🪙 1코인 · 익명 피드백 1대상 = 🪙 1코인 · 이번 달 기록으로 쌓여요</p>
       </div>
-      <!-- 🎄 내 캐릭터 & 옷장 -->
-      <div class="avcard" id="avCard">
-        <div class="avhead">
-          <h2>🎄 내 캐릭터 &amp; 옷장</h2>
-          <span class="avnote" id="avNote">한 번 사면 영구 소장<br>갈아입히기는 무료</span>
+      <!-- 🎄 내 캐릭터 & 옷장 (옷장 모달 열기) -->
+      <div class="card av-entry" id="avEntry">
+        <div class="ave-left">
+          <span class="ave-face" id="aveFace"></span>
+          <div style="min-width:0">
+            <b>🎄 내 캐릭터 &amp; 옷장</b>
+            <span class="ave-line" id="aveLine">로그인하면 내 캐릭터가 여기에 보여요</span>
+          </div>
         </div>
-        <div class="avstage" id="avStage">
-          <span class="avstage-badge" id="avStageBadge">✨ 2026 크리스마스 에디션</span>
-          <div class="avbig" id="avBig"></div>
-          <div><span class="avname" id="avName">🐻 곰돌이</span></div>
-          <div class="avacts" id="avActs"></div>
-        </div>
-        <div class="avcats" id="avCats" role="group" aria-label="옷장 카테고리">
-          <button type="button" class="avcat on" data-avcat="char">캐릭터</button>
-          <button type="button" class="avcat" data-avcat="xmas">크리스마스 옷·배경</button>
-          <button type="button" class="avcat" data-avcat="acc">모자·소품</button>
-        </div>
-        <div class="avgrid" id="avGrid"></div>
+        <button type="button" class="btn gold" id="btnAvEntry">옷장 열기</button>
       </div>
       <div class="shop-items" id="shopItems"></div>
       <div class="shop-queue">
@@ -1562,7 +1628,7 @@
   <footer>
     <b>12월 블로그 스터디 포스팅 체크</b><br>
     아이폰은 공유 → <b>홈 화면에 추가</b> 하면 앱처럼 열려요<br>
-    <button type="button" class="ver-badge-line" id="verBadge">🎄 v8.1 업데이트 안내 보기</button>
+    <button type="button" class="ver-badge-line" id="verBadge">🎄 v9.0 업데이트 안내 보기</button>
   </footer>
 </div>
 
@@ -1573,17 +1639,13 @@
   <div class="ver-backdrop" data-ver-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="verTitle">
     <button type="button" class="ver-x" data-ver-close aria-label="닫기">×</button>
-    <div class="ver-top">🎄 크리스마스 업데이트 · v8.1</div>
-    <h2 id="verTitle">게임처럼 즐기는 스터디!</h2>
-    <p class="ver-sub">불꽃과 코인에 이어, 이제 피드백도 코인이 됩니다.</p>
+    <div class="ver-top">🎄 12월 스터디 업데이트 · v9.0</div>
+    <h2 id="verTitle">내 캐릭터가 생겼어요!</h2>
+    <p class="ver-sub">모은 코인으로 꾸미고, 건의함에 보내주신 두 가지도 같이 반영했어요.</p>
     <ul class="ver-list">
-      <li><span class="vi">🔥</span><span><b>5일 연속 트리 불꽃</b> — 5일 연속으로 트리를 만들면 닉네임 옆에 <b>🔥</b>가 붙어요.</span></li>
-      <li><span class="vi">🪙</span><span><b>1포 = 1코인 · 💌 익명 피드백 1대상 = +1코인</b> — 포스팅 1편, 피드백 1건마다 코인이 쌓여요.</span></li>
-      <li><span class="vi">💖</span><span><b>피드백 랭킹 · 피드백 왕 하트</b> — 순위 카드에서 💖 탭으로 보고, 상위 3명 닉네임 옆에 <b>💖</b>가 붙어요.</span></li>
-      <li><span class="vi">🛡️</span><span><b>트리 방어권 (20코인)</b> — 못 채운 날을 <b>🎄🛡️</b> 방어 트리로 복구해요.</span></li>
-      <li><span class="vi">💌</span><span><b>추가 피드백 1회권 (50코인)</b> — 사면 다다음 피드백 <b>최우선 대상자</b>로 자동 등록돼요.</span></li>
-      <li><span class="vi">✅</span><span><b>오늘 미션 2종</b> — 상단에서 <b>오늘 글 체크</b>와 <b>오늘 피드백 달기</b>, 둘 다 되면 ✨ 올클리어!</span></li>
-      <li><span class="vi">⏰</span><span><b>이틀마다 새벽 2시 피드백 데이</b> — 새 라운드가 열리면 알림 팝업이 떠요.</span></li>
+      <li><span class="vi">🎄</span><span><b>내 캐릭터 &amp; 크리스마스 옷장 오픈!</b> — 상단 오른쪽 <b>내 캐릭터</b>를 누르면 모은 코인으로 캐릭터·크리스마스 옷·소품을 바로 사고 꾸밀 수 있어요. 꾸민 모습은 <b>시상대·출석부·내 대시보드</b>에도 짠! 하고 나와요.</span></li>
+      <li><span class="vi">📮</span><span><b>건의함 반영 ① 중복 링크 저장 방지</b> — 이미 넣었던 포스팅 링크는 다른 날짜에 또 저장되지 않아요. (m.blog 처럼 모양만 다른 주소도 같은 글로 알아봐요)</span></li>
+      <li><span class="vi">📮</span><span><b>건의함 반영 ② 피드백 순서 미루기</b> — <b>이번 1차례만 미루기</b>와 <b>한 바퀴 뒤로 미루기</b> 중에 골라서 미룰 수 있고, 미룬 뒤에는 <b>실제 다음 차례</b>가 정확히 표시돼요.</span></li>
     </ul>
     <button type="button" class="btn gold full" id="btnVerClose">확인했어요!</button>
   </div>
@@ -1606,6 +1668,35 @@
       <button type="button" class="btn" id="btnFbModalClose">확인했어요</button>
       <button type="button" class="btn gold" id="btnFbModalGo">피드백 바로가기</button>
     </div>
+  </div>
+</div>
+
+<!-- 🎄 내 캐릭터 & 옷장 모달 — 어느 탭에서든 바로 꾸밀 수 있다 -->
+<div class="ver-modal" id="avModal" hidden>
+  <div class="ver-backdrop" data-av-close></div>
+  <div class="ver-card avmodal-card" id="avCard" role="dialog" aria-modal="true" aria-labelledby="avTitle">
+    <button type="button" class="ver-x" data-av-close aria-label="닫기">×</button>
+    <div class="avhead">
+      <h2 id="avTitle">🎄 내 캐릭터 &amp; 옷장</h2>
+      <span class="avnote" id="avNote">한 번 사면 영구 소장<br>갈아입히기는 무료</span>
+    </div>
+    <div class="avcoinrow">
+      <span class="avcoin" id="avCoin">🪙 0코인</span>
+      <span class="avcoin-hint">포스팅 1편 = 1코인</span>
+    </div>
+    <div class="avstage" id="avStage">
+      <span class="avstage-badge" id="avStageBadge">✨ 2026 크리스마스 에디션</span>
+      <div class="avbig" id="avBig"></div>
+      <div><span class="avname" id="avName">🐻 곰돌이</span></div>
+      <div class="avacts" id="avActs"></div>
+    </div>
+    <div class="avcats" id="avCats" role="group" aria-label="옷장 카테고리">
+      <button type="button" class="avcat on" data-avcat="char">캐릭터</button>
+      <button type="button" class="avcat" data-avcat="xmas">크리스마스 옷·배경</button>
+      <button type="button" class="avcat" data-avcat="acc">모자·소품</button>
+    </div>
+    <div class="avgrid" id="avGrid"></div>
+    <div class="avfoot"><button type="button" class="btn ghost full" data-av-close>닫기</button></div>
   </div>
 </div>
 
@@ -1673,7 +1764,7 @@ const COMBO_CLS = {
 const WEEK_KO = ['일','월','화','수','목','금','토'];
 
 /* 🎄 새 버전 안내 팝업용 */
-const APP_VERSION = 'v8.1';
+const APP_VERSION = 'v9.0';
 const SEEN_VERSION_KEY = 'study_seen_version';
 const FIRE_STREAK_DAYS = 5;
 
@@ -2734,6 +2825,7 @@ async function boot(){
     $('#authView').hidden = false;
   }
   if (!state.summary) loadSummary();
+  renderAvatarBits();   // 🎄 상단 '내 캐릭터' 박스는 로그인 전에도 기본 곰돌이로 보여 준다
 }
 
 const CACHE_SUMMARY_KEY = 'study_summary_cache_v1';
@@ -2804,6 +2896,7 @@ async function loadSummary(render = true){
     if (!res || res.ok !== true) throw new Error(res?.message || '요약을 불러오지 못했어요');
     if (seq !== summarySeq) return;   // 내가 보낸 더 새로운 요청이 있으면 이 응답은 버린다
     state.summary = res;
+    renderAvatarBits();
     if (!state.demo) saveCachedSummary(res);
     if (render) { invalidateTabs(); renderTab(state.tab); maybeShowFeedbackModal(); }
   } catch (e) {
@@ -2912,7 +3005,28 @@ function renderTab(tab){
 function renderAll(){
   invalidateTabs();
   renderTab(state.tab || 'home');
+  renderAvatarBits();      // 🎄 상단 '내 캐릭터' 박스 · 상점 미리보기
   maybeShowFeedbackModal();
+}
+
+/* 🎄 상단 '내 캐릭터' 박스 · 상점 옷장 미리보기 — 구매·착용 즉시 같이 갱신된다 */
+function renderAvatarBits(){
+  const mine = meMember();
+  const eq = mine ? avOfMember(mine).equip : avNorm(null);
+
+  const stage = $('#maStage');
+  if (stage) {
+    stage.innerHTML = avatarSvg(eq, { plain: true });
+    const box = $('#btnMyAvatar');
+    if (box) box.classList.toggle('snow', eq.bg === 'bg_snow');
+  }
+  const face = $('#aveFace');
+  if (face) face.innerHTML = avatarSvg(eq, { crop: 'face' });
+  const line = $('#aveLine');
+  if (line) {
+    const cn = (AVATAR_ITEMS[eq.char] || AVATAR_ITEMS.bear).name;
+    line.textContent = mine ? `${state.me.nickname} · ${cn}` : '로그인하면 내 캐릭터가 여기에 보여요';
+  }
 }
 
 function meMember(){
@@ -3655,30 +3769,37 @@ function feedbackSlotsFromSummary(){
   };
 }
 
-/* 다음 차례 예고: 지금 당번을 뺀 순위 상위 2명 / 다음 기간 날짜 */
+/* 다음 차례 예고 — 서버가 실제 배정 규칙(planFeedback_)으로 계산한 next_slots 를 그대로 보여준다.
+   미룬 사람·이번 바퀴에 이미 받은 사람이 '다음 차례'로 계속 겹쳐 뜨지 않게 한다. */
 function renderNextDuty(fb, slots){
   const el = $('#fbNext');
   if (!el) return;
   const s = state.summary;
-  if (!fb || !fb.date || !s || !Array.isArray(s.members) || !slots || !slots.length){ el.hidden = true; return; }
-  const cur = new Set(slots.map(x => String(x.nickname || '').toLowerCase()));
+  if (!fb || !fb.date || !s) { el.hidden = true; return; }
   const period = Number(fb.period_days || 2);
-  const nextDate = addDays(fb.date, period);
-  const list = s.members
-    .filter(m => (m.total || 0) >= 1 && !cur.has(String(m.nickname || '').toLowerCase()))
-    .sort((a, b) =>
-      ((b.total || 0) - (a.total || 0)) ||
-      ((b.cpa_posts || 0) - (a.cpa_posts || 0)) ||
-      ((b.checkdays || 0) - (a.checkdays || 0)) ||
-      (a.nickname < b.nickname ? -1 : 1))
-    .slice(0, 2);
+  const nextDate = fb.next_date || addDays(fb.date, period);
+  let list = Array.isArray(fb.next_slots) ? fb.next_slots.filter(x => x && x.nickname) : [];
+  let basis = '';
+  if (!list.length) {
+    // 서버 값이 없을 때만(옛 캐시 등) 순위로 어림 — 미룬 사람은 알 수 없다
+    const cur = new Set((slots || []).map(x => String(x.nickname || '').toLowerCase()));
+    list = (s.members || [])
+      .filter(m => (m.total || 0) >= 1 && !cur.has(String(m.nickname || '').toLowerCase()))
+      .sort((a, b) =>
+        ((b.total || 0) - (a.total || 0)) ||
+        ((b.cpa_posts || 0) - (a.cpa_posts || 0)) ||
+        ((b.checkdays || 0) - (a.checkdays || 0)) ||
+        (a.nickname < b.nickname ? -1 : 1))
+      .slice(0, 2);
+    basis = ' <span class="fb-next-basis">순위 기준</span>';
+  }
   if (!list.length){ el.hidden = true; return; }
   const d1 = fmtMDW(nextDate);
   const range = period > 1 ? `${d1}~${fmtMDW(addDays(nextDate, period - 1))}` : d1;
   el.hidden = false;
   el.innerHTML = `<span class="fb-next-lbl">다음 차례</span> ` +
     list.map(m => `<b>${esc(m.nickname)}</b>`).join(' · ') +
-    ` <span class="fb-next-date">→ ${range}</span>`;
+    ` <span class="fb-next-date">→ ${range}</span>` + basis;
 }
 
 /* 🚀 추가 피드백권 최우선 대기열 미리보기 (오늘의 피드백 카드) */
@@ -3757,6 +3878,8 @@ function renderFeedback(unavailable = false){
 
   const meNick = state.me ? state.me.nickname.trim().toLowerCase() : '';
   const mySlot = slots.find(s => String(s.nickname).trim().toLowerCase() === meNick) || null;
+  const skipOptsEl = $('#fbSkipOpts');
+  if (skipOptsEl && !mySlot) skipOptsEl.hidden = true;
 
   // 작성 중이던 피드백 댓글 내용·포커스 백업 (자동 새로고침 시 글 증발 방지)
   const savedDrafts = {};
@@ -4163,6 +4286,9 @@ function renderAvatarShop(){
   const tryCode = AVATAR_ITEMS[state.avTry] ? state.avTry : '';
   const tryIt = tryCode ? AVATAR_ITEMS[tryCode] : null;
   const equip = avTryEquip(av.equip);
+
+  const coinEl = $('#avCoin');
+  if (coinEl) coinEl.textContent = signed ? `🪙 ${purse.balance}코인` : '🪙 -';
 
   big.innerHTML = avatarSvg(equip, { stage: true });
   const stage = $('#avStage');
@@ -4769,37 +4895,57 @@ if ($('#topAuthBtn')) {
 (function bindFeedbackSkip(){
   const skipBtn = document.getElementById('btnFbSkip');
   const msg = document.getElementById('fbMsg');
-  if (!skipBtn || !msg) return;
-  skipBtn.addEventListener('click', async () => {
+  const opts = document.getElementById('fbSkipOpts');
+  const cancel = document.getElementById('fbSkipCancel');
+  if (!skipBtn || !msg || !opts) return;
+
+  const setBusy = (on) => {
+    skipBtn.disabled = on;
+    opts.querySelectorAll('.fb-skipopt').forEach(b => { b.disabled = on; });
+  };
+
+  // 1) 먼저 미루는 방식을 고르게 한다 (이번 1차례만 / 한 바퀴 뒤로)
+  skipBtn.addEventListener('click', () => {
     if (!state.me) return;
-    if (!confirm('오늘 피드백 차례를 다음 순위 분께 넘길까요?')) return;
+    opts.hidden = !opts.hidden;
+  });
+  if (cancel) cancel.addEventListener('click', () => { opts.hidden = true; });
+
+  opts.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-skipmode]');
+    if (!b || b.disabled || !state.me) return;
+    const mode = b.dataset.skipmode === 'round' ? 'round' : 'turn';
     const fb = feedbackSlotsFromSummary();
-    skipBtn.disabled = true;
+    setBusy(true);
+    opts.hidden = true;
     msg.className = 'fb-msg';
     msg.dataset.sticky = '1';
-    msg.textContent = '다음 순위 분께 차례 넘기는 중…';
+    msg.textContent = mode === 'round' ? '한 바퀴 뒤로 미루는 중…' : '이번 차례만 미루는 중…';
     try {
       const res = await api('skip_feedback', {
         nickname: state.me.nickname,
         pin: state.pin,
         date: fb ? fb.date : studyToday(),
+        mode
       });
       if (!res.ok) {
         msg.className = 'fb-msg err';
         msg.textContent = res.message || '차례를 넘기지 못했어요.';
+        delete msg.dataset.sticky;
         return;
       }
-      if (state.summary && res.feedback) state.summary.feedback = res.feedback;
+      await loadSummary(false);
+      renderAll();
       msg.className = 'fb-msg ok';
-      msg.textContent = '다음 순위 분께 차례를 넘겼어요!';
+      msg.textContent = res.message || '차례를 미뤘어요!';
       delete msg.dataset.sticky;
-      renderFeedback();
-      toast('차례를 다음 분께 넘겼어요 💌');
-    } catch (e) {
+      toast(mode === 'round' ? '한 바퀴 뒤로 미뤘어요 💌' : '이번 차례만 미뤘어요 💌');
+    } catch (err) {
       msg.className = 'fb-msg err';
       msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
+      delete msg.dataset.sticky;
     } finally {
-      skipBtn.disabled = false;
+      setBusy(false);
     }
   });
 })();
@@ -4866,6 +5012,7 @@ $('#typeRow').addEventListener('keydown', (e) => {
 $('#btnCheckin').addEventListener('click', async () => {
   if (state.busy) return;
   const msg = $('#checkinMsg');
+  msg.className = 'msg';
   if (!pickedTotal()) { msg.textContent = '종류를 하나 이상 골라 주세요. (CPA / 홈피드 / 검색형)'; return; }
   if (state.date > studyToday()) { msg.textContent = '아직 오지 않은 날짜예요.'; return; }
   if (state.date < monthStart()) { msg.textContent = monthStart() + '부터 체크할 수 있어요.'; return; }
@@ -4879,7 +5026,16 @@ $('#btnCheckin').addEventListener('click', async () => {
       counts: JSON.stringify(state.counts),
       post_url: $('#postUrl').value.trim()
     });
-    if (!res.ok) { msg.textContent = res.message || '저장에 실패했어요'; return; }
+    if (!res.ok) {
+      if (res.error === 'DUPLICATE_URL') {
+        msg.className = 'msg err';
+        msg.textContent = res.message || '이미 등록된 링크예요.';
+        toast(res.duplicate_date ? `${fmtMD(res.duplicate_date)}에 이미 넣은 링크예요` : '이미 넣은 링크예요');
+      } else {
+        msg.textContent = res.message || '저장에 실패했어요';
+      }
+      return;
+    }
     state.items = res.items || [];
     state.day = res.day || null;
     resetPicks();
@@ -5197,6 +5353,25 @@ function closeMailbox(){
   document.body.style.overflow = '';
 }
 if ($('#btnMailbox')) $('#btnMailbox').addEventListener('click', openMailbox);
+
+/* 🎄 내 캐릭터 옷장 모달 — 어느 탭에서든 바로 연다 */
+function openAvatarModal(){
+  const m = $('#avModal');
+  if (!m) return;
+  m.hidden = false;
+  document.body.style.overflow = 'hidden';
+  state.avTry = '';
+  renderAvatarShop();
+}
+function closeAvatarModal(){
+  const m = $('#avModal');
+  if (!m) return;
+  m.hidden = true;
+  document.body.style.overflow = '';
+}
+if ($('#btnMyAvatar')) $('#btnMyAvatar').addEventListener('click', openAvatarModal);
+if ($('#btnAvEntry')) $('#btnAvEntry').addEventListener('click', openAvatarModal);
+$$('[data-av-close]').forEach(el => el.addEventListener('click', closeAvatarModal));
 $$('[data-mb-close]').forEach(el => el.addEventListener('click', closeMailbox));
 $('#mbCats').addEventListener('click', (e) => {
   const b = e.target.closest('.mb-cat');
