@@ -252,13 +252,13 @@
   table.grid thead th .w{display:block; font-size:9.5px; color:#b3a894; margin-top:1px;}
   table.grid th.nick{
     position:sticky; left:0; z-index:3; background:#fbf6ec; text-align:left;
-    padding:0 8px; min-width:100px; max-width:100px; font-size:12px; font-weight:800; color:var(--ink);
+    padding:0 8px; min-width:116px; max-width:116px; font-size:12px; font-weight:800; color:var(--ink);
     overflow:hidden; text-overflow:ellipsis;
   }
   table.grid thead th.nick{z-index:4;}
   table.grid td.nick{
     position:sticky; left:0; z-index:1; background:#fffefb; text-align:left;
-    padding:0 8px; min-width:100px; max-width:100px; font-size:12px; font-weight:700;
+    padding:0 8px; min-width:116px; max-width:116px; font-size:12px; font-weight:700;
   }
   .nickin{display:flex; align-items:center; gap:2px; min-width:0; max-width:100%}
   .nickname{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
@@ -668,6 +668,64 @@
   .hist-name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .hist-st{font-size:10.5px; color:var(--muted); font-weight:700; white-space:nowrap}
   .hist-coins{font-size:11px; font-weight:800; color:#a86d0a; white-space:nowrap}
+  /* 🎄 내 캐릭터 & 옷장 */
+  .avcard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:12px 13px 13px; margin-top:12px}
+  .avhead{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 9px}
+  .avhead h2{margin:0; font-size:14.5px; font-weight:800; letter-spacing:-0.03em; color:var(--ink)}
+  .avhead .avnote{font-size:10px; font-weight:700; color:var(--muted); letter-spacing:-0.03em; text-align:right}
+  .avstage{position:relative; border-radius:16px; padding:9px 10px 8px; text-align:center; color:#fff;
+    background:linear-gradient(180deg,#323c54,#4c5a7c); overflow:hidden; isolation:isolate}
+  .avstage::before{content:""; position:absolute; inset:-10px 0 0; z-index:0; pointer-events:none; opacity:.85;
+    background-image:radial-gradient(circle,rgba(255,255,255,.8) 1.4px,transparent 1.4px),
+                     radial-gradient(circle,rgba(255,255,255,.45) 1px,transparent 1px);
+    background-size:34px 34px,21px 21px; background-position:0 0,10px 13px}
+  .avstage.snow::before{animation:avSnow 8s linear infinite}
+  @keyframes avSnow{from{background-position:0 0,10px 13px}to{background-position:0 34px,-11px 34px}}
+  @media (prefers-reduced-motion: reduce){ .avstage.snow::before{animation:none} }
+  .avstage > *{position:relative; z-index:1}
+  .avstage-badge{display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:-0.02em;
+    background:rgba(255,255,255,.16); border-radius:999px; padding:3px 9px}
+  .avbig{width:124px; margin:5px auto 1px}
+  .avbig svg{display:block; width:100%; height:auto}
+  .avname{display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,.95); color:#3a2f24;
+    font-size:11.5px; font-weight:800; letter-spacing:-0.03em; border-radius:999px; padding:4px 12px; max-width:100%;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .avacts{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:8px 0 0}
+  .avacts .btn{font-size:11.5px; padding:8px 11px; border-radius:10px}
+  .avacts .avhint{font-size:10.5px; font-weight:700; color:#d8e3d6; line-height:1.5; padding:3px 2px}
+  .avcats{display:flex; gap:5px; margin:10px 0 8px}
+  .avcat{flex:1 1 0; min-width:0; appearance:none; font:inherit; font-size:10.5px; font-weight:800;
+    letter-spacing:-0.045em; color:#6b5e54; background:#f5eee2; border:1px solid var(--line); border-radius:10px;
+    padding:7px 2px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .avcat.on{background:#2c3548; border-color:#2c3548; color:#fff}
+  .avgrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+  .avitem{position:relative; appearance:none; font:inherit; min-width:0; text-align:center; cursor:pointer;
+    background:#fff; border:1.5px solid #e9dfd0; border-radius:12px; padding:6px 4px 7px}
+  .avitem:active{transform:scale(.98)}
+  .avitem.sel{border-color:#d9a327; background:#fffdf3; box-shadow:0 0 0 1px rgba(217,163,39,.35) inset}
+  .avitem.on{border-color:#c94a38; background:#fff7f4}
+  .avitem .avthumb{display:block; width:40px; height:44px; margin:0 auto 3px}
+  .avitem .avthumb svg{display:block; width:100%; height:100%}
+  .avitem .avnm{display:block; font-size:10.5px; font-weight:800; letter-spacing:-0.045em; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .avitem .avtag{display:inline-block; margin-top:3px; font-size:9.5px; font-weight:800; letter-spacing:-0.02em;
+    padding:2px 7px; border-radius:999px; background:#fdf0c9; color:#8a6407; white-space:nowrap}
+  .avitem.owned .avtag{background:#e7f2e9; color:#2f6b45}
+  .avitem.on .avtag{background:#c94a38; color:#fff}
+  .avitem.locked .avtag{background:#f2ece2; color:#8b8073}
+  .hero-av{width:30px; height:30px; border-radius:50%; overflow:hidden; flex:0 0 auto;
+    background:rgba(255,255,255,.16); display:inline-block; vertical-align:middle}
+  .hero-av svg{display:block; width:100%; height:100%}
+  .hero-av[hidden]{display:none}
+  .avatar svg{display:block; width:100%; height:100%}
+  .avatar.has-face{background:#f4ece0; overflow:hidden}
+  .avface{display:inline-flex; width:15px; height:15px; border-radius:50%; overflow:hidden;
+    background:#f4ece0; flex:0 0 auto}
+  .avface svg{display:block; width:100%; height:100%}
+  .tav{width:36px; height:38px; margin:0 auto 1px}
+  .tcard.r1 .tav{width:42px; height:44px}
+  .tav svg{display:block; width:100%; height:100%}
   .fb-priority{margin:6px 0 0; font-size:10.5px; font-weight:700; color:#7a5f16; background:#fff8e8;
     border:1px dashed #eed9a2; border-radius:9px; padding:5px 8px; line-height:1.5}
   .fb-priority[hidden]{display:none}
@@ -1070,6 +1128,7 @@
     <section class="hero" id="heroCard" aria-live="polite">
       <div class="hero-top">
         <div class="hero-top-l">
+          <span class="hero-av" id="heroAvatar" hidden></span>
           <span class="hero-badge" id="heroBadge">오늘의 스터디 미션</span>
           <span class="hero-tbadge" id="heroTitleBadge" hidden></span>
         </div>
@@ -1469,6 +1528,25 @@
         </div>
         <p class="shop-note">포스팅 1편 = 🪙 1코인 · 익명 피드백 1대상 = 🪙 1코인 · 이번 달 기록으로 쌓여요</p>
       </div>
+      <!-- 🎄 내 캐릭터 & 옷장 -->
+      <div class="avcard" id="avCard">
+        <div class="avhead">
+          <h2>🎄 내 캐릭터 &amp; 옷장</h2>
+          <span class="avnote" id="avNote">한 번 사면 영구 소장<br>갈아입히기는 무료</span>
+        </div>
+        <div class="avstage" id="avStage">
+          <span class="avstage-badge" id="avStageBadge">✨ 2026 크리스마스 에디션</span>
+          <div class="avbig" id="avBig"></div>
+          <div><span class="avname" id="avName">🐻 곰돌이</span></div>
+          <div class="avacts" id="avActs"></div>
+        </div>
+        <div class="avcats" id="avCats" role="group" aria-label="옷장 카테고리">
+          <button type="button" class="avcat on" data-avcat="char">캐릭터</button>
+          <button type="button" class="avcat" data-avcat="xmas">크리스마스 옷·배경</button>
+          <button type="button" class="avcat" data-avcat="acc">모자·소품</button>
+        </div>
+        <div class="avgrid" id="avGrid"></div>
+      </div>
       <div class="shop-items" id="shopItems"></div>
       <div class="shop-queue">
         <h3>🚀 다다음 피드백 최우선 대기열</h3>
@@ -1622,6 +1700,229 @@ const GACHA_UI = {
 };
 const GACHA_BADGE_LIST = ['🎅산타픽','🍀럭키블로거','🔥광속타자','🎄트리요정','💎황금키워드'];
 
+/* ───── 🎄 내 캐릭터 & 옷장 — 아이템 목록(서버 apps-script-study-db.gs 와 같다) ───── */
+const AV_SLOTS = ['char', 'hat', 'prop', 'outfit', 'bg'];
+const AVATAR_DEFAULT = { char: 'bear', hat: '', prop: '', outfit: '', bg: '' };
+const AVATAR_ITEMS = {
+  bear:         { name: '곰돌이',      emoji: '🐻', cost: 0,  slot: 'char',   cat: 'char', desc: '모두의 기본 캐릭터' },
+  rabbit:       { name: '토끼',        emoji: '🐰', cost: 8,  slot: 'char',   cat: 'char', desc: '긴 귀가 매력' },
+  cat:          { name: '고양이',      emoji: '🐱', cost: 8,  slot: 'char',   cat: 'char', desc: '냥냥 펀치' },
+  blogger:      { name: '블로거',      emoji: '🧑‍💻', cost: 8,  slot: 'char',   cat: 'char', desc: '오늘도 글쓰는 중' },
+  hat_santa:    { name: '산타모자',    emoji: '🎅', cost: 5,  slot: 'hat',    cat: 'acc',  desc: '크리스마스 기본템' },
+  hat_ribbon:   { name: '왕리본',      emoji: '🎀', cost: 5,  slot: 'hat',    cat: 'acc',  desc: '머리에 큼직하게' },
+  hat_rudolph:  { name: '루돌프 뿔',   emoji: '🦌', cost: 6,  slot: 'hat',    cat: 'acc',  desc: '산타의 썰매를 끌어요' },
+  hat_crown:    { name: '왕관',        emoji: '👑', cost: 7,  slot: 'hat',    cat: 'acc',  desc: '이번 달 1등 감성' },
+  prop_latte:   { name: '라떼',        emoji: '☕', cost: 6,  slot: 'prop',   cat: 'acc',  desc: '한 손에 따뜻하게' },
+  prop_macbook: { name: '맥북',        emoji: '💻', cost: 7,  slot: 'prop',   cat: 'acc',  desc: '블로그 작업 중' },
+  outfit_scarf: { name: '목도리 세트', emoji: '🧣', cost: 10, slot: 'outfit', cat: 'xmas', desc: '목도리+겨울 코트' },
+  outfit_knit:  { name: '눈꽃 니트',   emoji: '🧶', cost: 10, slot: 'outfit', cat: 'xmas', desc: '포근한 겨울 니트' },
+  outfit_santa: { name: '산타 망토',   emoji: '🎅', cost: 12, slot: 'outfit', cat: 'xmas', desc: '단추까지 달린 망토' },
+  bg_snow:      { name: '눈 내림 배경', emoji: '❄️', cost: 12, slot: 'bg',    cat: 'xmas', desc: '눈 내리는 밤하늘' }
+};
+const AV_CATS = [
+  { key: 'char', label: '캐릭터' },
+  { key: 'xmas', label: '크리스마스 옷·배경' },
+  { key: 'acc',  label: '모자·소품' }
+];
+let AV_UID = 0;
+
+function avNorm(av) {
+  const a = Object.assign({}, AVATAR_DEFAULT, av || {});
+  const ci = AVATAR_ITEMS[a.char];
+  if (!ci || ci.slot !== 'char') a.char = 'bear';
+  AV_SLOTS.forEach(s => {
+    if (s === 'char') return;
+    const it = AVATAR_ITEMS[a[s]];
+    if (!it || it.slot !== s) a[s] = '';
+  });
+  return a;
+}
+function avOwnedSet(owned) {
+  const set = new Set(['bear']);
+  (owned || []).forEach(c => { if (AVATAR_ITEMS[c]) set.add(c); });
+  return set;
+}
+function avOfMember(m) {
+  const av = (m && m.avatar) || {};
+  return { owned: avOwnedSet(av.owned), equip: avNorm(av.equip) };
+}
+function avSnowBg(uid) {
+  return `<defs><linearGradient id="${uid}sky" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="#2f3950"/><stop offset=".62" stop-color="#4a5878"/><stop offset="1" stop-color="#7b88a5"/>` +
+    `</linearGradient></defs>` +
+    `<rect x="0" y="0" width="80" height="90" rx="12" fill="url(#${uid}sky)"/>` +
+    `<circle cx="63" cy="17" r="6.5" fill="#fdf3d0" opacity=".9"/>` +
+    `<g fill="#ffffff">` +
+      `<circle cx="12" cy="12" r="1.5" opacity=".85"/><circle cx="26" cy="8" r="1.1" opacity=".6"/>` +
+      `<circle cx="44" cy="14" r="1.2" opacity=".7"/><circle cx="17" cy="28" r="1" opacity=".5"/>` +
+      `<circle cx="52" cy="26" r="1.3" opacity=".65"/><circle cx="8" cy="44" r="1.1" opacity=".5"/>` +
+      `<circle cx="70" cy="40" r="1.4" opacity=".7"/><circle cx="63" cy="56" r="1" opacity=".5"/>` +
+      `<circle cx="20" cy="58" r="1.2" opacity=".55"/><circle cx="33" cy="35" r=".9" opacity=".45"/>` +
+      `<circle cx="70" cy="8" r="1" opacity=".6"/><circle cx="5" cy="68" r="1" opacity=".4"/>` +
+    `</g>` +
+    `<ellipse cx="40" cy="86" rx="36" ry="8" fill="#eef3fa" opacity=".5"/>`;
+}
+function avBody(outfit) {
+  const base = 'M17.6 80 Q17.2 58.4 29.6 52.4 Q34.6 49.8 40 49.8 Q45.4 49.8 50.4 52.4 Q62.8 58.4 62.4 80 Z';
+  if (outfit === 'outfit_santa') {
+    return `<path d="${base}" fill="#d94638"/>` +
+      `<path d="M23 57 Q40 64 57 57 L57.6 62 Q40 69 22.4 62 Z" fill="#fdf6e0"/>` +
+      `<circle cx="40" cy="68" r="2" fill="#fdf6e0"/><circle cx="40" cy="76" r="2" fill="#fdf6e0"/>` +
+      `<path d="M20 78 H60" stroke="#fdf6e0" stroke-width="3.2" stroke-linecap="round"/>`;
+  }
+  if (outfit === 'outfit_knit') {
+    return `<path d="${base}" fill="#4f7c5b"/>` +
+      `<rect x="26" y="49.4" width="28" height="4.8" rx="2.4" fill="#3d6a4b"/>` +
+      `<path d="M40 59 v10 M35.6 62.2 h8.8 M36.2 59.6 l7.6 5.6 M43.8 59.6 l-7.6 5.6" stroke="#fdf6e0" stroke-width="1.2" stroke-linecap="round" opacity=".95"/>` +
+      `<circle cx="27.6" cy="70" r="1.7" fill="#e2492b"/><circle cx="52.4" cy="70" r="1.7" fill="#e2492b"/>` +
+      `<circle cx="24.6" cy="62" r="1.5" fill="#f2c04b"/><circle cx="55.4" cy="62" r="1.5" fill="#f2c04b"/>` +
+      `<path d="M20 78.6 H60" stroke="#3d6a4b" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  if (outfit === 'outfit_scarf') {
+    return `<path d="${base}" fill="#3f6f83"/>` +
+      `<path d="M18.4 79 Q18 58.8 30 53.2 Q34.8 50.8 40 50.8 Q45.2 50.8 50 53.2 Q62 58.8 61.6 79 Z" fill="none" stroke="#32596a" stroke-width="1"/>` +
+      `<path d="M21.6 53.6 Q40 63.4 58.4 53.6 L58.8 60 Q40 70 21.2 60 Z" fill="#c94a38"/>` +
+      `<path d="M50.4 59.6 l7.6 17 l-7.6 3 l-5 -16.4 Z" fill="#b8402f"/>` +
+      `<path d="M27.6 56.4 Q40 63.4 52.4 56.4" stroke="#f0a08e" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<path d="${base}" fill="#e8dcc4"/>` +
+    `<path d="M27 51.6 Q40 58 53 51.6" stroke="#c8b89a" stroke-width="2.6" fill="none" stroke-linecap="round"/>` +
+    `<path d="M20 78.4 H60" stroke="#c8b89a" stroke-width="3" stroke-linecap="round"/>` +
+    `<circle cx="40" cy="65" r="1.6" fill="#c8b89a"/><circle cx="40" cy="71" r="1.6" fill="#c8b89a"/>`;
+}
+function avHead(ch) {
+  const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="2.15" fill="#2c2420"/><circle cx="${x + 0.7}" cy="${y - 0.8}" r="0.6" fill="#fff" opacity=".85"/>`;
+  const blush = (x, y, c) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}" opacity=".55"/>`;
+  if (ch === 'rabbit') {
+    return `<ellipse cx="30" cy="15" rx="5.6" ry="13" fill="#fdfdff" stroke="#e6dfe6" stroke-width=".8"/>` +
+      `<ellipse cx="50" cy="15" rx="5.6" ry="13" fill="#fdfdff" stroke="#e6dfe6" stroke-width=".8"/>` +
+      `<ellipse cx="30" cy="16" rx="2.7" ry="8.4" fill="#f7b7c2"/>` +
+      `<ellipse cx="50" cy="16" rx="2.7" ry="8.4" fill="#f7b7c2"/>` +
+      `<circle cx="40" cy="39" r="16.4" fill="#ffffff" stroke="#efe8ee" stroke-width=".9"/>` +
+      eye(33.4, 37) + eye(46.6, 37) +
+      `<path d="M38.4 42.4 L41.6 42.4 L40 44.3 Z" fill="#e88a9b"/>` +
+      `<path d="M40 44.4 v1.2 M40 45.6 q-1.6 1.3 -3 .2 M40 45.6 q1.6 1.3 3 .2" stroke="#c98e96" stroke-width=".85" fill="none" stroke-linecap="round"/>` +
+      blush(28.6, 42, '#f7a8b8') + blush(51.4, 42, '#f7a8b8');
+  }
+  if (ch === 'cat') {
+    return `<polygon points="24.4,30 28.6,13.4 37.4,25.2" fill="#f7d59c"/>` +
+      `<polygon points="55.6,30 51.4,13.4 42.6,25.2" fill="#f7d59c"/>` +
+      `<polygon points="26.8,27.6 29.4,17.6 34.4,24" fill="#f0b9c0"/>` +
+      `<polygon points="53.2,27.6 50.6,17.6 45.6,24" fill="#f0b9c0"/>` +
+      `<circle cx="40" cy="39" r="16.4" fill="#fbe4be"/>` +
+      eye(33.4, 37.4) + eye(46.6, 37.4) +
+      `<path d="M38.6 42.2 L41.4 42.2 L40 44 Z" fill="#e5838d"/>` +
+      `<path d="M40 44.4 v1 M40 45.4 q-1.5 1.2 -2.8 .2 M40 45.4 q1.5 1.2 2.8 .2" stroke="#c98e96" stroke-width=".85" fill="none" stroke-linecap="round"/>` +
+      `<path d="M20 38.4 l-5 -1 M20 42 l-5.4 1.4 M60 38.4 l5 -1 M60 42 l5.4 1.4" stroke="#c9a06a" stroke-width="1" stroke-linecap="round" opacity=".85"/>` +
+      blush(28.4, 42.4, '#f5a1aa') + blush(51.6, 42.4, '#f5a1aa');
+  }
+  if (ch === 'blogger') {
+    return `<circle cx="40" cy="38.4" r="16.6" fill="#4f372d"/>` +
+      `<circle cx="40" cy="39.6" r="15.4" fill="#ffe1ca"/>` +
+      `<path d="M25.4 33.4 Q28.6 22.4 40 22 Q51.4 22.4 54.6 33.4 Q50.4 26.6 40 26.6 Q29.6 26.6 25.4 33.4 Z" fill="#4f372d"/>` +
+      eye(33.8, 38.6) + eye(46.2, 38.6) +
+      `<path d="M36.6 45.4 Q40 48.2 43.4 45.4" stroke="#c96b6b" stroke-width="1.5" fill="none" stroke-linecap="round"/>` +
+      blush(29.4, 43.4, '#f49ca6') + blush(50.6, 43.4, '#f49ca6');
+  }
+  return `<circle cx="23" cy="24" r="9" fill="#b98357"/><circle cx="23" cy="24" r="4.4" fill="#d8a87c"/>` +
+    `<circle cx="57" cy="24" r="9" fill="#b98357"/><circle cx="57" cy="24" r="4.4" fill="#d8a87c"/>` +
+    `<circle cx="40" cy="39" r="17" fill="#c99366"/>` +
+    `<ellipse cx="40" cy="45.2" rx="7.6" ry="5.4" fill="#f3dfc8"/>` +
+    eye(33.2, 36.2) + eye(46.8, 36.2) +
+    `<ellipse cx="40" cy="42.6" rx="2.5" ry="1.9" fill="#2c2420"/>` +
+    `<path d="M40 44.4 v1.4 M40 45.8 q-1.8 1.4 -3.2 .3 M40 45.8 q1.8 1.4 3.2 .3" stroke="#8a5f3f" stroke-width=".9" fill="none" stroke-linecap="round"/>` +
+    blush(28.4, 42, '#f29aa5') + blush(51.6, 42, '#f29aa5');
+}
+function avHat(hat) {
+  if (hat === 'hat_santa') {
+    return `<path d="M21.6 26.4 Q38 2.4 58.4 25.4 Q48 21 40 21 Q30 21 21.6 26.4 Z" fill="#d94638"/>` +
+      `<path d="M22.6 25.6 Q38 10 52.4 20.6" stroke="#b33a2e" stroke-width="1.2" fill="none" opacity=".55"/>` +
+      `<rect x="20" y="23" width="40" height="6" rx="3" fill="#fdf6e0"/>` +
+      `<circle cx="58.6" cy="13.6" r="4.6" fill="#fdf6e0"/>`;
+  }
+  if (hat === 'hat_ribbon') {
+    return `<path d="M40 24 L30.4 17.6 L30.4 30.4 Z" fill="#e55a7b"/>` +
+      `<path d="M40 24 L49.6 17.6 L49.6 30.4 Z" fill="#e55a7b"/>` +
+      `<path d="M40 24 L31.6 19.6 L31.6 28.4 Z" fill="#f07f97" opacity=".55"/>` +
+      `<path d="M40 24 L48.4 19.6 L48.4 28.4 Z" fill="#f07f97" opacity=".55"/>` +
+      `<circle cx="40" cy="24" r="3.4" fill="#ff98ae"/>`;
+  }
+  if (hat === 'hat_rudolph') {
+    return `<path d="M31 21 L27 9.6 M29 14.6 L23.6 14.6 M49 21 L53 9.6 M51 14.6 L56.4 14.6" stroke="#8a5a36" stroke-width="2.6" stroke-linecap="round" fill="none"/>` +
+      `<path d="M27 9.6 l-2 -1.4 M27 9.6 l2.2 -1.6 M53 9.6 l2 -1.4 M53 9.6 l-2.2 -1.6" stroke="#8a5a36" stroke-width="1.8" stroke-linecap="round" fill="none"/>`;
+  }
+  if (hat === 'hat_crown') {
+    return `<polygon points="31,23 34.4,13 40,18.4 45.6,13 49,23" fill="#ffd24c" stroke="#e0a92a" stroke-width="1" stroke-linejoin="round"/>` +
+      `<circle cx="40" cy="17.6" r="1.5" fill="#e2492b"/><circle cx="34.2" cy="15.6" r="1.2" fill="#7fc3e8"/><circle cx="45.8" cy="15.6" r="1.2" fill="#7fc3e8"/>`;
+  }
+  return '';
+}
+function avProp(prop) {
+  if (prop === 'prop_latte') {
+    return `<rect x="46.4" y="60.4" width="11.2" height="13.4" rx="2.2" fill="#f6ead8" stroke="#d9c3a6" stroke-width=".8"/>` +
+      `<rect x="45.2" y="58" width="13.6" height="3.4" rx="1.6" fill="#c7956d"/>` +
+      `<rect x="46.4" y="65.6" width="11.2" height="3" fill="#c94a38"/>` +
+      `<ellipse cx="52" cy="58" rx="4.4" ry="1.3" fill="#fdf6e0"/>`;
+  }
+  if (prop === 'prop_macbook') {
+    return `<rect x="45.4" y="55.4" width="14.4" height="10" rx="1.4" fill="#d7dde6" stroke="#8c97a8" stroke-width="1"/>` +
+      `<rect x="47" y="57" width="11.2" height="6.8" rx=".8" fill="#aebdd0"/>` +
+      `<rect x="43.4" y="65" width="18.4" height="3.6" rx="1.6" fill="#c6cfda" stroke="#8c97a8" stroke-width=".9"/>` +
+      `<circle cx="52.6" cy="66.8" r=".8" fill="#8c97a8"/>`;
+  }
+  return '';
+}
+/** 캐릭터 SVG — opts.crop='face' 는 얼굴만(출석부 아이콘), 'body' 는 상반신(상점 썸네일) */
+function avatarSvg(av, opts) {
+  opts = opts || {};
+  const a = avNorm(av);
+  const faceOnly = opts.crop === 'face';
+  const bodyCrop = opts.crop === 'body';
+  const uid = 'av' + (++AV_UID);
+  const vb = faceOnly ? '13 4 54 52' : (bodyCrop ? '10 20 60 63' : '0 0 80 90');
+  const parts = [];
+  if (faceOnly) {
+    parts.push(avHead(a.char), avHat(a.hat));
+  } else if (bodyCrop) {
+    parts.push(avBody(a.outfit), avHead(a.char), avHat(a.hat), avProp(a.prop));
+  } else {
+    if (a.bg === 'bg_snow' && !opts.stage) parts.push(avSnowBg(uid));
+    else if (!opts.stage && !opts.plain) parts.push(`<rect x="0" y="0" width="80" height="90" rx="12" fill="#f7f1e6"/>`);
+    parts.push(`<ellipse cx="40" cy="80.4" rx="17" ry="2.6" fill="rgba(0,0,0,.16)"/>`);
+    parts.push(avBody(a.outfit), avHead(a.char), avHat(a.hat), avProp(a.prop));
+  }
+  return `<svg class="avsvg" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${parts.join('')}</svg>`;
+}
+function avItemSvg(code) {
+  const it = AVATAR_ITEMS[code];
+  if (!it) return '';
+  const base = Object.assign({}, AVATAR_DEFAULT);
+  if (it.slot === 'char') return avatarSvg(Object.assign({}, base, { char: code }), { crop: 'face' });
+  if (it.slot === 'hat') return avatarSvg(Object.assign({}, base, { hat: code }), { crop: 'face' });
+  const av = Object.assign({}, base);
+  av[it.slot] = code;
+  if (it.slot === 'bg') return avatarSvg(av, {});
+  return avatarSvg(av, { crop: 'body' });
+}
+/** 멤버 얼굴 아이콘(출석부·시상대) — summary 의 avatar.equip 사용 */
+function avFaceHtml(m, cls) {
+  const av = avOfMember(m).equip;
+  return `<span class="${cls || 'avface'}">${avatarSvg(av, { crop: 'face' })}</span>`;
+}
+/** 닉네임으로 그 멤버의 착용 상태 찾기 (랭킹 행에는 avatar 가 없어서 summary 에서 찾는다) */
+function avEquipOfNick(nick) {
+  const s = state.summary;
+  if (!nick || !s || !Array.isArray(s.members)) return avNorm(null);
+  const k = String(nick).trim().toLowerCase();
+  const m = s.members.find(x => String(x.nickname).trim().toLowerCase() === k);
+  return avOfMember(m).equip;
+}
+/** 시상대 카드용 캐릭터 (꾸민 그대로) */
+function avTavHtml(nick) {
+  return `<span class="tav">${avatarSvg(avEquipOfNick(nick), { plain: true })}</span>`;
+}
+
+
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 
@@ -1639,6 +1940,8 @@ const state = {
   allBasis: 'total',        // 🏆 전체 랭킹 기준 (cpa | total)
   rankTab: 'all',           // all | today | feedback | week
   allExpanded: false,
+  avCat: 'char',       // 🎄 옷장 카테고리 (char | xmas | acc)
+  avTry: '',           // 🎄 미리 입혀보는 아이템 코드
   leadTab: 'posts',       // 🏆 포스팅 순위 / 💖 피드백 랭킹
   weekOffset: 0,
   busy: false,
@@ -1955,6 +2258,22 @@ let DEMO_GACHA = [
   { id:'demo_gacha_2', nickname:'달빛', prize:'coin_6', label:'미니 잭팟 +6코인', cost:3, reward:6, created_at:'2026-12-09T20:02:00+09:00' }
 ];
 let DEMO_BADGES = { '하쿠나마타타':['🍀럭키블로거'], '마솜':['🎅산타픽'] };
+// 🎄 미리보기용 옷장 — 이미 꾸며 놓은 스터디원과 내 캐릭터
+let DEMO_AVATARS = {
+  '마솜':         { owned:['bear','blogger','hat_crown','prop_macbook','outfit_scarf'],
+                   equip:{char:'blogger', hat:'hat_crown', prop:'prop_macbook', outfit:'outfit_scarf', bg:''} },
+  '홍달리':       { owned:['bear','rabbit','hat_ribbon','outfit_knit','bg_snow'],
+                   equip:{char:'rabbit', hat:'hat_ribbon', prop:'', outfit:'outfit_knit', bg:'bg_snow'} },
+  '하쿠나마타타': { owned:['bear','hat_santa','outfit_santa'],
+                   equip:{char:'bear', hat:'hat_santa', prop:'', outfit:'outfit_santa', bg:''} },
+  '달밤':         { owned:['bear','cat','hat_rudolph','prop_latte'],
+                   equip:{char:'cat', hat:'hat_rudolph', prop:'prop_latte', outfit:'', bg:''} }
+};
+function demoAvatarOf(n){
+  const av = DEMO_AVATARS[n];
+  if (av) return { owned: av.owned.slice(), equip: Object.assign({}, av.equip) };
+  return { owned: ['bear'], equip: Object.assign({}, AVATAR_DEFAULT) };
+}
 function demoGachaRecent(){
   const big = [], small = [];
   DEMO_GACHA.filter(g => g.prize !== 'miss')
@@ -2132,6 +2451,7 @@ function demoSummary(){
              checkdays:list.length,
              last_checkin: list[list.length-1] || '', rate: cpa / 10,
              has_book: hasBook, book_page: p, book_percent: pctOf(p, totalPages),
+             avatar: demoAvatarOf(n),
              book_updated_at: '2026-12-10T09:00:00+09:00' };
   }).sort((a,b) => b.cpa - a.cpa || b.total - a.total || (a.nickname < b.nickname ? -1 : 1));
   const priorityQueue = DEMO_SHOP
@@ -2338,6 +2658,53 @@ function demoApi(action, p){
         gacha_plays: DEMO_GACHA.filter(g => g.nickname === p.nickname).length,
         gacha_reward: reward, message: msg, gacha_recent: demoGachaRecent() });
     }
+    if (action === 'buy_avatar') {
+      if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
+      const code = String(p.item_code || '').toLowerCase();
+      const item = AVATAR_ITEMS[code];
+      if (!item) return resolve({ok:false, error:'BAD_ITEM', message:'옷장에 없는 아이템이에요.'});
+      const cur = demoAvatarOf(p.nickname);
+      if (cur.owned.indexOf(code) >= 0) {
+        return resolve({ok:false, error:'ALREADY_OWNED', message:'이미 보유한 아이템이에요. 바로 착용하면 돼요!'});
+      }
+      const gReward = DEMO_GACHA.filter(g => g.nickname === p.nickname).reduce((s, g) => s + (Number(g.reward) || 0), 0);
+      const gCost = DEMO_GACHA.filter(g => g.nickname === p.nickname).reduce((s, g) => s + (Number(g.cost) || 0), 0);
+      const earned = demoEarned(p.nickname) + demoFeedbackStats(p.nickname).coins + gReward;
+      const spent = DEMO_SHOP.filter(o => o.nickname === p.nickname).reduce((s, o) => s + (Number(o.coins) || 0), 0) + gCost;
+      if (earned - spent < item.cost) {
+        return resolve({ok:false, error:'NOT_ENOUGH_COINS', message:`코인이 부족해요. 보유 ${earned - spent}코인`});
+      }
+      DEMO_SHOP.push({ id:'demo_av_' + Date.now(), nickname:p.nickname, item_code:'avatar_' + code,
+        coins:item.cost, post_url:'', status:'owned', earliest_date:'', assigned_date:'',
+        created_at:new Date().toISOString() });
+      cur.owned.push(code);
+      cur.equip[item.slot] = code;
+      DEMO_AVATARS[p.nickname] = cur;
+      return resolve({ ok:true, action:'buy_avatar', item_code:code, coins:item.cost, nickname:p.nickname,
+        avatar:cur, coins_balance: earned - spent - item.cost,
+        message: item.emoji + ' ' + item.name + ' 구매 완료! 바로 착용했어요.' });
+    }
+    if (action === 'equip_avatar') {
+      const cur = demoAvatarOf(p.nickname);
+      let eq = p.equip;
+      if (typeof eq === 'string') { try { eq = JSON.parse(eq); } catch (e) { eq = null; } }
+      if (!eq || typeof eq !== 'object') {
+        return resolve({ok:false, error:'BAD_EQUIP', message:'입을 옷 정보가 없어요.'});
+      }
+      const next = avNorm(eq);
+      if (cur.owned.indexOf(next.char) < 0) {
+        return resolve({ok:false, error:'NOT_OWNED', message:'아직 보유하지 않은 캐릭터예요.'});
+      }
+      for (const s of ['hat', 'prop', 'outfit', 'bg']) {
+        const c = next[s];
+        if (c && cur.owned.indexOf(c) < 0) {
+          return resolve({ok:false, error:'NOT_OWNED', message:'아직 보유하지 않은 아이템이에요.'});
+        }
+      }
+      cur.equip = next;
+      DEMO_AVATARS[p.nickname] = cur;
+      return resolve({ ok:true, action:'equip_avatar', avatar:cur, message:'갈아입혔어요!' });
+    }
     if (action === 'add_mailbox') {
       const anonymous = !(p.is_anonymous === false || String(p.is_anonymous).toLowerCase() === 'false' || String(p.is_anonymous) === '0');
       return resolve({ ok:true, action:'add_mailbox', id:'demo_mb_' + Date.now(),
@@ -2387,7 +2754,11 @@ async function enterApp(silent){
   $('#whoName').textContent = state.me.nickname;
   const myBlog = (state.me.blogUrl || '').replace(/\/+$/, '');
   $('#whoBlog').textContent = (!myBlog || myBlog === BLOG_PLACEHOLDER) ? '블로그 주소 없음' : myBlog;
-  $('#avatar').textContent = state.me.nickname.slice(0,1);
+  const avBox = $('#avatar');
+  if (avBox) {
+    avBox.classList.add('has-face');
+    avBox.innerHTML = avatarSvg(avOfMember(meMember()).equip, { crop: 'face' });
+  }
   $('#dateInput').min = monthStart();
   $('#dateInput').max = monthEnd();
   resetPicks();
@@ -2611,6 +2982,28 @@ function renderHero(){
   const mine = meMember();
   const date = dailyDate();
   const count = heroPostCount();
+
+  // 🎄 내 캐릭터 — 대시보드 프로필 영역(라이벌 카드 좌상단 · 체크 탭 사용자바)
+  const heroAv = $('#heroAvatar');
+  if (heroAv) {
+    if (mine) {
+      heroAv.hidden = false;
+      heroAv.innerHTML = avatarSvg(avOfMember(mine).equip, { crop: 'face' });
+    } else {
+      heroAv.hidden = true;
+      heroAv.innerHTML = '';
+    }
+  }
+  const avBox = $('#avatar');
+  if (avBox) {
+    if (mine) {
+      avBox.classList.add('has-face');
+      avBox.innerHTML = avatarSvg(avOfMember(mine).equip, { crop: 'face' });
+    } else {
+      avBox.classList.remove('has-face');
+      avBox.textContent = state.me ? state.me.nickname.slice(0, 1) : '?';
+    }
+  }
 
   const badge = $('#heroBadge');
   if (badge) badge.textContent = state.me ? `${state.me.nickname}님 오늘 미션` : '오늘의 스터디 미션';
@@ -2910,7 +3303,7 @@ function renderBoard(){
   members.forEach(m => {
     const isMe = myNick && String(m.nickname).trim().toLowerCase() === myNick;
     const sh = computeTreeShields(m, s.study);
-    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}"><span class="nickin"><span class="nickname">${esc(m.nickname)}</span>${isMe?'<span class="me-tag">나</span>':''}${heartBadgeNick(m.nickname)}${titleBadgeNick(m.nickname)}${fireBadge(m)}</span></td>`;
+    body += `<tr class="${isMe?'me':''}"><td class="nick" title="${esc(m.nickname)}"><span class="nickin">${avFaceHtml(m)}<span class="nickname">${esc(m.nickname)}</span>${isMe?'<span class="me-tag">나</span>':''}${heartBadgeNick(m.nickname)}${titleBadgeNick(m.nickname)}${fireBadge(m)}</span></td>`;
     for (let d = 1; d <= daysTotal; d++) {
       const date = `${s.study.month}-${pad2(d)}`;
       const arr = typesOfDay(m, date);
@@ -3066,6 +3459,7 @@ function renderOverallRanks(unavailable = false){
       if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
       return `<div class="tcard r${i+1}">` +
         `<span class="tnum">${i+1}</span>` +
+        avTavHtml(r.nickname) +
         `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
         `<span class="tcnt">${val(r)}${unit}</span>` +
       `</div>`;
@@ -3142,6 +3536,7 @@ function renderBoardPodium(unavailable = false){
     if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
     return `<div class="tcard r${i+1}">` +
       `<span class="tnum">${i+1}</span>` +
+      avTavHtml(r.nickname) +
       `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
       `<span class="tcnt">${val(r)}${unit}</span>` +
     `</div>`;
@@ -3696,6 +4091,7 @@ function renderShop(){
   renderShopQueue();
   renderShopHistory();
   renderGacha();
+  renderAvatarShop();
 }
 
 function renderShopQueue(){
@@ -3725,12 +4121,13 @@ function renderShopHistory(){
   const orders = (mine && Array.isArray(mine.shop_orders)) ? mine.shop_orders.slice().reverse() : [];
   if (!orders.length) { el.innerHTML = '<div class="shop-empty">아직 구매 내역이 없어요.</div>'; return; }
   el.innerHTML = orders.map(o => {
-    const it = SHOP_ITEMS[o.item_code] || { emoji:'🎁', name:o.item_code };
+    const av = String(o.item_code || '').indexOf('avatar_') === 0 ? AVATAR_ITEMS[o.item_code.slice(7)] : null;
+    const it = av || SHOP_ITEMS[o.item_code] || { emoji:'🎁', name:o.item_code };
     const st = o.status === 'queued'
       ? `대기${o.earliest_date ? ' · ' + fmtMD(o.earliest_date) + '부터' : ''}`
       : (o.status === 'assigned'
         ? `배정 완료${o.assigned_date ? ' · ' + fmtMD(o.assigned_date) : ''}`
-        : '사용 중');
+        : (o.status === 'owned' && av ? '옷장 보관' : '사용 중'));
     const paid = Number(o.coins) || 0;
     return `<div class="shop-hist-row">
       <span class="hist-emoji">${it.emoji}</span>
@@ -3740,6 +4137,169 @@ function renderShopHistory(){
     </div>`;
   }).join('');
 }
+
+/* --- 🎄 내 캐릭터 & 옷장 --- */
+function avMine(){
+  return avOfMember(meMember());
+}
+function avTryEquip(base){
+  const eq = Object.assign({}, avNorm(base));
+  const it = AVATAR_ITEMS[state.avTry];
+  if (it) eq[it.slot] = state.avTry;
+  return eq;
+}
+function renderAvatarShop(){
+  const big = $('#avBig');
+  if (!big) return;
+  const signed = !!state.me;
+  const av = avMine();
+  const purse = coinsOf(meMember());
+  const tryCode = AVATAR_ITEMS[state.avTry] ? state.avTry : '';
+  const tryIt = tryCode ? AVATAR_ITEMS[tryCode] : null;
+  const equip = avTryEquip(av.equip);
+
+  big.innerHTML = avatarSvg(equip, { stage: true });
+  const stage = $('#avStage');
+  if (stage) stage.classList.toggle('snow', equip.bg === 'bg_snow');
+
+  const nm = $('#avName');
+  if (nm) {
+    const cn = (AVATAR_ITEMS[equip.char] || AVATAR_ITEMS.bear).name;
+    nm.textContent = signed ? `${state.me.nickname} · ${cn}` : '로그인하면 내 캐릭터가 보여요';
+  }
+  const bd = $('#avStageBadge');
+  if (bd) {
+    if (tryCode && !av.owned.has(tryCode)) bd.textContent = '👀 미리 입혀보는 중 · 구매 전';
+    else if (equip.bg === 'bg_snow') bd.textContent = '❄️ 눈 내림 배경 적용 중';
+    else bd.textContent = '✨ 2026 크리스마스 에디션';
+  }
+
+  // 무대 아래 버튼 — 미리 입힌 아이템을 바로 구매·착용·해제
+  const acts = $('#avActs');
+  if (acts) {
+    let html = '';
+    if (!signed) {
+      html = '<span class="avhint">✍️ 체크 탭에서 로그인하면 구매·갈아입기가 돼요</span>';
+    } else if (tryIt) {
+      const owned = av.owned.has(tryCode);
+      const equipped = av.equip[tryIt.slot] === tryCode;
+      if (!owned) {
+        const can = purse.balance >= tryIt.cost;
+        html = `<button type="button" class="btn gold" data-avact="buy" ${can ? '' : 'disabled'}>` +
+          (can ? `🪙 ${tryIt.cost}코인으로 구매` : `코인 부족 (${purse.balance}/${tryIt.cost})`) + '</button>' +
+          '<button type="button" class="btn ghost" data-avact="reset">원래대로</button>';
+      } else if (!equipped) {
+        html = `<button type="button" class="btn gold" data-avact="equip">${esc(tryIt.name)} 입히기</button>` +
+          '<button type="button" class="btn ghost" data-avact="reset">원래대로</button>';
+      } else if (tryIt.slot === 'char') {
+        html = tryCode === 'bear'
+          ? '<span class="avhint">🐻 곰돌이는 기본으로 늘 입고 있어요</span>'
+          : '<button type="button" class="btn ghost" data-avact="unequip">🐻 기본 곰돌이로 돌아가기</button>';
+      } else {
+        html = `<button type="button" class="btn ghost" data-avact="unequip">${esc(tryIt.name)} 벗기기</button>`;
+      }
+    } else {
+      html = '<span class="avhint">아래 아이템을 눌러 미리 입혀 보세요</span>';
+    }
+    acts.innerHTML = html;
+  }
+
+  // 카테고리 + 아이템 그리드
+  $$('#avCats .avcat').forEach(b => b.classList.toggle('on', b.dataset.avcat === state.avCat));
+  const grid = $('#avGrid');
+  if (grid) {
+    const list = Object.keys(AVATAR_ITEMS).filter(c => AVATAR_ITEMS[c].cat === state.avCat);
+    grid.innerHTML = list.map(code => {
+      const it = AVATAR_ITEMS[code];
+      const owned = av.owned.has(code);
+      const on = av.equip[it.slot] === code;
+      const sel = state.avTry === code;
+      const tag = on ? '착용 중' : (owned ? '보유' : (it.cost === 0 ? '기본' : `🪙 ${it.cost}`));
+      const cls = ['avitem', on ? 'on' : '', owned ? 'owned' : 'locked', sel ? 'sel' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" data-avitem="${code}" aria-pressed="${on ? 'true' : 'false'}" title="${esc(it.desc)}">` +
+        `<span class="avthumb">${avItemSvg(code)}</span>` +
+        `<span class="avnm">${esc(it.name)}</span>` +
+        `<span class="avtag">${esc(tag)}</span>` +
+      '</button>';
+    }).join('');
+  }
+}
+
+async function avBuy(code){
+  const it = AVATAR_ITEMS[code];
+  if (!it || !state.me) return;
+  const purse = coinsOf(meMember());
+  if (purse.balance < it.cost) { toast(`코인이 부족해요 · 보유 ${purse.balance}코인`); return; }
+  const ask = `${it.emoji} ${it.name} ${it.cost}코인에 구매할까요?\n` +
+    `보유 ${purse.balance}코인 → ${purse.balance - it.cost}코인\n` +
+    '(한 번 사면 영구 소장 · 바로 착용돼요)';
+  if (!confirm(ask)) return;
+  try {
+    const res = await api('buy_avatar', { nickname: state.me.nickname, pin: state.pin, item_code: code });
+    if (!res || !res.ok) { toast((res && res.message) || '구매에 실패했어요'); loadSummary(false).then(renderAll); return; }
+    toast(res.message || '구매 완료!');
+    await loadSummary(false);
+    renderAll();
+    renderAvatarShop();
+  } catch (err) {
+    toast('연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+}
+
+async function avSaveEquip(next, msg){
+  if (!state.me) return;
+  try {
+    const res = await api('equip_avatar', {
+      nickname: state.me.nickname, pin: state.pin, equip: JSON.stringify(avNorm(next))
+    });
+    if (!res || !res.ok) { toast((res && res.message) || '저장에 실패했어요'); return; }
+    toast(msg || '갈아입혔어요!');
+    await loadSummary(false);
+    renderAll();
+    renderAvatarShop();
+  } catch (err) {
+    toast('연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+}
+
+(async function bindAvatar(){
+  const sec = document.getElementById('avCard');
+  if (!sec) return;
+  const cats = document.getElementById('avCats');
+  if (cats) cats.addEventListener('click', (e) => {
+    const b = e.target.closest('.avcat');
+    if (!b) return;
+    state.avCat = b.dataset.avcat || 'char';
+    renderAvatarShop();
+  });
+  sec.addEventListener('click', async (e) => {
+    const item = e.target.closest('[data-avitem]');
+    if (item) {
+      const code = item.dataset.avitem;
+      state.avTry = (state.avTry === code) ? '' : code;
+      renderAvatarShop();
+      return;
+    }
+    const act = e.target.closest('[data-avact]');
+    if (!act || act.disabled) return;
+    if (!state.me) { toast('먼저 ✍️ 체크 탭에서 로그인해 주세요'); switchTab('checkin'); return; }
+    const av = avMine();
+    const code = state.avTry;
+    const it = AVATAR_ITEMS[code];
+    const kind = act.dataset.avact;
+    if (kind === 'reset') { state.avTry = ''; renderAvatarShop(); return; }
+    if (!it) return;
+    if (kind === 'buy') { await avBuy(code); return; }
+    const next = Object.assign({}, av.equip);
+    if (kind === 'equip') {
+      next[it.slot] = code;
+      await avSaveEquip(next, `${it.emoji} ${it.name} 입었어요!`);
+    } else if (kind === 'unequip') {
+      if (it.slot === 'char') { next.char = 'bear'; await avSaveEquip(next, '🐻 기본 곰돌이로 돌아왔어요'); }
+      else { next[it.slot] = ''; await avSaveEquip(next, `${it.emoji} ${it.name} 벗었어요`); }
+    }
+  });
+})();
 
 (function bindShop(){
   const tab = document.getElementById('tab-shop');
