@@ -1212,14 +1212,14 @@
       </div>
       <div class="hero-ctas">
         <button type="button" class="hero-cta gold" id="btnHeroCheck">✍️ 오늘 글 바로 체크</button>
-        <button type="button" class="hero-cta ghost" id="btnHeroFb">💌 피드백 쓰고 +1코인</button>
+        <button type="button" class="hero-cta ghost" id="btnHeroFb">💌 피드백 쓰고 +2코인</button>
       </div>
     </section>
 
     <!-- ② 오늘의 피드백 -->
     <section class="fb-card" id="feedbackPanel" aria-labelledby="feedbackTitle">
       <div class="fb-head">
-        <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">댓글 시 +1코인</em></h2>
+        <h2 id="feedbackTitle">💌 오늘의 피드백 <em class="fb-badge" id="fbRoundBadge">댓글 시 +2코인</em></h2>
         <span class="fb-side" id="fbDateLbl">대상자 확인 중…</span>
       </div>
       <div class="fb-people" id="fbDuties">
@@ -1294,7 +1294,7 @@
         </div>
         <div class="tpodium" id="feedbackRanks" aria-live="polite"></div>
         <p class="gridnote" style="text-align:center;border:0;padding:7px 0 0">
-          익명 피드백 1대상 = 🪙 1코인 · 누적 상위 3명에게 💖
+          익명 피드백 1대상 = 🪙 2코인 · 누적 상위 3명에게 💖
         </p>
       </div>
 
@@ -1598,7 +1598,7 @@
           <span>잔여 <b id="shopLeft">0</b></span>
           <span>💖 내 피드백 <b id="shopFbCount">0</b>건</span>
         </div>
-        <p class="shop-note">포스팅 1편 = 🪙 1코인 · 익명 피드백 1대상 = 🪙 1코인 · 이번 달 기록으로 쌓여요</p>
+        <p class="shop-note">일반 포스팅 1편 = 🪙 1코인 · CPA 1편 = 🪙 2코인 · 익명 피드백 1대상 = 🪙 2코인 (12/15부터 적용)</p>
       </div>
       <!-- 🎄 내 캐릭터 & 옷장 (옷장 모달 열기) -->
       <div class="card av-entry" id="avEntry">
@@ -1636,13 +1636,13 @@
   <div class="ver-backdrop" data-ver-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="verTitle">
     <button type="button" class="ver-x" data-ver-close aria-label="닫기">×</button>
-    <div class="ver-top">🎄 12월 스터디 업데이트 · v9.0</div>
-    <h2 id="verTitle">내 캐릭터가 생겼어요!</h2>
-    <p class="ver-sub">모은 코인으로 꾸미고, 건의함에 보내주신 두 가지도 같이 반영했어요.</p>
+    <div class="ver-top">🪙 12월 스터디 공지 · v9.1</div>
+    <h2 id="verTitle">CPA · 피드백 코인이 2배로 올랐어요!</h2>
+    <p class="ver-sub">오늘(12/15)부터 적용돼요. 모은 코인으로 크리스마스 옷장도 꾸미고 사탕뽑기도 돌려 보세요!</p>
     <ul class="ver-list">
-      <li><span class="vi">🎄</span><span><b>내 캐릭터 &amp; 크리스마스 옷장 오픈!</b> — 상단 오른쪽 <b>내 캐릭터</b>를 누르면 모은 코인으로 캐릭터·크리스마스 옷·소품을 바로 사고 꾸밀 수 있어요. 꾸민 모습은 <b>시상대·출석부·내 대시보드</b>에도 짠! 하고 나와요.</span></li>
-      <li><span class="vi">📮</span><span><b>건의함 반영 ① 중복 링크 저장 방지</b> — 이미 넣었던 포스팅 링크는 다른 날짜에 또 저장되지 않아요. (m.blog 처럼 모양만 다른 주소도 같은 글로 알아봐요)</span></li>
-      <li><span class="vi">📮</span><span><b>건의함 반영 ② 피드백 순서 미루기</b> — <b>이번 1차례만 미루기</b>와 <b>한 바퀴 뒤로 미루기</b> 중에 골라서 미룰 수 있고, 미룬 뒤에는 <b>실제 다음 차례</b>가 정확히 표시돼요.</span></li>
+      <li><span class="vi">🪙</span><span><b>CPA 포스팅 1편 = 2코인</b> — 12/15(화) 이후 작성·체크한 CPA 글부터 편당 2코인씩 적립돼요. (홈피드·검색형은 기존처럼 1코인)</span></li>
+      <li><span class="vi">💌</span><span><b>오늘의 피드백 1대상 = 2코인</b> — 오늘(12/15)부터 남기는 익명 피드백도 대상당 2코인씩 드려요!</span></li>
+      <li><span class="vi">🎄</span><span><b>모은 코인 사용처</b> — 상점에서 트리 방어권(20코인)·사탕뽑기(3코인)·내 캐릭터 크리스마스 옷장을 바로 이용할 수 있어요.</span></li>
     </ul>
     <button type="button" class="btn gold full" id="btnVerClose">확인했어요!</button>
   </div>
@@ -1679,7 +1679,7 @@
     </div>
     <div class="avcoinrow">
       <span class="avcoin" id="avCoin">🪙 0코인</span>
-      <span class="avcoin-hint">포스팅 1편 = 1코인</span>
+      <span class="avcoin-hint">포스팅 1~2코인 · 피드백 2코인</span>
     </div>
     <div class="avstage" id="avStage">
       <span class="avstage-badge" id="avStageBadge">✨ 2026 크리스마스 에디션</span>
@@ -1761,7 +1761,7 @@ const COMBO_CLS = {
 const WEEK_KO = ['일','월','화','수','목','금','토'];
 
 /* 🎄 새 버전 안내 팝업용 */
-const APP_VERSION = 'v9.0';
+const APP_VERSION = 'v9.1';
 const SEEN_VERSION_KEY = 'study_seen_version';
 const FIRE_STREAK_DAYS = 5;
 
@@ -2269,7 +2269,7 @@ function feedbackRankRows(){
     .sort((a, b) => (b.count - a.count) || (b.coins - a.coins) || String(a.nickname).localeCompare(String(b.nickname)));
 }
 
-/* 🪙 내 코인 — 총 적립 = 전체 글 수 + 유효 익명 피드백, 사용 = 상점 주문 합계 */
+/* 🪙 내 코인 — 총 적립 = 전체 글 수(+12/15부터 CPA 편당 보너스) + 유효 익명 피드백, 사용 = 상점 주문 합계 */
 function coinsOf(member){
   if (!member) return { earned: 0, spent: 0, balance: 0 };
   const base = (Number(member.total) || 0) + (Number(member.feedback_coins) || 0);
@@ -2683,7 +2683,7 @@ function demoApi(action, p){
       return resolve({ ok:true, action:'add_feedback_comment', id, date:fb.date, slot,
         target_nickname: targetSlot.nickname, comment,
         feedback_count: st.count, feedback_coins: st.coins, feedback_round_done: st.roundDone,
-        message:'익명 피드백을 남겼어요! 익명 피드백 1대상 = +1코인' });
+        message:'익명 피드백을 남겼어요! 익명 피드백 1대상 = +2코인' });
     }
     if (action === 'buy_item') {
       if (!DEMO_DAYS) DEMO_DAYS = demoSeedRows();
@@ -3859,7 +3859,7 @@ function renderFeedback(unavailable = false){
   const formEl = $('#fbForm');
   if (!dutiesEl) return;
 
-  if (badgeEl) badgeEl.textContent = '댓글 시 +1코인';
+  if (badgeEl) badgeEl.textContent = '댓글 시 +2코인';
 
   if (!state.summary) {
     if (unavailable) dutiesEl.innerHTML = '<div class="fb-empty">오늘 피드백 대상자를 불러오지 못했어요.</div>';
@@ -3949,7 +3949,7 @@ function renderFeedback(unavailable = false){
       : `<div class="fb-cmt-empty">아직 달린 익명 피드백이 없어요. 첫 피드백을 남겨 보세요!</div>`;
     const cmtFormHtml = state.me
       ? `<div class="fb-cmt-form" data-slot="${s.slot}">
-          <textarea class="fb-cmt-input" placeholder="좋았던 점, 아쉬운 점을 익명으로 남겨 주세요 (닉네임 비공개 · 1대상 = +1코인)"></textarea>
+          <textarea class="fb-cmt-input" placeholder="좋았던 점, 아쉬운 점을 익명으로 남겨 주세요 (닉네임 비공개 · 1대상 = +2코인)"></textarea>
           <button type="button" class="fb-cmt-btn" data-slot="${s.slot}">익명 등록</button>
         </div>`
       : `<div class="fb-cmt-login">
