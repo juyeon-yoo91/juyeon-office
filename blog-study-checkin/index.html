@@ -382,7 +382,7 @@
   .toast{
     position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(14px);
     background:#33302a; color:#fffaf0; font-size:13px; font-weight:700; padding:11px 18px; border-radius:999px;
-    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:99; max-width:88vw; text-align:center;
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:9999; max-width:88vw; text-align:center;
   }
   .toast.on{opacity:1; transform:translateX(-50%) translateY(0);}
 
@@ -4569,22 +4569,42 @@ function renderAvatarShop(){
 
 async function avBuy(code){
   const it = AVATAR_ITEMS[code];
-  if (!it || !state.me) return;
+  if (!it || !state.me || state.avBusy) return;
   const purse = coinsOf(meMember());
   if (purse.balance < it.cost) { toast(`코인이 부족해요 · 보유 ${purse.balance}코인`); return; }
   const ask = `${it.emoji} ${it.name} ${it.cost}코인에 구매할까요?\n` +
     `보유 ${purse.balance}코인 → ${purse.balance - it.cost}코인\n` +
     '(한 번 사면 영구 소장 · 바로 착용돼요)';
   if (!confirm(ask)) return;
+  state.avBusy = true;
+  const buyBtn = document.querySelector('#avActs [data-avact="buy"]');
+  if (buyBtn) { buyBtn.disabled = true; buyBtn.textContent = '구매 중...'; }
   try {
     const res = await api('buy_avatar', { nickname: state.me.nickname, pin: state.pin, item_code: code });
-    if (!res || !res.ok) { toast((res && res.message) || '구매에 실패했어요'); loadSummary(false).then(renderAll); return; }
-    toast(res.message || '구매 완료!');
-    await loadSummary(false);
+    if (!res || !res.ok) {
+      toast((res && res.message) || '구매에 실패했어요');
+      await loadSummary(false).catch(()=>{});
+      renderAll();
+      renderAvatarShop();
+      return;
+    }
+    state.avTry = '';
+    const me = meMember();
+    if (me) {
+      if (res.avatar) me.avatar = res.avatar;
+      if (res.coins_earned != null) me.coins_earned = res.coins_earned;
+      if (res.coins_spent != null) me.coins_spent = res.coins_spent;
+      if (res.coins_balance != null) me.coins_balance = res.coins_balance;
+    }
     renderAll();
     renderAvatarShop();
+    toast(res.message || '구매 완료!');
+    loadSummary(false).then(() => { renderAll(); renderAvatarShop(); }).catch(()=>{});
   } catch (err) {
     toast('연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.');
+    renderAvatarShop();
+  } finally {
+    state.avBusy = false;
   }
 }
 
