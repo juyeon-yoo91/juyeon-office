@@ -690,10 +690,12 @@
                      radial-gradient(circle,rgba(255,255,255,.45) 1px,transparent 1px);
     background-size:34px 34px,21px 21px; background-position:0 0,10px 13px}
   .avstage.snow::before{animation:avSnow 8s linear infinite}
-  .avstage.bg_fireplace{background:linear-gradient(180deg,#8a5a3a,#3a2317)}
-  .avstage.bg_cafe{background:linear-gradient(180deg,#7d5b43,#3b2a1e)}
-  .avstage.bg_aurora{background:linear-gradient(180deg,#3b2f6e,#122040)}
-  .avstage.bg_fireplace::before{opacity:.5}
+  .avstage.bg_fireplace{background:radial-gradient(circle at 26% 82%, #ffbe6a 0%, #c07537 26%, #6d4227 62%, #372114 100%)}
+  .avstage.bg_cafe{background:radial-gradient(circle at 82% 18%, #ffe3b0 0%, #a9784f 30%, #6a4a31 68%, #33231a 100%)}
+  .avstage.bg_aurora{background:radial-gradient(circle at 50% 12%, #6ad6ae 0%, #3f4f8c 34%, #23305a 66%, #101a33 100%)}
+  .avstage.bg_fireplace::before{opacity:.16}
+  .avstage.bg_cafe::before{opacity:.14}
+  .avstage.bg_aurora::before{opacity:.4}
   .ver-cta-row{display:flex; gap:8px; margin-top:9px}
   .ver-cta-row .btn{flex:1; margin:0}
   @keyframes avSnow{from{background-position:0 0,10px 13px}to{background-position:0 34px,-11px 34px}}
