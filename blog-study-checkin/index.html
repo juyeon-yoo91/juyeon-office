@@ -1511,7 +1511,7 @@
         <div class="scroll" id="gridScroll"></div>
         <div class="legend">
           <div class="lgrow">
-            <span class="lg"><span class="dot v3 c-all" data-mark="3"></span>3개 다</span>
+            <span class="lg"><span class="dot v3 c-all" data-mark="3"></span>CPA 포함 3편</span>
             <span class="lg"><span class="dot v3 c-shield" data-mark="3"></span>방어 트리(상점 20코인)</span>
             <span class="lg"><span class="fire">🔥</span>5일 연속 트리</span>
             <span class="lg"><span class="dot v1 c-cpa">C</span>CPA</span>
@@ -2096,9 +2096,25 @@ function parseTypes(v){
   return TYPES.filter(t => found.indexOf(t) >= 0);
 }
 function typesOfDay(member, date){ return member && member.days && member.days[date] ? parseTypes(member.days[date]) : []; }
+/* 🎄 트리 완성 기준(12/14 변경): CPA 1편 이상 포함 + 그날 총 3편 이상
+   - 예전엔 CPA·홈피드·검색형 세 종류를 다 채워야 트리였는데, 이제 CPA 1편만 들어가면 나머지는 아무 종류나 3편이면 돼요. */
+function postCountOf(member, date){
+  const dp = member && member.day_posts ? member.day_posts[date] : null;
+  return (typeof dp === 'number' && dp >= 0) ? dp : typesOfDay(member, date).length;
+}
+function hasCpaOf(member, date){ return typesOfDay(member, date).indexOf('CPA') >= 0; }
+function isTreeDay(member, date, shieldedDates){
+  if (shieldedDates && shieldedDates.has(date)) return true;
+  return hasCpaOf(member, date) && postCountOf(member, date) >= 3;
+}
+/* 종류 배열·편수로 바로 판정 (그날 저장 상태·체크 미리보기용) */
+function isTreeMarks(types, count){
+  const arr = types || [];
+  return arr.indexOf('CPA') >= 0 && (Number(count) || 0) >= 3;
+}
 function comboLabel(types){ return (types || []).join(' + '); }
 function comboCls(types){ return COMBO_CLS[(types||[]).join('+')] || 'c-cpa'; }
-/* 칸 안에 바로 보이는 글자표: C(CPA) · 홈(홈피드) · 검(검색형) — 두 개면 붙여서 C홈 · 세 개면 🎄 */
+/* 칸 안에 바로 보이는 글자표: C(CPA) · 홈(홈피드) · 검(검색형) — 두 개면 붙여서 C홈 · 트리 완성(CPA 포함 3편)이면 🎄 */
 const SHORT_LABEL = {CPA:'C', '홈피드':'홈', '검색형':'검'};
 function cellLabel(types){
   return (types || []).slice()
@@ -2140,8 +2156,7 @@ function computeTreeShields(member, study){
   for (let d = 1; d <= daysTotal && left > 0; d++) {
     const date = `${month}-${pad2(d)}`;
     if (date < start || date >= today || date > end) continue;
-    const arr = typesOfDay(member, date);
-    if (arr.length < 3) {
+    if (!isTreeDay(member, date)) {
       shieldedDates.add(date);
       left--;
     }
@@ -2149,7 +2164,7 @@ function computeTreeShields(member, study){
   return { earned, used: shieldedDates.size, left, shieldedDates };
 }
 
-/* 🔥 최고 연속 트리 일수 — 3개 다 또는 방어 트리(🎄🛡️)를 하루 단위로 이어 센다 */
+/* 🔥 최고 연속 트리 일수 — 트리 완성(CPA 포함 3편) 또는 방어 트리(🎄🛡️)를 하루 단위로 이어 센다 */
 function computeTreeStreak(member, study){
   const out = { streak: 0, best: 0, hasFire: false, fireFrom: '', fireTo: '' };
   if (!member || !study) return out;
@@ -2166,8 +2181,7 @@ function computeTreeStreak(member, study){
     const date = `${month}-${pad2(d)}`;
     if (date < start) continue;
     if (date > lastDay) break;
-    const arr = typesOfDay(member, date);
-    const tree = arr.length >= 3 || shielded.has(date);
+    const tree = isTreeDay(member, date, shielded);
     if (tree) {
       if (cur === 0) curStart = date;
       cur++;
@@ -3052,9 +3066,11 @@ function syncBookFromMe(){
 }
 
 /* --- 🎄 히어로 카드: 3단계 트리 게이지 · 5일 불꽃 · 오늘 미션 --- */
-function treeGaugeSvg(count){
+function treeGaugeSvg(count, done){
   const n = Math.max(0, Math.min(3, Number(count) || 0));
-  const lit = [n >= 1, n >= 2, n >= 3];
+  /* 3단째와 별은 CPA 포함 3편으로 '진짜 완성'일 때만 켠다 */
+  const full = done === undefined ? true : !!done;
+  const lit = [n >= 1, n >= 2, n >= 3 && full];
   const G = ['#2b7f57', '#2f8f63', '#3aa171'];
   const DARK = '#16443a';
   const tier = (pts, on, fill) => `<polygon points="${pts}" fill="${on ? fill : DARK}" stroke="${on ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.10)'}" stroke-width="1.2" stroke-linejoin="round"/>`;
@@ -3084,9 +3100,7 @@ function treeGaugeSvg(count){
 function heroPostCount(){
   const mine = meMember();
   if (!mine) return 0;
-  const date = dailyDate();
-  const dp = mine.day_posts ? mine.day_posts[date] : null;
-  return (typeof dp === 'number' && dp >= 0) ? dp : (typesOfDay(mine, date).length ? 1 : 0);
+  return postCountOf(mine, dailyDate());
 }
 
 /* 🎄 내 캐릭터 — 대시보드 히어로·체크 탭 프로필에 내가 꾸민 캐릭터(얼굴) */
@@ -3119,6 +3133,8 @@ function renderHero(){
   const mine = meMember();
   const date = dailyDate();
   const count = heroPostCount();
+  const cpaToday = hasCpaOf(mine, date);
+  const treeDone = isTreeDay(mine, date);
   renderMyAvatar();
 
   const badge = $('#heroBadge');
@@ -3146,17 +3162,21 @@ function renderHero(){
   if (line) {
     if (!mine || count === 0) {
       line.innerHTML = '<b class="hero-big">오늘 첫 글 시작해 볼까요?</b>';
-    } else if (count < 3) {
-      line.innerHTML = `<span class="hero-pre">트리 별 켜기까지</span><b class="hero-big">딱 ${3 - count}편 남았어요!</b>`;
-    } else {
+    } else if (treeDone) {
       line.innerHTML = '<b class="hero-big">오늘 크리스마스 트리 완성! ✨</b>';
+    } else if (!cpaToday) {
+      line.innerHTML = count >= 2
+        ? `<span class="hero-pre">지금 ${count}편 · CPA 1편만 더</span><b class="hero-big">CPA 올리면 트리 완성! 🎄</b>`
+        : `<span class="hero-pre">지금 ${count}편 · CPA가 꼭 들어가요</span><b class="hero-big">CPA 포함 3편이면 트리!</b>`;
+    } else {
+      line.innerHTML = `<span class="hero-pre">트리 별 켜기까지</span><b class="hero-big">딱 ${3 - count}편 남았어요!</b>`;
     }
   }
 
   const proof = $('#heroProof');
   if (proof) {
     const members = (state.summary && state.summary.members) || [];
-    const done = members.filter(m => typesOfDay(m, date).length >= 3).length;
+    const done = members.filter(m => isTreeDay(m, date)).length;
     proof.innerHTML = done > 0
       ? `오늘 이미 <b>${done}명</b>이 트리를 완성했어요`
       : '오늘 아직 트리를 완성한 사람이 없어요 · <b>내가 첫 번째!</b>';
@@ -3177,11 +3197,12 @@ function renderHero(){
   }
 
   const tree = $('#treeGauge');
-  if (tree) tree.innerHTML = treeGaugeSvg(count);
+  if (tree) tree.innerHTML = treeGaugeSvg(count, treeDone);
   const tl = $('#treeLbl');
   if (tl) {
-    tl.textContent = count >= 3 ? '트리 완성! 🎄' : `${count} / 3편 완료`;
-    tl.classList.toggle('done', count >= 3);
+    tl.textContent = treeDone ? '트리 완성! 🎄'
+      : (count >= 3 ? 'CPA 1편만 더!' : `${count} / 3편`);
+    tl.classList.toggle('done', treeDone);
   }
 }
 
@@ -3262,7 +3283,8 @@ function renderCheckin(){
     if (d < start || d > end) continue;
     const future = d > today;
     const arr = typesOfDay(mine, d);
-    const mark = myShield.shieldedDates.has(d) ? '🎄🛡️' : (arr.length ? markText(arr) : '');
+    const mark = myShield.shieldedDates.has(d) ? '🎄🛡️'
+      : (isTreeDay(mine, d) ? '🎄' : (arr.length ? cellLabel(arr) : ''));
     html += `<button class="chip ${d === state.date ? 'on' : ''}" data-date="${d}" ${future?'disabled':''}>${fmtMDW(d)} ${mark}</button>`;
   }
   chips.innerHTML = html;
@@ -3283,10 +3305,15 @@ function renderCheckin(){
   renderItems(items, future);
 
   if (saved.length) {
+    const dayTotal = Number(day.total) || 0;
+    const treeOn = isTreeMarks(saved, dayTotal);
+    const treeHint = treeOn ? ' · 🎄 트리 완성!'
+      : (saved.indexOf('CPA') < 0 ? ' · CPA 1편 넣으면 트리!'
+      : (dayTotal < 3 ? ` · ${3 - dayTotal}편 더!` : ''));
     box.className = 'statusBox hit';
-    box.innerHTML = `<span class="big dot ${cellV(saved)} ${comboCls(saved)}">${markHtml(saved)}</span>
+    box.innerHTML = `<span class="big dot ${treeOn ? 'v3 c-all' : cellV(saved) + ' ' + comboCls(saved)}">${treeOn ? MARK_SVG[3] : esc(cellLabel(saved))}</span>
       <span class="txt">${fmtMDW(state.date)} 체크 완료 · <b style="color:var(--cpa)">${esc(comboLabel(saved))}</b>
-      <small>${items.length}건 제출 · 합쳐 ${day.total}편${saved.length===3?' · 🎄 3개 다!':''}</small></span>`;
+      <small>${items.length}건 제출 · 합쳐 ${dayTotal}편${treeHint}</small></span>`;
     btnCheck.textContent = '＋ 포스팅 추가 저장';
     btnCheck.disabled = future;
     btnUn.hidden = false;
@@ -3312,9 +3339,14 @@ function renderCheckin(){
   });
   const pv = $('#previewMark');
   if (pv) {
-    if (picked.length) {
-      pv.className = 'pv dot ' + cellV(picked) + ' ' + comboCls(picked);
-      pv.innerHTML = markHtml(picked);
+    /* 그날 이미 저장된 것 + 지금 고른 것까지 합쳐서 트리가 되는지 보여준다 */
+    const dayTypes = day.types || [];
+    const pvTypes = TYPES.filter(t => dayTypes.indexOf(t) >= 0 || picked.indexOf(t) >= 0);
+    const pvTotal = (Number(day.total) || 0) + pickedTotal();
+    if (pvTypes.length) {
+      const pvTree = isTreeMarks(pvTypes, pvTotal);
+      pv.className = 'pv dot ' + (pvTree ? 'v3 c-all' : cellV(pvTypes) + ' ' + comboCls(pvTypes));
+      pv.innerHTML = pvTree ? MARK_SVG[3] : esc(cellLabel(pvTypes));
     } else {
       pv.className = 'pv';
       pv.textContent = '✓';
@@ -3429,9 +3461,13 @@ function renderBoard(){
         const orig = arr.length ? ` (기존: ${comboLabel(arr)})` : '';
         const tip = `${fmtMDW(date)} 🛡️ 트리 방어권으로 트리 복구!${orig}`;
         body += `<td class="day"><span class="dot v3 c-shield" title="${esc(tip)}">${MARK_SVG[3]}</span></td>`;
+      } else if (isTreeDay(m, date)) {
+        const cnt = postCountOf(m, date);
+        const tip = `${fmtMDW(date)} 🎄 트리 완성! (CPA 포함 ${cnt}편)`;
+        body += `<td class="day"><span class="dot v3 c-all" title="${esc(tip)}">${MARK_SVG[3]}</span></td>`;
       } else if (arr.length) {
-        const tip = `${fmtMDW(date)} ${comboLabel(arr)}`;
-        body += `<td class="day"><span class="dot ${cellV(arr)} ${comboCls(arr)}" title="${esc(tip)}">${markHtml(arr)}</span></td>`;
+        const tip = `${fmtMDW(date)} ${comboLabel(arr)} · ${postCountOf(m, date)}편 (CPA 1편 포함 3편이면 트리)`;
+        body += `<td class="day"><span class="dot ${cellV(arr)} ${comboCls(arr)}" title="${esc(tip)}">${esc(cellLabel(arr))}</span></td>`;
       } else {
         body += `<td class="day ${future?'future':''}"></td>`;
       }
@@ -3445,7 +3481,7 @@ function renderBoard(){
   $('#boardSide').textContent = `${members.length}명`;
   const elapsed = s.study.daysElapsed;
   $('#boardNote').innerHTML = elapsed > 0
-    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · 🛍️ 상점에서 <b>20코인</b>으로 산 트리 방어권만큼 못 채운 날 앞날짜부터 🎄🛡️ 방어 · 🔥 5일 연속 트리`
+    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · 🎄 <b>CPA 1편 포함 총 3편</b>이면 트리 완성 · 🛍️ 상점에서 <b>20코인</b>으로 산 트리 방어권만큼 못 채운 날 앞날짜부터 🎄🛡️ 방어 · 🔥 5일 연속 트리`
     : `${fmtMD(start)} 시작 전이에요 · 12월 1일부터 체크할 수 있어요 · 칸 글자 <b>C</b> CPA · <b>홈</b> 홈피드 · <b>검</b> 검색형`;
 
   if (sc && !sc.dataset.scrolledToday) {
