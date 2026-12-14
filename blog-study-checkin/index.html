@@ -701,6 +701,10 @@
   @keyframes avSnow{from{background-position:0 0,10px 13px}to{background-position:0 34px,-11px 34px}}
   @media (prefers-reduced-motion: reduce){ .avstage.snow::before{animation:none} }
   .avstage > *{position:relative; z-index:1}
+  .avstage > .avstage-bg, .myavatar > .avstage-bg{
+    position:absolute; inset:0; width:100%; height:100%;
+    z-index:0; pointer-events:none; border-radius:inherit
+  }
   .avstage-badge{display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:-0.02em;
     background:rgba(255,255,255,.16); border-radius:999px; padding:3px 9px}
   .avbig{width:140px; margin:4px auto 1px}
@@ -1864,11 +1868,12 @@ function avOfMember(m) {
   const av = (m && m.avatar) || {};
   return { owned: avOwnedSet(av.owned), equip: avNorm(av.equip) };
 }
-function avSnowBg(uid) {
+function avSnowBg(uid, wide) {
+  const x0 = wide ? -30 : 0, w0 = wide ? 140 : 80, rx0 = wide ? 0 : 12;
   return `<defs><linearGradient id="${uid}sky" x1="0" y1="0" x2="0" y2="1">` +
       `<stop offset="0" stop-color="#2f3950"/><stop offset=".62" stop-color="#4a5878"/><stop offset="1" stop-color="#7b88a5"/>` +
     `</linearGradient></defs>` +
-    `<rect x="0" y="0" width="80" height="90" rx="12" fill="url(#${uid}sky)"/>` +
+    `<rect x="${x0}" y="0" width="${w0}" height="90" rx="${rx0}" fill="url(#${uid}sky)"/>` +
     `<circle cx="63" cy="17" r="6.5" fill="#fdf3d0" opacity=".9"/>` +
     `<g fill="#ffffff">` +
       `<circle cx="12" cy="12" r="1.5" opacity=".85"/><circle cx="26" cy="8" r="1.1" opacity=".6"/>` +
@@ -1877,22 +1882,24 @@ function avSnowBg(uid) {
       `<circle cx="70" cy="40" r="1.4" opacity=".7"/><circle cx="63" cy="56" r="1" opacity=".5"/>` +
       `<circle cx="20" cy="58" r="1.2" opacity=".55"/><circle cx="33" cy="35" r=".9" opacity=".45"/>` +
       `<circle cx="70" cy="8" r="1" opacity=".6"/><circle cx="5" cy="68" r="1" opacity=".4"/>` +
+      (wide ? `<circle cx="-8" cy="18" r="1.3" opacity=".65"/><circle cx="88" cy="22" r="1.2" opacity=".6"/><circle cx="-10" cy="52" r="1.1" opacity=".5"/><circle cx="90" cy="54" r="1.3" opacity=".55"/>` : '') +
     `</g>` +
-    `<ellipse cx="40" cy="86" rx="36" ry="8" fill="#eef3fa" opacity=".5"/>`;
+    `<ellipse cx="40" cy="86" rx="${wide ? 68 : 36}" ry="8" fill="#eef3fa" opacity=".5"/>`;
 }
-function avBg(code, uid) {
+function avBg(code, uid, wide) {
   if (!code) return '';
-  if (code === 'bg_snow') return avSnowBg(uid);
+  if (code === 'bg_snow') return avSnowBg(uid, wide);
+  const x0 = wide ? -30 : 0, w0 = wide ? 140 : 80, rx0 = wide ? 0 : 12;
   if (code === 'bg_fireplace') {
     return `<defs>` +
         `<linearGradient id="${uid}wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a20"/><stop offset="1" stop-color="#6b4630"/></linearGradient>` +
         `<radialGradient id="${uid}fire" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset=".55" stop-color="#f0952f" stop-opacity=".4"/><stop offset="1" stop-color="#e0762f" stop-opacity="0"/></radialGradient>` +
       `</defs>` +
-      `<rect x="0" y="0" width="80" height="90" rx="12" fill="url(#${uid}wall)"/>` +
-      `<rect x="0" y="0" width="80" height="9" fill="#241812" opacity=".45"/>` +
-      `<rect x="0" y="74" width="80" height="16" fill="#8a5c3c" opacity=".55"/>` +
-      `<path d="M2 12 q18 8 36 0 q18 -8 36 0" stroke="#4a3423" stroke-width=".8" fill="none" opacity=".8"/>` +
-      `<g fill="#ffe9a8"><circle cx="10" cy="15" r="1.3"/><circle cx="22" cy="17.6" r="1.2"/><circle cx="34" cy="17" r="1.2"/><circle cx="46" cy="13.4" r="1.2"/><circle cx="58" cy="13.6" r="1.2"/><circle cx="70" cy="15.6" r="1.3"/></g>` +
+      `<rect x="${x0}" y="0" width="${w0}" height="90" rx="${rx0}" fill="url(#${uid}wall)"/>` +
+      `<rect x="${x0}" y="0" width="${w0}" height="9" fill="#241812" opacity=".45"/>` +
+      `<rect x="${x0}" y="74" width="${w0}" height="16" fill="#8a5c3c" opacity=".55"/>` +
+      `<path d="M${wide ? -20 : 2} 12 q18 8 36 0 q18 -8 36 0 q18 8 36 0" stroke="#4a3423" stroke-width=".8" fill="none" opacity=".8"/>` +
+      `<g fill="#ffe9a8"><circle cx="10" cy="15" r="1.3"/><circle cx="22" cy="17.6" r="1.2"/><circle cx="34" cy="17" r="1.2"/><circle cx="46" cy="13.4" r="1.2"/><circle cx="58" cy="13.6" r="1.2"/><circle cx="70" cy="15.6" r="1.3"/>${wide ? '<circle cx="-6" cy="16" r="1.2"/><circle cx="86" cy="16.5" r="1.2"/>' : ''}</g>` +
       `<rect x="1" y="46" width="20" height="32" rx="2.5" fill="#4a3423"/>` +
       `<rect x="4" y="52" width="14" height="26" rx="2" fill="#241812"/>` +
       `<rect x="-2" y="42" width="24" height="4.4" fill="#c19565"/>` +
@@ -1916,7 +1923,7 @@ function avBg(code, uid) {
         `<linearGradient id="${uid}cafe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8ebd8"/><stop offset="1" stop-color="#ddc3a4"/></linearGradient>` +
         `<linearGradient id="${uid}win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbde3"/><stop offset="1" stop-color="#dcf0ff"/></linearGradient>` +
       `</defs>` +
-      `<rect x="0" y="0" width="80" height="90" rx="12" fill="url(#${uid}cafe)"/>` +
+      `<rect x="${x0}" y="0" width="${w0}" height="90" rx="${rx0}" fill="url(#${uid}cafe)"/>` +
       `<rect x="49" y="6" width="29" height="30" rx="3" fill="url(#${uid}win)"/>` +
       `<path d="M49 27 q7 -5 14 -1 q8 4 15 -2 v11 h-29 Z" fill="#eef6ff" opacity=".92"/>` +
       `<g fill="#ffffff" opacity=".9"><circle cx="55" cy="12" r="1.1"/><circle cx="64" cy="10" r=".9"/><circle cx="71" cy="14" r="1.2"/><circle cx="60" cy="20" r=".8"/><circle cx="73" cy="23" r="1"/></g>` +
@@ -1926,8 +1933,8 @@ function avBg(code, uid) {
       `<path d="M18 0 v6" stroke="#8a6242" stroke-width="1.1"/>` +
       `<path d="M14.4 6 h7.2 l1.5 4 h-10.2 Z" fill="#c2884f"/>` +
       `<circle cx="18" cy="11.4" r="1.4" fill="#ffe9a8"/>` +
-      `<rect x="0" y="74" width="80" height="16" fill="#c2884f"/>` +
-      `<rect x="0" y="74" width="80" height="2.2" fill="#a9713c"/>` +
+      `<rect x="${x0}" y="74" width="${w0}" height="16" fill="#c2884f"/>` +
+      `<rect x="${x0}" y="74" width="${w0}" height="2.2" fill="#a9713c"/>` +
       `<rect x="7" y="62.6" width="11" height="11.4" rx="2" fill="#fdf8ef" stroke="#c9ab84" stroke-width=".9"/>` +
       `<path d="M18 65.4 q4 1.6 0 4.6" stroke="#c9ab84" stroke-width="1.2" fill="none"/>` +
       `<path d="M10.4 59.6 q-1.4 -2 .6 -3.4 M13.8 59.2 q-1.4 -2 .6 -3.4" stroke="#d9c9b4" stroke-width="1" fill="none" stroke-linecap="round"/>` +
@@ -1943,20 +1950,28 @@ function avBg(code, uid) {
         `<linearGradient id="${uid}aur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6be0b6" stop-opacity="0"/><stop offset=".5" stop-color="#6be0b6" stop-opacity=".9"/><stop offset="1" stop-color="#8fd0ff" stop-opacity="0"/></linearGradient>` +
         `<linearGradient id="${uid}aur2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2a4ff" stop-opacity="0"/><stop offset=".5" stop-color="#b78bff" stop-opacity=".75"/><stop offset="1" stop-color="#8fd0ff" stop-opacity="0"/></linearGradient>` +
       `</defs>` +
-      `<rect x="0" y="0" width="80" height="90" rx="12" fill="url(#${uid}nsky)"/>` +
-      `<g fill="#ffffff"><circle cx="12" cy="9" r="1.2" opacity=".9"/><circle cx="27" cy="6" r=".9" opacity=".7"/><circle cx="44" cy="7" r="1.1" opacity=".8"/><circle cx="58" cy="5" r=".8" opacity=".6"/><circle cx="20" cy="20" r=".8" opacity=".5"/><circle cx="52" cy="18" r=".9" opacity=".55"/><circle cx="6" cy="30" r=".7" opacity=".45"/><circle cx="75" cy="30" r=".9" opacity=".5"/></g>` +
+      `<rect x="${x0}" y="0" width="${w0}" height="90" rx="${rx0}" fill="url(#${uid}nsky)"/>` +
+      `<g fill="#ffffff"><circle cx="12" cy="9" r="1.2" opacity=".9"/><circle cx="27" cy="6" r=".9" opacity=".7"/><circle cx="44" cy="7" r="1.1" opacity=".8"/><circle cx="58" cy="5" r=".8" opacity=".6"/><circle cx="20" cy="20" r=".8" opacity=".5"/><circle cx="52" cy="18" r=".9" opacity=".55"/><circle cx="6" cy="30" r=".7" opacity=".45"/><circle cx="75" cy="30" r=".9" opacity=".5"/>${wide ? '<circle cx="-8" cy="14" r="1.1" opacity=".7"/><circle cx="88" cy="16" r="1" opacity=".65"/>' : ''}</g>` +
       `<circle cx="67" cy="13" r="4.6" fill="#fdf3d0" opacity=".85"/>` +
-      `<path d="M-6 24 q18 -12 36 -5 q18 7 36 -3 q12 -6 26 2" stroke="#4fd3a6" stroke-width="14" fill="none" stroke-linecap="round" opacity=".22"/>` +
-      `<path d="M-6 24 q18 -12 36 -5 q18 7 36 -3 q12 -6 26 2" stroke="#7cf0c4" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>` +
-      `<path d="M-8 34 q20 -10 38 -3 q18 7 34 -6 q10 -6 22 -1" stroke="#9d8cff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".28"/>` +
-      `<path d="M-8 34 q20 -10 38 -3 q18 7 34 -6 q10 -6 22 -1" stroke="#c2a8ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>` +
-      `<path d="M-4 13 q16 -8 32 -2 q16 6 30 -4" stroke="#9fe6ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".42"/>` +
+      `<path d="M-24 24 q18 -12 36 -5 q18 7 36 -3 q18 -10 36 -2 q16 7 30 -3" stroke="#4fd3a6" stroke-width="14" fill="none" stroke-linecap="round" opacity=".22"/>` +
+      `<path d="M-24 24 q18 -12 36 -5 q18 7 36 -3 q18 -10 36 -2 q16 7 30 -3" stroke="#7cf0c4" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>` +
+      `<path d="M-24 34 q20 -10 38 -3 q18 7 34 -6 q18 -8 36 -1 q14 6 28 -2" stroke="#9d8cff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".28"/>` +
+      `<path d="M-24 34 q20 -10 38 -3 q18 7 34 -6 q18 -8 36 -1 q14 6 28 -2" stroke="#c2a8ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>` +
+      `<path d="M-12 13 q16 -8 32 -2 q16 6 30 -4 q16 -6 32 1" stroke="#9fe6ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".42"/>` +
       `<path d="M4 0 q7 24 2 50" stroke="#5ce0b0" stroke-width="13" fill="none" opacity=".22"/>` +
       `<path d="M76 0 q-7 26 -2 52" stroke="#b18cff" stroke-width="11" fill="none" opacity=".2"/>` +
-      `<ellipse cx="40" cy="86" rx="40" ry="9" fill="#e9f2fc" opacity=".85"/>` +
-      `<path d="M0 77 q14 -5 26 0 q12 4 24 -1 q14 -5 30 1 v13 h-80 Z" fill="#f2f7fd" opacity=".5"/>`;
+      `<ellipse cx="40" cy="86" rx="${wide ? 72 : 40}" ry="9" fill="#e9f2fc" opacity=".85"/>` +
+      `<path d="M${x0} 77 q22 -5 44 0 q22 4 44 -1 q22 -5 52 1 v13 h-${w0} Z" fill="#f2f7fd" opacity=".5"/>`;
   }
   return '';
+}
+function avStageBgHtml(code, wide) {
+  if (!code) return '';
+  const uid = 'sbg' + (++AV_UID);
+  const inner = avBg(code, uid, wide);
+  if (!inner) return '';
+  const vb = wide ? '-16 0 112 90' : '0 0 80 90';
+  return `<svg class="avstage-bg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${inner}</svg>`;
 }
 function avBody(outfit, uid) {
   const base = 'M17.6 80 Q17.2 58.4 29.6 52.4 Q34.6 49.8 40 49.8 Q45.4 49.8 50.4 52.4 Q62.8 58.4 62.4 80 Z';
@@ -3176,6 +3191,10 @@ function renderAvatarBits(){
       AV_BG_CLASSES.forEach(c => box.classList.remove(c));
       if (eq.bg) box.classList.add(eq.bg);
       box.classList.toggle('snow', eq.bg === 'bg_snow' || eq.bg === 'bg_aurora');
+      const oldBg = box.querySelector(':scope > .avstage-bg');
+      if (oldBg) oldBg.remove();
+      const bgSvg = avStageBgHtml(eq.bg, false);
+      if (bgSvg) box.insertAdjacentHTML('afterbegin', bgSvg);
     }
   }
   const face = $('#aveFace');
@@ -4476,6 +4495,10 @@ function renderAvatarShop(){
     AV_BG_CLASSES.forEach(c => stage.classList.remove(c));
     if (equip.bg) stage.classList.add(equip.bg);
     stage.classList.toggle('snow', equip.bg === 'bg_snow' || equip.bg === 'bg_aurora');
+    const oldBg = stage.querySelector(':scope > .avstage-bg');
+    if (oldBg) oldBg.remove();
+    const bgSvg = avStageBgHtml(equip.bg, true);
+    if (bgSvg) stage.insertAdjacentHTML('afterbegin', bgSvg);
   }
 
   const nm = $('#avName');
