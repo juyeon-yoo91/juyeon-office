@@ -856,7 +856,7 @@
 
   /* ══════════════════════════════════════════════════════════
      v9 — 내 대시보드 리뉴얼 (2×2 탭 + 산타 건의함 + 딥그린 히어로
-     + 3단계 트리 게이지 + 5일 불꽃 바 + 4-in-1 실시간 랭킹)
+     + 3단계 트리 게이지 + 5일 불꽃 바 + 3-in-1 실시간 랭킹)
      ══════════════════════════════════════════════════════════ */
   :root{ --pine:#315c57; }   /* 익명 등록 버튼·자료실 배지 색 (기존 미정의 변수 보정) */
   .top-cmd{display:flex; align-items:stretch; gap:6px; margin:0 0 9px;
@@ -1004,9 +1004,9 @@
   .rk-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 1px 8px}
   .rk-head h2{margin:0; font-size:14.5px; font-weight:800; letter-spacing:-.045em; color:var(--ink)}
   .rk-head span{font-size:10.5px; font-weight:700; color:var(--muted); white-space:nowrap}
-  .rk-tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;
+  .rk-tabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
     background:#ece3d5; border:1px solid #e0d5c4; border-radius:12px; padding:4px; margin:0 0 10px}
-  .rk-tab{appearance:none; border:0; background:transparent; font:inherit; font-size:11px;
+  .rk-tab{appearance:none; border:0; background:transparent; font:inherit; font-size:12px;
     font-weight:800; letter-spacing:-.05em; color:#6d5f52; padding:7px 2px; border-radius:9px;
     cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .rk-tab.on{background:var(--cocoa); color:#fffdf6; box-shadow:0 1px 3px rgba(60,35,20,.25)}
@@ -1269,7 +1269,7 @@
       <div id="fbLinks" hidden></div>
     </section>
 
-    <!-- ③ 실시간 랭킹 (전체 · 오늘 · 피드백 · 주간) -->
+    <!-- ③ 실시간 랭킹 (전체 · 오늘 · 피드백) -->
     <section class="rankcard" id="rankCard" aria-labelledby="rankCardTitle">
       <div class="rk-head">
         <h2 id="rankCardTitle">🏆 실시간 랭킹</h2>
@@ -1279,7 +1279,6 @@
         <button type="button" class="rk-tab on" data-rank="all" role="tab" aria-selected="true">전체</button>
         <button type="button" class="rk-tab" data-rank="today" role="tab" aria-selected="false">오늘</button>
         <button type="button" class="rk-tab" data-rank="feedback" role="tab" aria-selected="false">피드백</button>
-        <button type="button" class="rk-tab" data-rank="week" role="tab" aria-selected="false">주간</button>
       </div>
 
       <!-- 전체 -->
@@ -1317,28 +1316,6 @@
         <p class="gridnote" style="text-align:center;border:0;padding:7px 0 0">
           익명 피드백 1대상 = 🪙 2코인 · 누적 상위 3명에게 💖
         </p>
-      </div>
-
-      <!-- 주간 -->
-      <div class="rk-pane" id="rkPane-week" hidden>
-        <div class="rankctl">
-          <div class="nav">
-            <button class="btn ghost mini" id="wkPrev">◀</button>
-            <span class="weeklbl" id="weekLbl">-</span>
-            <button class="btn ghost mini" id="wkNext">▶</button>
-          </div>
-        </div>
-        <div class="basis" data-scope="week" role="group" aria-label="주간 순위 기준">
-          <button type="button" class="on" data-basis="cpa" style="flex:1">CPA 기준</button>
-          <button type="button" data-basis="total" style="flex:1">전체 글 기준</button>
-        </div>
-        <div class="tpodium" id="podium"></div>
-        <div class="rlist" id="rankList"></div>
-        <div class="actions">
-          <button class="btn dark" id="btnCopy">📋 순위 복사</button>
-          <button class="btn ghost" id="btnRefresh">🔄 새로고침</button>
-        </div>
-        <p class="gridnote" style="text-align:center;border:0;padding-top:9px" id="rankNote"></p>
       </div>
     </section>
   </section>
@@ -2183,14 +2160,12 @@ const state = {
   counts: { 'CPA': 0, '홈피드': 0, '검색형': 0 },  // 종류별 편수 (다포)
   items: [],           // 이 날 내가 올린 포스팅 (한 건 = 한 행)
   day: null,           // 그 날 합산 결과 {types, type, total, items}
-  rankBasis: 'cpa',
   allBasis: 'total',        // 🏆 전체 랭킹 기준 (cpa | total)
-  rankTab: 'all',           // all | today | feedback | week
+  rankTab: 'all',           // all | today | feedback
   allExpanded: false,
   avCat: 'char',       // 🎄 옷장 카테고리 (char | xmas | acc)
   avTry: '',           // 🎄 미리 입혀보는 아이템 코드
   leadTab: 'posts',       // 🏆 포스팅 순위 / 💖 피드백 랭킹
-  weekOffset: 0,
   busy: false,
   book: {hasBook:'N', page:0, total:BOOK_TOTAL_PAGES, updatedAt:''},
   openCommentSlots: {},
@@ -3140,6 +3115,11 @@ function renderItems(items, future){
   }).join('');
 }
 
+/* 🏆 실시간 랭킹 서브탭 (전체 · 오늘 · 피드백) — 주간 탭은 없앴다 */
+const RANK_TABS = ['all','today','feedback'];
+/* 주간 탭을 없애기 전 캐시·기본값에 남아 있을 수 있는 값은 전체로 돌린다 */
+function rankTabValid(tab){ return RANK_TABS.indexOf(tab) >= 0 ? tab : 'all'; }
+
 /* ───────────── 렌더 (탭별 지연 렌더) ───────────── */
 /* 무거운 탭(출석부 54×31 그리드·독서 상황판·자료실·상점)은 처음부터 전부 조립하지 않는다.
    데이터가 바뀌면 그 탭을 dirty로 표시해 두고, 그 탭을 실제로 열 때 한 번만 그린다. */
@@ -3148,10 +3128,9 @@ const TAB_RENDERS = {
     renderHero();
     renderMissions();
     renderOverallRanks();
-    const rt = state.rankTab || 'all';
+    const rt = rankTabValid(state.rankTab);
     if (rt === 'today') renderDailyRanks();
     else if (rt === 'feedback') renderFeedbackRanks();
-    else if (rt === 'week') renderRank();
     renderFeedback();
   },
   checkin(){ renderCheckin(); renderBook(); },
@@ -3707,27 +3686,8 @@ function renderReadingBoard(){
   box.innerHTML = `<div class="rboardhead"><b>📚 12월 독서 상황판 · 케넨 528p</b><span>${readers.length}명 참여</span></div>${rows}`;
 }
 
-/* --- 왕관 랭킹 탭 --- */
-function weekWindow(offset){
-  const s = state.summary;
-  const start = s?.study.start || monthStart();
-  const end = s?.study.end || monthEnd();
-  const today = s?.study.today || todayStr();
-  let base = s?.study.weekStart || today;
-  if (offset === 0 && s?.study.weekStart) base = s.study.weekStart;
-  else if (offset !== 0) {
-    const cur = s?.study.weekStart || today;
-    base = addDays(cur, offset * 7);
-  }
-  let wStart = base, wEnd = addDays(base, 6);
-  // 스터디 기간 밖이면 잘라내기
-  if (wEnd < start || wStart > end) return null;
-  wStart = wStart < start ? start : wStart;
-  wEnd = wEnd > end ? end : wEnd;
-  return {start: wStart, end: wEnd};
-}
-
-function rankRows(win = weekWindow(state.weekOffset), basis = state.rankBasis){
+/* 기간(win)을 넘겨 받아 기준별 순위를 만든다 — 전체 랭킹·피드백 대상 계산이 함께 쓴다 */
+function rankRows(win, basis = 'cpa'){
   const s = state.summary;
   if (!s) return {rows: [], win: null};
   if (!win) return {rows: [], win: null};
@@ -4881,96 +4841,6 @@ async function playGacha(){
   });
 })();
 
-function renderRank(){
-  const s = state.summary;
-  if (!s) { $('#podium').innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
-
-  const {rows, win} = rankRows();
-  const basis = state.rankBasis;
-  const val = (r) => basis === 'cpa' ? r.cpa : r.total;
-  const unit = basis === 'cpa' ? '일' : '편';
-
-  $('#weekLbl').textContent = win ? `${fmtMD(win.start)}(${WEEK_KO[dowOf(win.start)]}) ~ ${fmtMD(win.end)}(${WEEK_KO[dowOf(win.end)]})` : '주간 집계 없음';
-  $$('#rkPane-week .basis button').forEach(b => b.classList.toggle('on', b.dataset.basis === basis));
-  $('#wkNext').disabled = !weekWindow(state.weekOffset + 1);
-  $('#wkPrev').disabled = !weekWindow(state.weekOffset - 1);
-
-  if (!win) {
-    $('#podium').innerHTML = '<div class="empty">이 주는 스터디 기간(12월) 밖이에요.</div>';
-    $('#rankList').innerHTML = '';
-    $('#rankNote').textContent = '';
-    return;
-  }
-
-  const top = rows.filter(r => val(r) > 0);
-  if (!top.length) {
-    $('#podium').innerHTML = '<div class="dempty" style="grid-column:1/-1">이번 주는 아직 인증이 없어요.</div>';
-  } else {
-    const order = [1, 0, 2];
-    $('#podium').innerHTML = order.map(i => {
-      const r = top[i];
-      if (!r) return `<div class="tcard r${i+1}"><span class="tnum">${i+1}</span><b class="tnick">-</b><span class="tcnt"> </span></div>`;
-      return `<div class="tcard r${i+1}">` +
-        `<span class="tnum">${i+1}</span>` +
-        `<b class="tnick" title="${esc(r.nickname)}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}</b>` +
-        `<span class="tcnt">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : r.total + '편'}</span>` +
-      `</div>`;
-    }).join('');
-  }
-
-  let list = '';
-  rows.forEach((r, i) => {
-    const isMe = state.me && r.nickname.toLowerCase() === state.me.nickname.toLowerCase();
-    const v = val(r);
-    list += `<div class="rrow ${isMe?'me':''}">
-      <span class="rk">${i+1}</span>
-      <span class="nm ${v===0?'zero':''}">${esc(r.nickname)}${heartBadgeNick(r.nickname)}${titleBadgeNick(r.nickname)}${fireBadgeNick(r.nickname)}${isMe?' (나)':''}</span>
-      <span class="n">${basis === 'cpa' ? 'CPA ' + r.cpa + '일' : '전체 ' + r.total + '편'} <small>· ${basis === 'cpa' ? '전체 ' + r.total + '편' : 'CPA ' + r.cpa + '일'}</small></span>
-    </div>`;
-  });
-  $('#rankList').innerHTML = list || '<div class="empty">아직 스터디원이 없어요.</div>';
-
-  const gen = s.generated_at ? new Date(s.generated_at) : new Date();
-  const hh = pad2(gen.getHours()), mm = pad2(gen.getMinutes());
-  $('#rankNote').innerHTML = `${basis === 'cpa' ? 'CPA 포함 일수' : '전체 업로드 글 수'} 기준 · ${s.count}명 · ${hh}:${mm} 기준`;
-}
-
-/* ───────────── 복사 ───────────── */
-function buildCopyText(){
-  const s = state.summary;
-  const {rows, win} = rankRows();
-  if (!s || !win) return '';
-  const basis = state.rankBasis;
-  const val = (r) => basis === 'cpa' ? r.cpa : r.total;
-  const top = rows.filter(r => val(r) > 0);
-  const medals = ['👑','🥈','🥉'];
-  const gen = new Date();
-  let out = '👑 12월 블로그 스터디 주간 랭킹\n';
-  out += `📅 ${fmtMD(win.start)}(${WEEK_KO[dowOf(win.start)]}) ~ ${fmtMD(win.end)}(${WEEK_KO[dowOf(win.end)]}) · ${basis === 'cpa' ? 'CPA 기준' : '전체 글 기준'}\n\n`;
-  if (!top.length) {
-    out += '이번 주는 아직 인증이 없어요 🥲\n';
-  } else {
-    top.slice(0,3).forEach((r,i) => {
-      const main = basis === 'cpa' ? `CPA ${r.cpa}일` : `${r.total}편`;
-      out += `${medals[i]} ${i+1}위 ${r.nickname} — ${main} (전체 ${r.total}편 · CPA ${r.cpa}일)\n`;
-    });
-  }
-  out += `\n총 ${s.count}명 · ${pad2(gen.getHours())}:${pad2(gen.getMinutes())} 기준`;
-  return out;
-}
-
-async function copyText(text){
-  try {
-    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
-  } catch (e) {}
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand('copy'); ta.remove(); return ok;
-  } catch (e) { return false; }
-}
-
 /* ───────────── 이벤트: 로그인/가입 ───────────── */
 $$('#modeLogin, #modeJoin').forEach(b => b.addEventListener('click', () => {
   const mode = b.dataset.mode;
@@ -5065,17 +4935,17 @@ function switchTab(tab){
 
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-/* 🏆 실시간 랭킹 4개 서브탭 */
+/* 🏆 실시간 랭킹 3개 서브탭 전환 */
 function switchRankTab(tab){
+  tab = rankTabValid(tab);
   state.rankTab = tab;
   $$('.rk-tab').forEach(b => {
     const on = b.dataset.rank === tab;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  ['all','today','feedback','week'].forEach(t => { const el = $('#rkPane-' + t); if (el) el.hidden = (t !== tab); });
-  if (tab === 'week') renderRank();
-  else if (tab === 'today') renderDailyRanks();
+  RANK_TABS.forEach(t => { const el = $('#rkPane-' + t); if (el) el.hidden = (t !== tab); });
+  if (tab === 'today') renderDailyRanks();
   else if (tab === 'feedback') renderFeedbackRanks();
   else renderOverallRanks();
 }
@@ -5400,27 +5270,6 @@ $('#btnBookOn').addEventListener('click', async () => {
   } catch (e) {
     msg.textContent = '연결에 실패했어요.';
   }
-});
-
-/* ───────────── 이벤트: 랭킹 ───────────── */
-$('#wkPrev').addEventListener('click', () => { state.weekOffset -= 1; renderRank(); });
-$('#wkNext').addEventListener('click', () => { state.weekOffset += 1; renderRank(); });
-$$('#rkPane-week .basis button').forEach(b => b.addEventListener('click', () => {
-  state.rankBasis = b.dataset.basis; renderRank();
-}));
-$('#btnCopy').addEventListener('click', async () => {
-  const text = buildCopyText();
-  if (!text) { toast('복사할 순위가 없어요'); return; }
-  const ok = await copyText(text);
-  toast(ok ? '순위를 복사했어요! 단톡방에 붙여넣기 📋' : '복사가 안 됐어요. 길게 눌러 복사해 주세요');
-});
-$('#btnRefresh').addEventListener('click', async () => {
-  toast('새로 불러오는 중…');
-  await loadSummary(false);
-  syncBookFromMe();
-  await loadItems();
-  renderAll();
-  toast('최신 상태예요 ✨');
 });
 
 /* iOS 16px 미만 입력 확대 방지용 포커스 처리 */
