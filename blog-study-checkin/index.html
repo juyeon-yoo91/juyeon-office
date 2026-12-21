@@ -1644,7 +1644,7 @@
           <span>잔여 <b id="shopLeft">0</b></span>
           <span>💖 내 피드백 <b id="shopFbCount">0</b>건</span>
         </div>
-        <p class="shop-note">일반 포스팅 1편 = 🪙 1코인 · CPA 1편 = 🪙 2코인 · 익명 피드백 1대상 = 🪙 2코인 (12/15부터 적용)</p>
+        <p class="shop-note">🎅 산타 보너스: 12/21~12/31 종목 상관없이 하루 첫 3편 = 🪙 3코인 (4편째부터 CPA 2코인 · 홈피드·검색형 1코인) · 익명 피드백 1대상 = 🪙 2코인</p>
       </div>
       <!-- 🎄 내 캐릭터 & 옷장 (옷장 모달 열기) -->
       <div class="card av-entry" id="avEntry">
@@ -1730,7 +1730,7 @@
     </div>
     <div class="avcoinrow">
       <span class="avcoin" id="avCoin">🪙 0코인</span>
-      <span class="avcoin-hint">포스팅 1~2코인 · 피드백 2코인</span>
+      <span class="avcoin-hint">포스팅 1~3코인 · 피드백 2코인</span>
     </div>
     <div class="avstage" id="avStage">
       <span class="avstage-badge" id="avStageBadge">✨ 2026 크리스마스 에디션</span>
@@ -1834,7 +1834,7 @@ const APP_VERSION = 'v9.2';
 const SEEN_VERSION_KEY = 'study_seen_version';
 const FIRE_STREAK_DAYS = 5;
 
-/* 🛍️ 코인 상점 아이템 (1포스팅 = 1코인) */
+/* 🛍️ 코인 상점 아이템 (기본 1포스팅 = 1코인 · CPA 2코인 · 🎅 산타 보너스 첫 3편 3코인) */
 const SHOP_ITEMS = {
   shield:            { emoji:'🛡️', name:'트리 방어권',        cost:20 },
   priority_feedback: { emoji:'💌', name:'추가 피드백 1회권', cost:50 },
