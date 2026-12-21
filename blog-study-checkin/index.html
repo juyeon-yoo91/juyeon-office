@@ -852,7 +852,7 @@
 
   /* ══════════════════════════════════════════════════════════
      v9 — 내 대시보드 리뉴얼 (2×2 탭 + 산타 건의함 + 딥그린 히어로
-     + 3단계 트리 게이지 + 5일 불꽃 바 + 3-in-1 실시간 랭킹)
+     + 3단계 트리 게이지 + 5일 불꽃 바 + 내 피드백 보관함)
      ══════════════════════════════════════════════════════════ */
   :root{ --pine:#315c57; }   /* 익명 등록 버튼·자료실 배지 색 (기존 미정의 변수 보정) */
   .top-cmd{display:flex; align-items:stretch; gap:6px; margin:0 0 9px;
@@ -994,7 +994,87 @@
   .fb-form .btn{height:34px; padding:0 10px; font-size:11.5px; white-space:nowrap; flex:0 0 auto}
   .fb-note{margin:6px 0 0; font-size:10.5px; font-weight:700; color:#7a6c5a; line-height:1.5}
 
-  /* ── ③ 실시간 랭킹 통합 카드 ── */
+  /* ── ③ 내 피드백 보관함 (실시간 · 익명 댓글 누적) ── */
+  .fbox-card{background:var(--card); border:1px solid #e2d8c8; border-radius:18px;
+    box-shadow:var(--shadow); padding:12px 12px 10px; margin:0 0 10px}
+  .fbox-card .fb-head{margin-bottom:4px}
+  .fbox-card .fb-badge.live{background:#9d3443}
+  .fbox-desc{margin:0 0 8px; font-size:10.5px; font-weight:700; color:var(--muted); line-height:1.5; letter-spacing:-.02em}
+  .fbox-list{display:flex; flex-direction:column; gap:8px}
+  .fbox-round{border:1px solid #efe6d8; border-radius:13px; background:#fffdf8; padding:9px 9px 8px}
+  .fbox-rhead{display:flex; align-items:center; gap:6px}
+  .fbox-date{font-size:12.5px; font-weight:800; color:var(--ink); letter-spacing:-.03em; white-space:nowrap}
+  .fbox-cnt{margin-left:auto; font-size:10px; font-weight:800; color:#3f6a4f; background:#eaf2ec; border-radius:999px; padding:2px 7px; white-space:nowrap}
+  .fbox-post{display:flex; align-items:center; justify-content:space-between; gap:7px; margin-top:6px; padding:6px 8px;
+    border:1px solid #e5dccd; border-radius:9px; background:#faf5eb; text-decoration:none; min-width:0}
+  .fbox-post-l{min-width:0; font-size:10.5px; font-weight:700; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .fbox-post-go{flex:0 0 auto; font-size:10px; font-weight:800; color:#fffdf6; background:var(--ink); border-radius:7px; padding:3px 8px; white-space:nowrap}
+  .fbox-post.pending{background:#f6f1e8; cursor:default}
+  .fbox-pending{flex:0 0 auto; font-size:9.5px; font-weight:800; color:#8a7761; background:#f5eee2; border:1px dashed #dccdb6;
+    border-radius:999px; padding:2px 7px; white-space:nowrap}
+  .fbox-cmts{margin-top:7px; padding-top:7px; border-top:1px dashed #ece2d2; display:flex; flex-direction:column; gap:5px}
+  .fbox-empty{border:1px dashed #e0d5c4; border-radius:12px; background:#faf6ee; padding:15px 10px; text-align:center;
+    font-size:11.5px; font-weight:700; color:var(--muted); line-height:1.6}
+  .fbox-empty b{display:block; font-size:12.5px; font-weight:800; color:var(--ink2); margin-bottom:2px}
+  .fbox-login-btn{margin-top:8px; appearance:none; border:1px solid #d5c8b3; background:#fffdf7; color:var(--ink);
+    font:inherit; font-size:11px; font-weight:800; padding:6px 12px; border-radius:9px; cursor:pointer}
+
+  /* 🎅 산타 보너스 안내·예상 코인 미리보기 바 (체크 화면) */
+  .santa-bar{display:flex; align-items:center; gap:6px; margin:8px 0 0; padding:8px 10px;
+    background:linear-gradient(135deg,#fff3d6,#ffe6e0); border:1px solid #eccb8e; border-radius:12px;
+    font-size:11px; font-weight:800; color:#7a3b1a; line-height:1.45; letter-spacing:-.03em; text-align:left}
+  .santa-bar[hidden]{display:none}
+  .santa-bar .sb-ico{font-size:16px; line-height:1; flex:0 0 auto}
+  .santa-bar .sb-main{flex:1 1 auto; min-width:0}
+  .santa-bar .sb-main small{display:block; font-size:10px; font-weight:700; color:#8a6a4a; margin-top:1px}
+  .santa-bar .sb-coin{flex:0 0 auto; background:#fffdf6; border:1px solid #e6c27a; color:#8a4a07;
+    border-radius:999px; padding:3px 8px; font-size:10.5px; font-weight:900; white-space:nowrap}
+
+  /* 🏅 12월 연말 결산 리캡 */
+  .recap-entry{display:flex; align-items:center; justify-content:space-between; gap:8px;
+    background:linear-gradient(135deg,#fff6e0,#f6efe1); border:1px solid #e3d2b4; border-radius:16px;
+    padding:11px 12px; margin:0 0 10px; box-shadow:var(--shadow)}
+  .recap-entry .re-left{min-width:0; display:flex; flex-direction:column; gap:2px; text-align:left}
+  .recap-entry b{font-size:13px; font-weight:800; color:var(--ink); letter-spacing:-.04em}
+  .recap-entry span{font-size:10.5px; font-weight:700; color:var(--muted); line-height:1.4}
+  .recap-open-btn{flex:0 0 auto; font-size:11.5px; padding:8px 12px; border-radius:10px}
+  .recap-modal .recap-card{position:relative; width:min(94vw,420px); max-height:90vh; overflow:auto;
+    background:radial-gradient(120% 90% at 50% -10%,#fff7e6 0%,#fdf3df 45%,#f7ecd6 100%);
+    border:1px solid #e2cb9f; border-radius:22px; box-shadow:0 18px 50px rgba(50,30,15,.3);
+    padding:18px 16px 16px; text-align:center; animation:verIn .22s ease-out}
+  .recap-head .recap-kicker{display:inline-block; font-size:10px; font-weight:800; letter-spacing:.08em;
+    color:#3f6a4f; background:#e8f1ec; border-radius:999px; padding:3px 10px}
+  .recap-head h2{margin:8px 0 2px; font-size:21px; font-weight:900; letter-spacing:-.05em; color:#3a2a1c}
+  .recap-head .recap-for{margin:0; font-size:11px; font-weight:700; color:#8a7761}
+  .recap-stage-wrap{margin:11px 0 10px}
+  .recap-stage{min-height:186px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:10px 10px 12px}
+  .recap-stage .avbig{width:128px; margin:4px auto 5px}
+  .recap-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:0 0 9px}
+  .recap-stat{background:#fffdf7; border:1px solid #ead9b8; border-radius:14px; padding:10px 6px 9px;
+    display:flex; flex-direction:column; align-items:center; gap:1px}
+  .recap-stat .rs-ico{font-size:16px; line-height:1.1}
+  .recap-stat b{font-size:22px; font-weight:900; letter-spacing:-.05em; color:#3a2a1c; line-height:1.15}
+  .recap-stat b small{font-size:11px; font-weight:800; color:#8a7761; margin-left:1px}
+  .recap-stat span.rs-lbl{font-size:10.5px; font-weight:800; color:#7a6a58; letter-spacing:-.03em}
+  .recap-foot{display:flex; flex-wrap:wrap; justify-content:center; gap:5px 10px; margin:0 0 12px;
+    font-size:10.5px; font-weight:800; color:#7a6a58}
+  .recap-foot span{background:#fff7e7; border:1px solid #ecd9b6; border-radius:999px; padding:4px 9px}
+  .recap-close{width:100%}
+
+  /* ☕ 건의함 자율후원 안내 */
+  .mb-donate{margin:12px 0 2px; padding:11px 12px 10px; border-radius:14px; text-align:left;
+    background:linear-gradient(135deg,#fff8ea,#fdf1e0); border:1px solid #ecd6b4}
+  .mb-donate-t{font-size:12px; font-weight:900; color:#6b4416; letter-spacing:-.04em; margin-bottom:6px}
+  .mb-donate-acc{display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fffdf7;
+    border:1px solid #e9d2a7; border-radius:10px; padding:7px 9px}
+  .mb-donate-acc b{font-size:12.5px; font-weight:900; color:#3a2a1c; letter-spacing:-.02em; word-break:keep-all}
+  .mb-copy-btn{flex:0 0 auto; appearance:none; border:1px solid #d8bd8b; background:#fff7e4; color:#7a4a07;
+    font:inherit; font-size:10.5px; font-weight:900; border-radius:8px; padding:4px 9px; cursor:pointer; white-space:nowrap}
+  .mb-copy-btn:active{transform:scale(.97)}
+  .mb-donate-msg{margin:7px 0 0; font-size:11.5px; font-weight:800; color:#5c4a36; line-height:1.45; letter-spacing:-.03em}
+  .mb-donate-note{margin:2px 0 0; font-size:10px; font-weight:700; color:#8a7761; line-height:1.4}
+
+  /* ── 실시간 랭킹 카드 CSS (트리만들기 '이번 달 순위' 시상대 .tpodium·.basis 등 공용) ── */
   .rankcard{background:var(--card); border:1px solid #e2d8c8; border-radius:18px;
     box-shadow:var(--shadow); padding:12px 11px 9px; margin:0 0 10px}
   .rk-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 1px 8px}
@@ -1198,7 +1278,7 @@
 
   <div id="banner" class="banner" hidden></div>
 
-  <!-- ───── 탭 1: 내 대시보드 (히어로 · 오늘의 피드백 · 실시간 랭킹) ───── -->
+  <!-- ───── 탭 1: 내 대시보드 (히어로 · 오늘의 피드백 · 내 피드백 보관함) ───── -->
   <section id="tab-home">
 
     <!-- ① 딥그린 맞춤 코치 히어로 -->
@@ -1265,54 +1345,25 @@
       <div id="fbLinks" hidden></div>
     </section>
 
-    <!-- ③ 실시간 랭킹 (전체 · 오늘 · 피드백) -->
-    <section class="rankcard" id="rankCard" aria-labelledby="rankCardTitle">
-      <div class="rk-head">
-        <h2 id="rankCardTitle">🏆 실시간 랭킹</h2>
-        <span id="rkSide">12월 전체</span>
+    <!-- ③ 내 피드백 보관함 (실시간 · 익명 댓글 누적) -->
+    <section class="fbox-card" id="fbBoxPanel" aria-labelledby="fbBoxTitle">
+      <div class="fb-head">
+        <h2 id="fbBoxTitle">💌 내 피드백 보관함 <em class="fb-badge live">실시간</em></h2>
+        <span class="fb-side" id="fbBoxSide">불러오는 중…</span>
       </div>
-      <div class="rk-tabs" role="tablist" aria-label="랭킹 종류">
-        <button type="button" class="rk-tab on" data-rank="all" role="tab" aria-selected="true">전체</button>
-        <button type="button" class="rk-tab" data-rank="today" role="tab" aria-selected="false">오늘</button>
-        <button type="button" class="rk-tab" data-rank="feedback" role="tab" aria-selected="false">피드백</button>
+      <p class="fbox-desc">내가 피드백 대상이었던 글마다 받은 익명 피드백을 모아 보여줘요. 댓글이 달리면 바로 여기에 보여요.</p>
+      <div class="fbox-list" id="fbBoxList" aria-live="polite">
+        <div class="fbox-empty">내 피드백 보관함을 불러오는 중…</div>
       </div>
+    </section>
 
-      <!-- 전체 -->
-      <div class="rk-pane" id="rkPane-all">
-        <div class="basis" data-scope="all" role="group" aria-label="순위 기준">
-          <button type="button" data-abasis="cpa" style="flex:1">CPA 기준</button>
-          <button type="button" data-abasis="total" class="on" style="flex:1">전체글 기준</button>
-        </div>
-        <div class="tpodium" id="allPodium"></div>
-        <div class="myrank" id="allMyRank" hidden></div>
-        <button type="button" class="morebtn" id="btnAllMore">전체 순위 더보기 <span id="allMoreCount"></span> <span id="allMoreArrow">▼</span></button>
-        <div class="rlist" id="allList" hidden></div>
+    <!-- ④ 🏅 2026년 12월 스터디 리캡 -->
+    <section class="recap-entry" id="recapEntry" aria-label="2026년 12월 스터디 리캡">
+      <div class="re-left">
+        <b>🏅 2026년 12월 스터디 리캡</b>
+        <span>내 총 글 수 · 트리 수 · 피드백 · 내 캐릭터를 한 장 카드로!</span>
       </div>
-
-      <!-- 오늘 -->
-      <div class="rk-pane" id="rkPane-today" hidden>
-        <div class="daily-head" style="padding:0 2px 5px">
-          <h2 id="dailyTitle">오늘의 순위 <em class="dttl-em">TOP 3</em></h2>
-          <span class="dttl-side" id="dailyDate">오늘 포스팅 수 기준</span>
-        </div>
-        <ol class="daily-list" id="dailyRanks" data-n="3" aria-live="polite">
-          <li class="dcard d1"><span class="dtop"><span class="drank">1</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
-          <li class="dcard d2"><span class="dtop"><span class="drank">2</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
-          <li class="dcard d3"><span class="dtop"><span class="drank">3</span></span><b class="dnick">집계 중…</b><span class="dcnt">-</span></li>
-        </ol>
-      </div>
-
-      <!-- 피드백 -->
-      <div class="rk-pane" id="rkPane-feedback" hidden>
-        <div class="daily-head" style="padding:0 2px 5px">
-          <h2>💖 피드백 랭킹</h2>
-          <span class="dttl-side">누적 피드백 수 기준</span>
-        </div>
-        <div class="tpodium" id="feedbackRanks" aria-live="polite"></div>
-        <p class="gridnote" style="text-align:center;border:0;padding:7px 0 0">
-          익명 피드백 1대상 = 🪙 2코인 · 누적 상위 3명에게 💖
-        </p>
-      </div>
+      <button type="button" class="btn gold recap-open-btn" id="btnOpenRecap">리캡 보기</button>
     </section>
   </section>
 
@@ -1409,6 +1460,7 @@
           <span>종류를 고르고, 다포는 <b>− / ＋</b>로 편수를 맞춰요</span>
           <span id="previewMark" class="pv">✓</span>
         </div>
+        <div class="santa-bar" id="santaBar" hidden></div>
 
         <div class="field">
           <label for="postUrl">쓴 글 링크 <span style="color:var(--muted);font-weight:600">(선택)</span></label>
@@ -1620,7 +1672,7 @@
   <footer>
     <b>12월 블로그 스터디 포스팅 체크</b><br>
     아이폰은 공유 → <b>홈 화면에 추가</b> 하면 앱처럼 열려요<br>
-    <button type="button" class="ver-badge-line" id="verBadge">🪙 v9.1 업데이트 안내 보기</button>
+    <button type="button" class="ver-badge-line" id="verBadge">🎄 v9.2 업데이트 안내 보기</button>
   </footer>
 </div>
 
@@ -1631,14 +1683,14 @@
   <div class="ver-backdrop" data-ver-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="verTitle">
     <button type="button" class="ver-x" data-ver-close aria-label="닫기">×</button>
-    <div class="ver-top">🪙 12월 스터디 공지 · v9.1</div>
-    <h2 id="verTitle">CPA · 피드백 코인이 2배로 올랐어요!</h2>
-    <p class="ver-sub">오늘(12/15)부터 적용돼요. 코인이 2배로 쌓이니 크리스마스 옷장에 새로 들어온 배경·옷 6종도 한 번 구경해 보세요!</p>
+    <div class="ver-top">🎅 12월 스터디 공지 · v9.2</div>
+    <h2 id="verTitle">메리 크리스마스! 피드백 보관함 · 산타 보너스 오픈</h2>
+    <p class="ver-sub">자기 피드백을 바로 볼 수 있게 개편하고, 오늘(12/21)부터 연말까지 산타 보너스도 열었어요!</p>
     <ul class="ver-list">
-      <li><span class="vi">🪙</span><span><b>CPA 포스팅 1편 = 2코인</b> — 12/15(화) 이후 작성·체크한 CPA 글부터 편당 2코인씩 적립돼요. (홈피드·검색형은 기존처럼 1코인)</span></li>
-      <li><span class="vi">💌</span><span><b>오늘의 피드백 1대상 = 2코인</b> — 오늘(12/15)부터 남기는 익명 피드백도 대상당 2코인씩 드려요!</span></li>
-      <li><span class="vi">🎁</span><span><b>내 캐릭터 옷장에 신상 6종 입고!</b> — <b>벽난로 오두막 · 카페 창가 · 오로라 밤하늘</b> 배경과 <b>포근 체크 니트 · 눈사람 파자마 · 오로라 케이프</b>가 새로 왔어요. 상단 오른쪽 <b>내 캐릭터</b>를 눌러 바로 미리 입혀 보고, 10~14코인으로 사면 영구 소장이에요.</span></li>
-      <li><span class="vi">🎄</span><span><b>모은 코인 사용처</b> — 상점에서 트리 방어권(20코인)·사탕뽑기(3코인)·내 캐릭터 크리스마스 옷장을 바로 이용할 수 있어요.</span></li>
+      <li><span class="vi">💌</span><span><b>내 피드백 보관함</b> — 내 대시보드에서 내 글 링크 + 익명 댓글을 월요일 기다리지 않고 <b>실시간</b>으로 바로 확인해요! (실시간 랭킹은 트리만들기 ‘이번 달 순위’로 통합)</span></li>
+      <li><span class="vi">🎅</span><span><b>연말 산타 보너스 (12/21~12/31)</b> — 오늘부터 연말까지 <b>종목 상관없이 하루 3편까지 편당 3코인!</b> (4편째부터 기존 규칙 동일)</span></li>
+      <li><span class="vi">🏅</span><span><b>12월 연말 결산 카드</b> — 내 총 글 수 · 트리 수 · 피드백 · 내 캐릭터를 한 장으로 모아 볼 수 있어요!</span></li>
+      <li><span class="vi">☕</span><span><b>스터디 유지비 자율후원 계좌 안내</b> — 토스뱅크 <b>1001-4090-6238</b> (이*재) — 활발히 들어와주셔서 제가 더 감사드립니다🫶 (완전 자율 · 모든 기능 동일)</span></li>
     </ul>
     <div class="ver-cta-row">
       <button type="button" class="btn ghost" id="btnVerClose">확인했어요!</button>
@@ -1696,6 +1748,15 @@
   </div>
 </div>
 
+<!-- 🏅 2026년 12월 스터디 리캡 카드 -->
+<div class="ver-modal recap-modal" id="recapModal" hidden>
+  <div class="ver-backdrop" data-recap-close></div>
+  <div class="recap-card" id="recapCard" role="dialog" aria-modal="true" aria-labelledby="recapTitle">
+    <button type="button" class="ver-x" data-recap-close aria-label="닫기">×</button>
+    <div id="recapBody"></div>
+  </div>
+</div>
+
 <!-- 📮 산타에게 보내는 건의함 -->
 <div class="ver-modal" id="mailboxModal" hidden>
   <div class="ver-backdrop" data-mb-close></div>
@@ -1720,6 +1781,15 @@
     <div class="mb-actions">
       <button type="button" class="btn ghost" data-mb-close>닫기</button>
       <button type="button" class="btn gold" id="btnMbSend">📮 건의함 넣기</button>
+    </div>
+    <div class="mb-donate" id="mbDonate">
+      <div class="mb-donate-t">☕ 스터디 유지비 자율후원 계좌 안내</div>
+      <div class="mb-donate-acc">
+        <b id="mbAccText">토스뱅크 1001-4090-6238 (이*재)</b>
+        <button type="button" class="mb-copy-btn" id="btnMbCopy" aria-label="후원 계좌 복사">복사</button>
+      </div>
+      <p class="mb-donate-msg">활발히 들어와주셔서 제가 더 감사드립니다🫶</p>
+      <p class="mb-donate-note">(완전 자율 · 모든 기능 동일하게 이용 가능)</p>
     </div>
   </div>
 </div>
@@ -1760,7 +1830,7 @@ const COMBO_CLS = {
 const WEEK_KO = ['일','월','화','수','목','금','토'];
 
 /* 🎄 새 버전 안내 팝업용 */
-const APP_VERSION = 'v9.1';
+const APP_VERSION = 'v9.2';
 const SEEN_VERSION_KEY = 'study_seen_version';
 const FIRE_STREAK_DAYS = 5;
 
@@ -2165,6 +2235,7 @@ const state = {
   busy: false,
   book: {hasBook:'N', page:0, total:BOOK_TOTAL_PAGES, updatedAt:''},
   openCommentSlots: {},
+  fbBox: null,             // 💌 내 피드백 보관함 (action=my_feedback 응답)
   demo: !SCRIPT_URL || new URLSearchParams(location.search).has('demo'),
 };
 
@@ -2696,6 +2767,7 @@ function demoSummary(){
             daysTotal:31, daysElapsed:10, bookTotal:totalPages, timezone:'Asia/Seoul' },
     book:{ total_pages: totalPages, readers: DEMO_MEMBERS.filter(m => (DEMO_BOOK_ON[m[0]] || 'N') === 'Y').length },
     feedback: demoFeedback(),
+    santa_bonus: { from:'2026-12-21', to:'2026-12-31', max:3, coin:3 },
     priority_queue: priorityQueue,
     gacha_recent: demoGachaRecent(),
     gacha_cost: GACHA_COST,
@@ -2942,6 +3014,19 @@ function demoApi(action, p){
       return resolve({ ok:true, action:'add_mailbox', id:'demo_mb_' + Date.now(),
         created_at:new Date().toISOString(), is_anonymous:anonymous, message:'미리보기 모드: 건의 저장' });
     }
+    if (action === 'my_feedback') {
+      const key = String(p.nickname || '').trim().toLowerCase();
+      const map = {};
+      DEMO_COMMENTS.forEach(c => {
+        if (String(c.target || '').trim().toLowerCase() !== key) return;
+        const k = c.date + '|' + c.slot;
+        if (!map[k]) map[k] = { date:c.date, slot:Number(c.slot) || 1, round:1, post_url:'https://blog.naver.com/demo/' + c.date.replace(/-/g, '') + '_' + c.slot, comments:[] };
+        map[k].comments.push({ id:c.id, comment:c.comment, created_at:c.created_at });
+      });
+      const rounds = Object.keys(map).map(k => map[k]).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.slot - a.slot));
+      return resolve({ ok:true, action:'my_feedback', nickname:p.nickname, count:rounds.length,
+        total_comments: rounds.reduce((n, r) => n + r.comments.length, 0), rounds });
+    }
     resolve({ok:false, message:'미리보기 모드에서는 지원하지 않아요.'});
   }, 250));
 }
@@ -3013,7 +3098,7 @@ async function enterApp(silent){
   }
   // 2) summary와 items를 직렬이 아닌 병렬로 동시 호출해 대기 시간 절반 단축
   const prevDate = state.date;
-  await Promise.all([loadSummary(false), loadItems()]);
+  await Promise.all([loadSummary(false), loadItems(), loadMyFeedback(false)]);
   const serverDate = clampDate(studyToday());
   if (serverDate !== prevDate) {
     state.date = serverDate;
@@ -3128,6 +3213,7 @@ const TAB_RENDERS = {
     if (rt === 'today') renderDailyRanks();
     else if (rt === 'feedback') renderFeedbackRanks();
     renderFeedback();
+    renderMyFeedback();
   },
   checkin(){ renderCheckin(); renderBook(); },
   board(){ renderBoard(); renderReadingBoard(); },
@@ -3491,6 +3577,26 @@ function renderCheckin(){
     } else {
       pv.className = 'pv';
       pv.textContent = '✓';
+    }
+  }
+
+  // 🎅 산타 보너스 안내·예상 코인 미리보기
+  const santaEl = $('#santaBar');
+  if (santaEl) {
+    if (isSantaDate(state.date) && !future && !before) {
+      const sc = santaCfg();
+      const allTypes = orderedTypesForSelectedDay();
+      const coins = dayPostCoinsCalc(allTypes, state.date);
+      const head = `산타 보너스! ${fmtMDW(state.date)}은 종목 상관없이 하루 첫 ${sc.max}편까지 편당 ${sc.coin}코인!`;
+      const sub = allTypes.length
+        ? `이 날 ${allTypes.length}편 = 🪙 ${coins}코인 예상 (${sc.max}편 넘으면 CPA 2코인 · 홈피드·검색형 1코인)`
+        : `첫 ${sc.max}편을 채우면 최대 🪙 ${sc.max * sc.coin}코인`;
+      santaEl.hidden = false;
+      santaEl.innerHTML = `<span class="sb-ico">🎅</span><span class="sb-main">${esc(head)}<small>${esc(sub)}</small></span>` +
+        (allTypes.length ? `<span class="sb-coin">🪙 ${coins}코인</span>` : '');
+    } else {
+      santaEl.hidden = true;
+      santaEl.innerHTML = '';
     }
   }
 
@@ -4125,6 +4231,212 @@ function renderFeedback(unavailable = false){
   }
   if (msgEl && !msgEl.dataset.sticky) msgEl.textContent = '';
 }
+
+/* ───────────── 💌 내 피드백 보관함 (실시간 · 익명 댓글 누적) ───────────── */
+let fbBoxSeq = 0;
+function fbBoxWhen(iso){
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  return m ? `${Number(m[2])}/${m[3]} ${m[4]}:${m[5]}` : '';
+}
+function fbBoxValid(){
+  return !!(state.fbBox && state.me &&
+    String(state.fbBox.nickname || '').trim().toLowerCase() === state.me.nickname.trim().toLowerCase());
+}
+/* 내가 대상이었던 모든 라운드(이전 라운드 포함)의 글 링크·익명 댓글을 서버에서 바로 받아온다 */
+async function loadMyFeedback(render = true){
+  const panel = $('#fbBoxPanel');
+  if (!panel) return;
+  if (!state.me) { state.fbBox = null; fbBoxSeq++; if (render) renderMyFeedback(); return; }
+  const nick = state.me.nickname;
+  const seq = ++fbBoxSeq;
+  try {
+    const res = await api('my_feedback', { nickname: nick, pin: state.pin });
+    if (seq !== fbBoxSeq) return;
+    if (!res || res.ok !== true) throw new Error((res && res.message) || '보관함을 불러오지 못했어요.');
+    state.fbBox = res;
+  } catch (e) {
+    if (seq !== fbBoxSeq) return;
+    state.fbBox = { ok:false, nickname:nick, rounds:[], message:String(e && e.message ? e.message : e) };
+  }
+  if (render) renderMyFeedback();
+}
+function renderMyFeedback(){
+  const list = $('#fbBoxList');
+  const side = $('#fbBoxSide');
+  if (!list) return;
+  if (!state.me) {
+    if (side) side.textContent = '로그인 필요';
+    list.innerHTML = `<div class="fbox-empty"><b>로그인하면 내 피드백 보관함이 열려요</b>내가 피드백 대상이었던 글마다 받은 익명 피드백을 이곳에서 바로 볼 수 있어요.<br><button type="button" class="fbox-login-btn" data-fbbox-login="1">로그인하러 가기</button></div>`;
+    return;
+  }
+  const data = fbBoxValid() ? state.fbBox : null;
+  if (!data) {
+    if (side) side.textContent = '불러오는 중…';
+    list.innerHTML = `<div class="fbox-empty">내 피드백 보관함을 불러오는 중…</div>`;
+    return;
+  }
+  if (data.ok === false) {
+    if (side) side.textContent = '불러오기 실패';
+    list.innerHTML = `<div class="fbox-empty"><b>보관함을 불러오지 못했어요</b>잠시 뒤에 다시 확인해 주세요.</div>`;
+    return;
+  }
+  const rounds = Array.isArray(data.rounds) ? data.rounds : [];
+  if (!rounds.length) {
+    if (side) side.textContent = '0편';
+    list.innerHTML = `<div class="fbox-empty"><b>아직 받은 피드백이 없어요</b>피드백 대상이 되면 내 글마다 받은 익명 피드백이 여기에 모여요.</div>`;
+    return;
+  }
+  const totalCmts = rounds.reduce((n, r) => n + (Array.isArray(r.comments) ? r.comments.length : 0), 0);
+  if (side) side.textContent = `${rounds.length}편 · 댓글 ${totalCmts}건`;
+  list.innerHTML = rounds.map(r => {
+    const cmts = Array.isArray(r.comments) ? r.comments : [];
+    const url = String(r.post_url || '').trim();
+    const linkHtml = url
+      ? `<a class="fbox-post" href="${esc(url)}" target="_blank" rel="noopener"><span class="fbox-post-l">🔗 ${esc(shortUrl(url))}</span><span class="fbox-post-go">글 보기</span></a>`
+      : `<div class="fbox-post pending"><span class="fbox-post-l">🔗 아직 글 링크가 등록되지 않았어요</span><span class="fbox-pending">링크 대기</span></div>`;
+    const cmtHtml = cmts.length
+      ? cmts.map(c => `<div class="fb-cmt-row"><div class="fb-cmt-meta"><span>익명 스터디원</span><span>${esc(fbBoxWhen(c.created_at))}</span></div><div>${esc(c.comment)}</div></div>`).join('')
+      : `<div class="fb-cmt-empty">아직 달린 피드백이 없어요</div>`;
+    return `<article class="fbox-round">
+      <div class="fbox-rhead">
+        <span class="fbox-date">💌 ${esc(fmtMDW(r.date))}</span>
+        <span class="fbox-cnt">💬 ${cmts.length}</span>
+      </div>
+      ${linkHtml}
+      <div class="fbox-cmts">${cmtHtml}</div>
+    </article>`;
+  }).join('');
+}
+(function bindMyFeedbackBox(){
+  const panel = document.getElementById('fbBoxPanel');
+  if (!panel) return;
+  panel.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-fbbox-login]')) return;
+    switchTab('checkin');
+    if ($('#lgNick')) setTimeout(() => $('#lgNick').focus(), 200);
+  });
+})();
+
+/* ───────────── 🎅 연말 산타 보너스 · 🏅 2026년 12월 스터디 리캡 ───────────── */
+const SANTA_DEFAULT = { from:'2026-12-21', to:'2026-12-31', max:3, coin:3 };
+const COIN2_FROM = '2026-12-15';
+function santaCfg(){
+  const s = state.summary && state.summary.santa_bonus;
+  if (s && s.from && s.to) return { from:s.from, to:s.to, max:Number(s.max) || 3, coin:Number(s.coin) || 3 };
+  return SANTA_DEFAULT;
+}
+function isSantaDate(d){ const c = santaCfg(); return !!(d && d >= c.from && d <= c.to); }
+/* 서버(Apps Script)와 같은 순서·같은 규칙으로 그날 포스팅 코인을 미리 계산한다 */
+function dayPostCoinsCalc(typesInOrder, date){
+  const c = santaCfg();
+  const list = typesInOrder || [];
+  const santa = isSantaDate(date);
+  let coins = 0;
+  list.forEach((t, i) => {
+    if (santa && i < c.max) coins += c.coin;
+    else coins += (t === 'CPA' && date >= COIN2_FROM) ? 2 : 1;
+  });
+  return coins;
+}
+function orderedTypesForSelectedDay(){
+  const arr = [];
+  (state.items || []).forEach(it => {
+    const ts = (it.types && it.types.length) ? it.types : parseTypes(it.type);
+    ts.forEach(t => arr.push(t));
+  });
+  const cnt = state.counts || {};
+  TYPES.forEach(t => { if ((cnt[t] || 0) > 0) arr.push(t); });
+  TYPES.forEach(t => { for (let k = 1; k < (cnt[t] || 0); k++) arr.push(t); });
+  return arr;
+}
+
+function recapData(){
+  const m = meMember();
+  const s = state.summary;
+  if (!m || !s || !s.study) return null;
+  const study = s.study;
+  const start = study.start || monthStart(), end = study.end || monthEnd();
+  const month = study.month || start.slice(0, 7);
+  const today = study.today || todayStr();
+  const lastDay = today > end ? end : today;
+  const daysTotal = Number(end.slice(8)) || 31;
+  const shielded = computeTreeShields(m, study).shieldedDates;
+  let treeDays = 0, realTreeDays = 0, checkDays = 0;
+  for (let d = 1; d <= daysTotal; d++) {
+    const date = `${month}-${pad2(d)}`;
+    if (date < start || date > end || date > lastDay) continue;
+    if (typesOfDay(m, date).length) checkDays++;
+    if (hasCpaOf(m, date) && postCountOf(m, date) >= 3) realTreeDays++;
+    if (isTreeDay(m, date, shielded)) treeDays++;
+  }
+  const st = computeTreeStreak(m, study);
+  const fbWritten = Number(m.feedback_count) || 0;
+  const fbReceived = (state.fbBox && state.fbBox.ok) ? (Number(state.fbBox.total_comments) || 0) : null;
+  return { total: Number(m.total) || 0, treeDays, shieldTrees: Math.max(0, treeDays - realTreeDays),
+    checkDays, best: st.best || 0, fbWritten, fbReceived, av: avOfMember(m), today };
+}
+function renderRecap(){
+  const body = $('#recapBody');
+  if (!body) return;
+  const d = recapData();
+  if (!d) { body.innerHTML = '<div class="fbox-empty">로그인하면 내 리캡 카드를 볼 수 있어요.</div>'; return; }
+  const charName = (AVATAR_ITEMS[d.av.equip.char] || AVATAR_ITEMS.bear).name;
+  const fbRecvTxt = d.fbReceived === null ? '' : `<span>💖 받은 익명 피드백 ${d.fbReceived}개</span>`;
+  const shieldTxt = d.shieldTrees > 0 ? `<span>🛡️ 방어 트리 ${d.shieldTrees}일 포함</span>` : '';
+  body.innerHTML = `
+    <div class="recap-head">
+      <span class="recap-kicker">🎄 12월 블로그 스터디</span>
+      <h2 id="recapTitle">2026년 12월 리캡</h2>
+      <p class="recap-for">${esc(state.me ? state.me.nickname : '')} · ${esc(fmtMDW(d.today))} 기준</p>
+    </div>
+    <div class="recap-stage-wrap">
+      <div class="avstage recap-stage" id="recapStage">
+        <span class="avstage-badge">✨ 2026 크리스마스 에디션</span>
+        <div class="avbig" id="recapAvatar">${avatarSvg(d.av.equip, { stage: true })}</div>
+        <span class="avname">${esc(charName)}</span>
+      </div>
+    </div>
+    <div class="recap-grid">
+      <div class="recap-stat"><span class="rs-ico">✍️</span><b>${d.total}<small>편</small></b><span class="rs-lbl">총 글 수</span></div>
+      <div class="recap-stat"><span class="rs-ico">🎄</span><b>${d.treeDays}<small>일</small></b><span class="rs-lbl">트리 완성 일수</span></div>
+      <div class="recap-stat"><span class="rs-ico">💌</span><b>${d.fbWritten}<small>건</small></b><span class="rs-lbl">내가 남긴 피드백</span></div>
+      <div class="recap-stat"><span class="rs-ico">🔥</span><b>${d.best}<small>일</small></b><span class="rs-lbl">최장 연속 트리</span></div>
+    </div>
+    <div class="recap-foot"><span>📅 체크인 ${d.checkDays}일</span>${fbRecvTxt}${shieldTxt}</div>
+    <button type="button" class="btn ghost full recap-close" data-recap-close>닫기</button>`;
+  const stage = $('#recapStage');
+  if (stage) {
+    AV_BG_CLASSES.forEach(c => stage.classList.remove(c));
+    if (d.av.equip.bg) stage.classList.add(d.av.equip.bg);
+    stage.classList.toggle('snow', d.av.equip.bg === 'bg_snow' || d.av.equip.bg === 'bg_aurora');
+    const bgSvg = avStageBgHtml(d.av.equip.bg, true);
+    if (bgSvg) stage.insertAdjacentHTML('afterbegin', bgSvg);
+  }
+}
+function openRecap(){
+  const m = $('#recapModal');
+  if (!m) return;
+  if (!state.me) {
+    toast('로그인하면 내 리캡 카드를 볼 수 있어요!');
+    switchTab('checkin');
+    if ($('#lgNick')) setTimeout(() => $('#lgNick').focus(), 220);
+    return;
+  }
+  renderRecap();
+  m.hidden = false;
+  document.body.style.overflow = 'hidden';
+  loadMyFeedback(false).then(() => { const mm = $('#recapModal'); if (mm && !mm.hidden) renderRecap(); }).catch(() => {});
+}
+function closeRecap(){
+  const m = $('#recapModal');
+  if (!m) return;
+  m.hidden = true;
+  document.body.style.overflow = '';
+}
+if ($('#btnOpenRecap')) $('#btnOpenRecap').addEventListener('click', openRecap);
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.closest && e.target.closest('[data-recap-close]')) closeRecap();
+});
 
 (function bindFeedbackComments(){
   const panel = document.getElementById('feedbackPanel');
@@ -4910,12 +5222,14 @@ $('#btnJoin').addEventListener('click', async () => {
 
 $('#btnLogout').addEventListener('click', () => {
   clearMe(); state.me = null; state.pin = '';
+  state.fbBox = null; fbBoxSeq++;
   $('#appView').hidden = true; $('#authView').hidden = false;
   const topBtn = $('#topAuthBtn');
   if (topBtn) topBtn.textContent = '로그인';
   renderHero();
   renderOverallRanks();
   renderFeedback();
+  renderMyFeedback();
   renderMissions();
 });
 
@@ -5279,7 +5593,7 @@ async function refreshQuietly(){
   const active = document.activeElement;
   if (active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT')) return;
   if ([...document.querySelectorAll('.fb-cmt-input')].some(el => el.value.trim().length > 0)) return;
-  await loadSummary(false);
+  await Promise.all([loadSummary(false), loadMyFeedback(false)]);
   if (!state.me) { renderAll(); return; }
   syncBookFromMe();
   if (state.items) await loadItems();
@@ -5391,6 +5705,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeVersionModal(true);
     closeFeedbackModal(true);
+    closeRecap();
   }
 });
 maybeShowVersion();
@@ -5433,6 +5748,33 @@ function closeMailbox(){
   document.body.style.overflow = '';
 }
 if ($('#btnMailbox')) $('#btnMailbox').addEventListener('click', openMailbox);
+
+/* ☕ 건의함 자율후원 계좌 복사 버튼 */
+(function bindMailboxDonate(){
+  const btn = $('#btnMbCopy');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    const txt = '토스뱅크 1001-4090-6238 (이*재)';
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); ok = true; }
+    } catch (e) {}
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+      } catch (e) {}
+    }
+    if (ok) {
+      btn.textContent = '복사 완료 ✓';
+      toast('후원 계좌 정보를 복사했어요!');
+      setTimeout(() => { btn.textContent = '복사'; }, 1600);
+    } else {
+      toast('복사가 잘 안 되면 길게 눌러 복사해 주세요.');
+    }
+  });
+})();
 
 /* 🎄 내 캐릭터 옷장 모달 — 어느 탭에서든 바로 연다 */
 function openAvatarModal(){
