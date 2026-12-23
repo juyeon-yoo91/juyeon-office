@@ -849,6 +849,13 @@
     color:var(--muted); cursor:pointer; padding:4px}
   .ver-badge-line{border:1px solid #d9cdbc; background:#fffdf7; color:var(--ink2); font:inherit; font-size:10.5px; font-weight:800;
     padding:4px 9px; border-radius:999px; cursor:pointer; margin-top:6px; display:inline-block}
+  /* 💎 v9.4 — 초레어 명품 100코인 안내 */
+  .ver-gem100{display:inline-block; margin-left:2px; padding:1px 7px; border-radius:999px; vertical-align:1px;
+    background:linear-gradient(180deg,#ffeaa9,#f6c844); border:1px solid #e7c163; color:#7a4a00;
+    font-size:10.5px; font-weight:900; letter-spacing:-.02em; white-space:nowrap}
+  .ver-gemline{display:block; margin-top:5px; padding:7px 9px; border-radius:11px; background:#fff8e6;
+    border:1px solid #ecd9ae; font-size:11px; line-height:1.55; color:#6b4a12; font-weight:700}
+  .ver-season{display:block; margin-top:4px; font-size:10.5px; line-height:1.45; color:var(--muted); font-weight:700}
 
   /* ══════════════════════════════════════════════════════════
      v9 — 내 대시보드 리뉴얼 (2×2 탭 + 산타 건의함 + 딥그린 히어로
@@ -1828,7 +1835,7 @@
   <footer>
     <b>12월 블로그 스터디 포스팅 체크</b><br>
     아이폰은 공유 → <b>홈 화면에 추가</b> 하면 앱처럼 열려요<br>
-    <button type="button" class="ver-badge-line" id="verBadge">💎 v9.3 업데이트 안내 보기</button>
+    <button type="button" class="ver-badge-line" id="verBadge">💎 v9.4 업데이트 안내 보기</button>
   </footer>
 </div>
 
@@ -1839,13 +1846,13 @@
   <div class="ver-backdrop" data-ver-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="verTitle">
     <button type="button" class="ver-x" data-ver-close aria-label="닫기">×</button>
-    <div class="ver-top">🎄 12월 스터디 공지 · v9.3</div>
-    <h2 id="verTitle">🔥 주간 수익 과제 오픈 · 명품 컬렉션 입고</h2>
-    <p class="ver-sub">매주 바뀌는 3가지 수익 과제판이 열렸어요. 3/3 완주하면 트리 방어권 1장과 ☀️ 해돋이 골드 배지가 따라와요!</p>
+    <div class="ver-top">🎄 12월 스터디 공지 · v9.4</div>
+    <h2 id="verTitle">💎 초레어 명품 8종 입고<br>🔥 12월 마지막 주 수익 과제</h2>
+    <p class="ver-sub">각 100코인짜리 초레어 명품·전설 VIP 8종이 옷장에 들어왔어요! 12월 마지막 주 수익 과제 3/3 완주하면 트리 방어권 1장과 ☀️ 해돋이 골드 배지까지 따라와요.</p>
     <ul class="ver-list">
-      <li><span class="vi">🔥</span><span><b>이번 주 수익 과제 (12/23~12/31)</b> — 내 대시보드에 매주 3개 과제가 열려요. CPA 글을 제출할 때 <b>‘이번 주 과제 연결’</b> 칩만 고르면 오늘 트리 출석과 과제 체크가 한 번에! (3포 중복 인정 · 추가 포스팅 부담 없음)</span></li>
-      <li><span class="vi">🛡️</span><span><b>3/3 완주 보상</b> — 한 주 과제를 모두 완료하면 <b>트리 방어권 1장 자동 지급</b> + <b>☀️ 해돋이 골드 배지</b> 해금! <b>🏅 N주 완주</b> 배지도 차곡차곡 쌓여요.</span></li>
-      <li><span class="vi">💎</span><span><b>연말 신상 &amp; 초레어 명품 컬렉션</b> — 클래식 트위드 재킷 · 화이트 퍼 코트 · 다이아 티아라 · 5성급 호텔 스위트 야경 · 황금 다이아 오라(VIP)까지 12종 입고!</span></li>
+      <li><span class="vi">🔥</span><span><b>12월 마지막 주 수익 과제 (~12/31)</b> — ① 겨울/해돋이 숙소 비교 CPA · ② 일본 기차/입장권 CPA · ③ 여행준비물 + 브랜드커넥트 3종 이상 <b>(매일 3포와 중복 인정!)</b></span></li>
+      <li><span class="vi">🛡️</span><span><b>3/3 완주 보상</b> — 트리 방어권 1장 자동 지급 + <b>☀️ 해돋이 골드 배지</b>(상점 미판매 · 완주 한정) + <b>🏅 N주 완주 배지</b></span></li>
+      <li><span class="vi">💎</span><span><b>초레어 명품 · 전설 VIP 8종 입고</b> <span class="ver-gem100">각 100코인!</span><span class="ver-gemline">🧥 클래식 트위드 재킷 · 🤍 화이트 퍼 코트 · 👛 골드 체인 미니백 · 💎 다이아 티아라 · 🧳 골드 트래블 트렁크 · ✈️ 퍼스트클래스 기내 · 🏙️ 5성급 호텔 스위트 야경 · 🌟 황금 다이아 오라</span><span class="ver-season">시즌 신상 한복 28 · 복주머니 18 · 해돋이 바다 22코인</span></span></li>
       <li><span class="vi">☕</span><span><b>자율 후원 안내 (선택)</b> — 스터디 유지에 보탬이 되고 싶으신 분들만 편하게 응원해 주세요. 의무는 전혀 없으며 모든 기능은 동일해요! (토스뱅크 1001-4090-6238, 산타 건의함에도 상시 안내)</span></li>
     </ul>
     <div class="ver-cta-row">
@@ -2001,7 +2008,7 @@ const COMBO_CLS = {
 const WEEK_KO = ['일','월','화','수','목','금','토'];
 
 /* 🎄 새 버전 안내 팝업용 */
-const APP_VERSION = 'v9.3';
+const APP_VERSION = 'v9.4';
 const SEEN_VERSION_KEY = 'study_seen_version';
 const FIRE_STREAK_DAYS = 5;
 
