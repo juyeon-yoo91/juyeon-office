@@ -4025,7 +4025,13 @@ function startQuestSubmit(slot){
   if (questDoneSet(week.week_id).has(Number(slot))) { toast('이미 완료한 과제예요! ✅'); return; }
   state.questPick = Number(slot) || 0;
   switchTab('checkin');
-  if (typeof renderCheckin === 'function') renderCheckin();
+  if (questLinkEligible(week, state.date)) {
+    if (typeof renderCheckin === 'function') renderCheckin();
+  } else {
+    state.date = clampDate(questToday());
+    if (typeof loadItems === 'function') loadItems().then(() => renderCheckin()).catch(() => renderCheckin());
+    else renderCheckin();
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
   setTimeout(() => {
     const box = $('#questLinkBox');
