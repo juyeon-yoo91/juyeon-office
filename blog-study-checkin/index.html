@@ -6397,7 +6397,14 @@ function openFeedbackModal(fb){
     period.textContent = `${fmtMDW(fb.date)}${endLbl} (새벽 2시 오픈)`;
   }
   if (targets) {
-    targets.innerHTML = fb.slots.map(s => `<span class="fb-pop-chip">👑 ${esc(s.nickname)} 님</span>`).join('');
+    const seen = new Set();
+    const uniq = fb.slots.filter(s => {
+      const k = String((s && s.nickname) || '').trim().toLowerCase();
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    targets.innerHTML = uniq.map(s => `<span class="fb-pop-chip">👑 ${esc(s.nickname)} 님</span>`).join('');
   }
   m.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -6417,7 +6424,7 @@ function maybeShowFeedbackModal(){
   if (fbModalShownThisLoad) return;
   const ver = $('#verModal');
   if (ver && !ver.hidden) return;
-  const fb = state.summary && state.summary.feedback;
+  const fb = feedbackSlotsFromSummary();
   if (!fb || fb.started === false || !Array.isArray(fb.slots) || !fb.slots.length) return;
   if (!fb.date || fb.date !== feedbackDateKST()) return;
   let seenDate = '';
