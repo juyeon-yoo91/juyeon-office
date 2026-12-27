@@ -159,6 +159,34 @@
     if (!rank) scrollBoardToToday();
   }
   const find = $el('#hkFind');
+  // Only take over single-finger horizontal drags. Keep taps, zoom and
+  // vertical scrolling native, even when a search leaves only one row.
+  let swipe=null;
+  grid.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    swipe=e.touches.length===1 ? {x:t.clientX,y:t.clientY,left:grid.scrollLeft,locked:false} : null;
+  },{passive:true});
+  grid.addEventListener('touchmove',e=>{
+    if(!swipe || e.touches.length!==1 || !e.cancelable){swipe=null;return;}
+    const t=e.touches[0],dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;
+    if(!swipe.locked){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;
+      if(Math.abs(dy)>=Math.abs(dx)){swipe=null;return;}
+      swipe.locked=true;
+    }
+    e.preventDefault();
+    grid.scrollLeft=swipe.left-dx;
+  },{passive:false});
+  for(const type of ['touchend','touchcancel']){
+    grid.addEventListener(type,()=>{swipe=null;},{passive:true});
+  }
+  // Discard vertical drift on sideways trackpad gestures, not zoom events.
+  grid.addEventListener('wheel',e=>{
+    if(!e.cancelable || e.ctrlKey || e.shiftKey || e.deltaMode!==0 ||
+       !e.deltaY || Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+    e.preventDefault();
+    grid.scrollLeft+=e.deltaX;
+  },{passive:false});
   if(window.ResizeObserver){
     const sizing=new ResizeObserver(([entry])=>{
       if(!entry.contentRect.width) return;
@@ -259,6 +287,15 @@
   }
   // Re-use the app's actual cards so submitting a mission still uses the same check-in.
   const nav=$el('.tabs-box'), home=$el('#tab-home'), hero=$el('#heroCard');
+  if(window.ResizeObserver){
+    // Measure the controls, not the height we are setting on the calendar.
+    const fitBoard=new ResizeObserver(()=>{
+      if(!grid.clientWidth)return;
+      const frame=Math.ceil(grid.getBoundingClientRect().top+window.scrollY+nav.offsetHeight)+8;
+      grid.style.setProperty('--hk-frame',frame+'px');
+    });
+    for(const part of [tools,nav,$el('.holiday-head'),$el('#banner')]) fitBoard.observe(part);
+  }
   const taskIcon='<svg class="hk-task-icon" viewBox="0 0 42 42" aria-hidden="true"><g transform="rotate(-9 20 20)" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="27" height="33" rx="4" fill="#448073" stroke="#295747" stroke-width=".9"/><rect x="9" y="7" width="21.5" height="28.5" rx="2" fill="#ffebc6" stroke="#d69e54"/><path d="M12 14h16M12 20h14M12 26h14M12 31h10" stroke="#cfb18d" stroke-width="1.4"/><path d="M13 13l2 2 3-4m-5 8 2 2 3-4" stroke="#cb422b" stroke-width="2" fill="none"/><rect x="14" y="3" width="11" height="5" rx="2" fill="#ffb937" stroke="#b8702c"/></g><g transform="rotate(32 30 24)"><path d="M27 8h6v22l-3 6-3-6Z" fill="#f6ae36" stroke="#af6129"/><path fill="#fbe1ae" d="M27 30h6l-3 6Z"/><path d="M28.5 33h3L30 36Z" fill="#342219"/><rect x="27" y="7" width="6" height="6" fill="#dc5435" rx="1"/><path d="M28 14h4" stroke="#fff3d5" stroke-width="2"/></g></svg>';
   const pen='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15 16 3q2-2 4 0t0 4L8 19l-5 1 1-5ZM14 5l4 4m-6 11h9"/></svg>';
   nav.querySelector('[data-tab="board"]').insertAdjacentHTML('beforebegin',

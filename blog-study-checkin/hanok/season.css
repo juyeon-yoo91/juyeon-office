@@ -103,7 +103,13 @@ body.hk{--navy:#203451;--red:#b93924;--paper:#fbf5ea;--dust:#e9ddc9;--sub:#78654
 .hk #boardPodiumCard{margin-top:12px}
 .hk #tab-board .sectTitle{margin:12px 5px 7px}
 .hk #tab-board .sectTitle h2{font-size:15px}
-.hk #gridScroll{overflow:auto;max-height:clamp(315px,65vh,770px);position:relative;scroll-padding:44px 0 0}
+/* Contain the calendar's scroll without locking the rest of the study app. */
+html:has(>body.hk[data-hk-page="board"]),body.hk[data-hk-page="board"]{
+  overflow-x:clip;overscroll-behavior-x:none}
+.hk #tab-board .gridwrap{min-width:0;max-width:100%}
+.hk #gridScroll{overflow:auto;width:100%;max-height:clamp(215px,65vh,770px);
+  max-height:clamp(215px,100svh - var(--hk-frame,35svh),770px);
+  position:relative;scroll-padding:44px 0 0;overscroll-behavior:none;touch-action:pan-y pinch-zoom}
 .hk #gridScroll .grid{--names:clamp(123px,36vw,180px);--day:var(--hk-size,40px)}
 .hk #gridScroll .nick{max-width:var(--names);width:var(--names);min-width:var(--names);padding:0 6px}
 .hk #gridScroll .nickin{gap:2px;min-height:48px;cursor:pointer}
