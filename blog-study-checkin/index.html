@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="포스팅 체크">
 <meta name="robots" content="noindex, nofollow">
-<title>🌸 12월 블로그 스터디 · 복주머니 체크</title>
+<title>🌸 케넨 으쌰으쌰 스터디 · 복주머니 체크</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <style>
@@ -387,7 +387,7 @@
     --bg:#f8f3e9; --card:#fffdf7; --ink:#402c24; --ink2:#655047;
     --muted:#78685f; --line:#dfd4c5; --line2:#eee5d8;
     --shadow:0 3px 12px rgba(76,49,31,.06);
-    --berry:#9d3443; --fir:#315c57; --cocoa:#513124;
+    --berry:#9d3443; --fir:#a83c31; --cocoa:#513124;
   }
   body{
     background-color:#f4eee3;
@@ -488,7 +488,7 @@
     .dcnt b{font-size:17px}
   }
 
-  /* 오늘의 피드백 (매일 2명 순환 + 링크 제출 + 대상 글 링크 목록) */
+  /* 오늘의 피드백 (이틀 + 1명당 15개 순환 + 링크 제출 + 대상 글 링크 목록) */
   .feedback-panel{margin:0 0 8px;background:var(--card);border:1px solid #ded3c2;border-radius:16px;
     box-shadow:var(--shadow);padding:9px 11px 10px}
   .fb-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -602,7 +602,7 @@
     .top-tabs .tab{font-size:12px;letter-spacing:-0.04em;padding:10px 2px}
   }
 
-  /* 🔥 5일 연속 트리 불꽃 */
+  /* 🔥 5일 연속 복주머니 불꽃 */
   .fire{display:inline-block; font-size:.82em; line-height:1; margin-left:2px; vertical-align:-1px;
     filter:drop-shadow(0 1px 2px rgba(226,90,30,.35));}
   table.grid td.nick .fire{font-size:10px; margin-left:1px}
@@ -875,11 +875,11 @@
     position:sticky; top:0; z-index:20; padding:2px 0 3px;
     background:linear-gradient(180deg,#f6f0e6 78%,rgba(246,240,230,0))}
   .tabs-box{flex:1 1 auto; min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:5px; padding:5px; background:#e4eeea; border:1px solid #cbdad4; border-radius:16px}
-  .tabs-box .tab{background:transparent; color:#41564f; font-size:12.5px; font-weight:800;
+    gap:5px; padding:5px; background:#f7e9df; border:1px solid #e6cec0; border-radius:16px}
+  .tabs-box .tab{background:transparent; color:#6b443b; font-size:12.5px; font-weight:800;
     letter-spacing:-.045em; padding:10px 2px; border-radius:11px; white-space:nowrap;
     overflow:hidden; text-overflow:ellipsis; border:0; cursor:pointer}
-  .tabs-box .tab.on{background:#1d5a49; color:#f7f3e6; box-shadow:0 1px 4px rgba(18,60,49,.28)}
+  .tabs-box .tab.on{background:linear-gradient(180deg,#c95443,#a83c31); color:#fff9f0; box-shadow:0 2px 6px rgba(168,60,49,.28)}
   .mailbox-btn{flex:0 0 84px; display:flex; flex-direction:column; align-items:center; justify-content:center;    gap:0; padding:3px 2px 4px; background:linear-gradient(180deg,#fffaf3,#fbe6da);
     border:1px solid #e9cdbd; border-radius:16px; cursor:pointer; box-shadow:0 1px 5px rgba(120,70,50,.08)}
   .mailbox-btn:active{transform:scale(.97)}
@@ -1137,7 +1137,7 @@
   .rk-pane .basis{margin-bottom:9px}
   .rk-pane .actions{margin-top:10px}
 
-  /* 🏆 트리만들기 탭 — 12월 전체 출석부 위 '이번 달 순위' */
+  /* 🏆 트리만들기 탭 — 전체 출석부 위 '이번 달 순위' */
   .bpcard{background:var(--card); border:1px solid #e2d8c8; border-radius:18px;
     box-shadow:var(--shadow); padding:11px 11px 8px; margin:14px 0 0}
   .bp-head{display:flex; align-items:center; justify-content:space-between; gap:7px; margin:0 1px 8px}
@@ -1378,8 +1378,8 @@
     <div class="hd">
       <img class="holiday-art" src="assets/seollal-hero-banner.png" alt="설날 한옥과 떡국 복주머니 일러스트">
       <div class="hero-copy">
-        <p class="study-name">케넨 으쌰으쌰반</p>
-        <h1>12월 블로그<span>스터디</span></h1>
+        <p class="study-name">블로그 포스팅 체크</p>
+        <h1>케넨 으쌰으쌰 <span>스터디</span></h1>
         <p class="sub">순위·피드백 · 포스팅 체크 · 출석부</p>
       </div>
       <button type="button" class="hd-mail" id="btnMailbox" aria-label="건의함 열기" title="복주머니 건의함">
@@ -1508,7 +1508,7 @@
     <section class="recap-entry" id="recapEntry" aria-label="2026년 12월 스터디 리캡">
       <div class="re-left">
         <b>🏅 2026년 12월 스터디 리캡</b>
-        <span>내 총 글 수 · 트리 수 · 피드백 · 내 캐릭터를 한 장 카드로!</span>
+        <span>내 총 글 수 · 복주머니 수 · 피드백 · 내 캐릭터를 한 장 카드로!</span>
       </div>
       <button type="button" class="btn gold recap-open-btn" id="btnOpenRecap">리캡 보기</button>
     </section>
@@ -1564,7 +1564,7 @@
           <div id="rgBookPane" hidden>
             <label for="rgBookPage">오늘까지 읽은 페이지 (0 ~ 528p)</label>
             <input id="rgBookPage" type="number" inputmode="numeric" min="0" max="528" placeholder="예: 120">
-            <p class="hint">진도는 <b>🗓️ 전체 출석부</b> 맨 아래 ‘12월 독서 상황판’에 게이지로 보여요.</p>
+            <p class="hint">진도는 <b>🗓️ 전체 출석부</b> 맨 아래 ‘독서 상황판’에 게이지로 보여요.</p>
           </div>
         </div>
         <button class="btn gold full" id="btnJoin">가입하고 시작하기</button>
@@ -1679,7 +1679,7 @@
           <p class="msg" id="bookMsg"></p>
         </div>
         <div id="bookOff" hidden>
-          <p class="bookoff">케넨 책(528p)도 같이 읽고 있다면 진도를 켜 두세요. <b>🗓️ 전체 출석부</b> 맨 아래 ‘12월 독서 상황판’에 게이지로 나와요.</p>
+          <p class="bookoff">케넨 책(528p)도 같이 읽고 있다면 진도를 켜 두세요. <b>🗓️ 전체 출석부</b> 맨 아래 ‘독서 상황판’에 게이지로 나와요.</p>
           <button class="btn ghost full" id="btnBookOn">📚 책 있음으로 설정하기</button>
           <p class="msg" id="bookOffMsg"></p>
         </div>
@@ -1710,7 +1710,7 @@
         <div class="tpodium" id="boardPodium" aria-live="polite"></div>
       </div>
       <div class="sectTitle">
-        <h2>12월 전체 출석부</h2>
+        <h2>전체 출석부</h2>
         <span class="side" id="boardSide"></span>
       </div>
       <div class="gridwrap">
@@ -1718,8 +1718,8 @@
         <div class="legend">
           <div class="lgrow">
             <span class="lg"><span class="dot v3 c-all" data-mark="3"></span>CPA 포함 3편</span>
-            <span class="lg"><span class="dot v3 c-shield" data-mark="3"></span>방어 트리(상점 20코인)</span>
-            <span class="lg"><span class="fire">🔥</span>5일 연속 트리</span>
+            <span class="lg"><span class="dot v3 c-shield" data-mark="3"></span>방어 복주머니(상점 20코인)</span>
+            <span class="lg"><span class="fire">🔥</span>5일 연속 복주머니</span>
             <span class="lg"><span class="dot v1 c-cpa">C</span>CPA</span>
             <span class="lg"><span class="dot v1 c-home">홈</span>홈피드</span>
             <span class="lg"><span class="dot v1 c-search">검</span>검색형</span>
@@ -1736,7 +1736,7 @@
       </div>
 
       <div class="sectTitle">
-        <h2>📚 12월 독서 상황판</h2>
+        <h2>📚 독서 상황판</h2>
         <span class="side" id="readingSide"></span>
       </div>
       <div class="rboardwrap" id="readingBoard"></div>
@@ -1779,9 +1779,9 @@
           <h2 class="gacha-title">설날 복주머니 행운뽑기</h2>
           <span class="gacha-coin-chip" id="gachaCoinChip">🪙 0코인</span>
         </div>
-        <p class="gacha-sub">다이얼을 돌리면 행운의 복주머니가 톡! 튀어나와요</p>
+        <p class="gacha-sub">복주머니 바구니에서 행운이 톡! 튀어나와요</p>
         <div class="gacha-stage" id="gachaStage">
-          <img class="gacha-machine" src="assets/seollal-gacha-flat.png" alt="설날 복주머니 행운뽑기 기계" width="1122" height="1402">
+          <img class="gacha-machine" src="assets/seollal-bokdanji-gacha.png" alt="설날 복주머니 바구니" width="1233" height="1192" style="object-fit:contain;filter:drop-shadow(0 8px 14px rgba(134,46,39,.14))">
           <span class="gacha-ball" style="--dx:-30px;--dy:-118px;--d:0s;--ball:#e57b68"></span>
           <span class="gacha-ball" style="--dx:26px;--dy:-136px;--d:.06s;--ball:#92c2b2"></span>
           <span class="gacha-ball" style="--dx:-54px;--dy:-96px;--d:.12s;--ball:#f5cf72"></span>
@@ -1789,7 +1789,7 @@
           <span class="gacha-ball" style="--dx:-8px;--dy:-152px;--d:.22s;--ball:#8fb3d4"></span>
           <span class="gacha-ball" style="--dx:8px;--dy:-92px;--d:.28s;--ball:#e57b68"></span>
         </div>
-        <button type="button" class="btn dark full gacha-btn" id="gachaBtn">다이얼 돌리기 (3코인)</button>
+        <button type="button" class="btn dark full gacha-btn" id="gachaBtn">복주머니 뽑기 (3코인)</button>
         <p class="gacha-odds">1% +50코인 · 4% 방어권 · 10% +6코인 · 15% 칭호 · 25% +2코인 · 45% 꽝</p>
         <p class="gacha-mybadge" id="gachaMyBadge" hidden></p>
       </div>
@@ -1830,7 +1830,7 @@
     </section>
 
   <footer>
-    <b>12월 블로그 스터디 포스팅 체크</b><br>
+    <b>케넨 으쌰으쌰 스터디 포스팅 체크</b><br>
     아이폰은 공유 → <b>홈 화면에 추가</b> 하면 앱처럼 열려요<br>
     <button type="button" class="ver-badge-line" id="verBadge">💎 v9.4 업데이트 안내 보기</button>
   </footer>
@@ -1843,7 +1843,7 @@
   <div class="ver-backdrop" data-ver-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="verTitle">
     <button type="button" class="ver-x" data-ver-close aria-label="닫기">×</button>
-    <div class="ver-top">🌸 12월 스터디 공지 · v9.4</div>
+    <div class="ver-top">🌸 케넨 으쌰으쌰 스터디 공지 · v9.4</div>
     <h2 id="verTitle">💎 초레어 명품 8종 입고<br>🔥 12월 마지막 주 수익 과제</h2>
     <p class="ver-sub">각 100코인짜리 초레어 명품·전설 VIP 8종이 옷장에 들어왔어요! 12월 마지막 주 수익 과제 3/3 완주하면 복주머니 방어권 1장과 ☀️ 해돋이 골드 배지까지 따라와요.</p>
     <ul class="ver-list">
@@ -1863,7 +1863,7 @@
   <div class="ver-backdrop" data-fb-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
     <button type="button" class="ver-x" data-fb-close aria-label="닫기">×</button>
-    <div class="ver-top" id="fbModalBadge">💌 오늘의 피드백 데이 · 이틀마다 2명</div>
+    <div class="ver-top" id="fbModalBadge">💌 오늘의 피드백 데이 · 이틀 + 1명당 15개</div>
     <h2 id="fbModalTitle">오늘 피드백 대상자가 열렸어요!</h2>
     <p class="ver-sub" id="fbModalPeriod">새벽 2시 기준 새 피드백 라운드가 시작됐어요.</p>
     <div class="fb-pop-targets" id="fbModalTargets"></div>
@@ -2674,7 +2674,10 @@ function cellLabel(types){
 }
 function cellV(types){ return 'v' + Math.min(3, (types||[]).length || 1); }
 function markText(types){ const arr = types || []; return arr.length >= 3 ? '🌸' : cellLabel(arr); }
-function markHtml(types){ const arr = types || []; return arr.length >= 3 ? MARK_SVG[3] : esc(cellLabel(arr)); }
+const TREE_SVG = '<svg class="mk" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="9.7" y="17" width="2.6" height="4" rx="0.5" fill="#a9723f"/><path d="M11 11.7 Q20.77 14.89 19.5 17.5 Q17.38 19.15 15.25 17.5 Q13.12 19.15 11 17.5 Q8.88 19.15 6.75 17.5 Q4.62 19.15 2.5 17.5 Q1.23 14.89 11 11.7 Z" fill="#135f3f" transform="translate(0 .55)"/><path d="M11 11.7 Q20.77 14.89 19.5 17.5 Q17.38 19.15 15.25 17.5 Q13.12 19.15 11 17.5 Q8.88 19.15 6.75 17.5 Q4.62 19.15 2.5 17.5 Q1.23 14.89 11 11.7 Z" fill="#1b7d4c" stroke="#1b7d4c" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 8.5 Q18.24 11.39 17.3 13.75 Q15.2 15.25 13.1 13.75 Q11 15.25 8.9 13.75 Q6.8 15.25 4.7 13.75 Q3.76 11.39 11 8.5 Z" fill="#135f3f" transform="translate(0 .5)"/><path d="M11 8.5 Q18.24 11.39 17.3 13.75 Q15.2 15.25 13.1 13.75 Q11 15.25 8.9 13.75 Q6.8 15.25 4.7 13.75 Q3.76 11.39 11 8.5 Z" fill="#22965a" stroke="#22965a" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 5.3 Q15.71 7.88 15.1 10 Q13.73 11.25 12.37 10 Q11 11.25 9.63 10 Q8.27 11.25 6.9 10 Q6.29 7.88 11 5.3 Z" fill="#135f3f" transform="translate(0 .45)"/><path d="M11 5.3 Q15.71 7.88 15.1 10 Q13.73 11.25 12.37 10 Q11 11.25 9.63 10 Q8.27 11.25 6.9 10 Q6.29 7.88 11 5.3 Z" fill="#2aa464" stroke="#2aa464" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7.9 9.5 Q8.68 9 9.45 9.5 Q10.22 10 11 9.5 Q11.78 9 12.55 9.5 Q13.32 10 14.1 9.5" fill="none" stroke="#fdf6e0" stroke-width=".72" stroke-linecap="round"/><path d="M6 13.1 Q7.25 12.5 8.5 13.1 Q9.75 13.7 11 13.1 Q12.25 12.5 13.5 13.1 Q14.75 13.7 16 13.1" fill="none" stroke="#fdf6e0" stroke-width=".74" stroke-linecap="round"/><path d="M4.5 16.7 Q5.8 16.05 7.1 16.7 Q8.4 17.35 9.7 16.7 Q11 16.05 12.3 16.7 Q13.6 17.35 14.9 16.7 Q16.2 16.05 17.5 16.7" fill="none" stroke="#fdf6e0" stroke-width=".76" stroke-linecap="round"/><circle cx="9.5" cy="8.2" r="1.15" fill="#e2492b"/><circle cx="7" cy="11.6" r="1.15" fill="#f2b33d"/><circle cx="14.4" cy="11.4" r="1.15" fill="#e2492b"/><circle cx="5.6" cy="15.5" r="1.2" fill="#f2b33d"/><circle cx="10.7" cy="16" r="1.2" fill="#e2492b"/><circle cx="16.5" cy="15.5" r="1.15" fill="#f2b33d"/><path d="M11 .95 L11.6 2.62 L13.38 2.68 L11.97 3.77 L12.47 5.47 L11 4.47 L9.53 5.47 L10.03 3.77 L8.62 2.68 L10.4 2.62 Z" fill="#f0a93c" stroke="#f0a93c" stroke-width="1.15" stroke-linejoin="round"/></svg>';
+const BOK_START_DATE = '2026-12-26';
+function markForDate(dateStr){ return String(dateStr || '') && String(dateStr) < BOK_START_DATE ? TREE_SVG : MARK_SVG[3]; }
+function markHtml(types, dateStr){ const arr = types || []; return arr.length >= 3 ? markForDate(dateStr) : esc(cellLabel(arr)); }
 /* 셀 안 체크마크를 20x20 칩 안에서 픽셀 단위로 정중앙에 그리는 SVG (이모지 폰트 메트릭에 휘둘리지 않게) */
 const MARK_SVG = {
   1: '<svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.4 10.1 8.6 13.2 14.6 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -2768,12 +2771,12 @@ function hasFire(member){
 function fireBadge(member){
   if (!hasFire(member)) return '';
   const st = computeTreeStreak(member, state.summary?.study);
-  const label = st.best > 0 ? `🔥 ${st.best}일 연속 트리 달성!` : '🔥 5일 연속 트리 달성!';
+  const label = st.best > 0 ? `🔥 ${st.best}일 연속 복주머니 달성!` : '🔥 5일 연속 복주머니 달성!';
   return `<span class="fire" title="${esc(label)}">🔥</span>`;
 }
 function fireBadgeNick(nick){
   if (!nick || !fireSet().has(String(nick).toLowerCase())) return '';
-  return `<span class="fire" title="🔥 5일 연속 트리 달성!">🔥</span>`;
+  return `<span class="fire" title="🔥 5일 연속 복주머니 달성!">🔥</span>`;
 }
 
 /* 💖 피드백 왕 — 누적 피드백 작성 수 상위 3명(1건 이상)에게 하트 배지를 단다 */
@@ -3590,7 +3593,7 @@ function renderItems(items, future){
       ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(shortUrl(url))}</a>`
       : `<span class="lnk" style="color:var(--muted)">링크 없음</span>`;
     return `<div class="irow">
-      <span class="dot ${cellV(types)} ${comboCls(types)}" title="${esc(comboLabel(types))}">${markHtml(types)}</span>
+      <span class="dot ${cellV(types)} ${comboCls(types)}" title="${esc(comboLabel(types))}">${markHtml(types, state.date)}</span>
       <span class="itxt">
         <b>${i + 1}번째 · ${esc(comboLabel(types))}</b>
         ${link}
@@ -4220,11 +4223,12 @@ function renderCheckin(){
   if (saved.length) {
     const dayTotal = Number(day.total) || 0;
     const treeOn = isTreeMarks(saved, dayTotal);
-    const treeHint = treeOn ? ' · ✨ 복주머니 완성!'
-      : (saved.indexOf('CPA') < 0 ? ' · CPA 1편 넣으면 트리!'
+    const symName = state.date < BOK_START_DATE ? '트리' : '복주머니';
+    const treeHint = treeOn ? ` · ✨ ${symName} 완성!`
+      : (saved.indexOf('CPA') < 0 ? ` · CPA 1편 넣으면 ${symName}!`
       : (dayTotal < 3 ? ` · ${3 - dayTotal}편 더!` : ''));
     box.className = 'statusBox hit';
-    box.innerHTML = `<span class="big dot ${treeOn ? 'v3 c-all' : cellV(saved) + ' ' + comboCls(saved)}">${treeOn ? MARK_SVG[3] : esc(cellLabel(saved))}</span>
+    box.innerHTML = `<span class="big dot ${treeOn ? 'v3 c-all' : cellV(saved) + ' ' + comboCls(saved)}">${treeOn ? markForDate(state.date) : esc(cellLabel(saved))}</span>
       <span class="txt">${fmtMDW(state.date)} 체크 완료 · <b style="color:var(--cpa)">${esc(comboLabel(saved))}</b>
       <small>${items.length}건 제출 · 합쳐 ${dayTotal}편${treeHint}</small></span>`;
     btnCheck.textContent = '＋ 포스팅 추가 저장';
@@ -4259,7 +4263,7 @@ function renderCheckin(){
     if (pvTypes.length) {
       const pvTree = isTreeMarks(pvTypes, pvTotal);
       pv.className = 'pv dot ' + (pvTree ? 'v3 c-all' : cellV(pvTypes) + ' ' + comboCls(pvTypes));
-      pv.innerHTML = pvTree ? MARK_SVG[3] : esc(cellLabel(pvTypes));
+      pv.innerHTML = pvTree ? markForDate(state.date) : esc(cellLabel(pvTypes));
     } else {
       pv.className = 'pv';
       pv.textContent = '✓';
@@ -4390,16 +4394,18 @@ function renderBoard(){
       const date = `${s.study.month}-${pad2(d)}`;
       const arr = typesOfDay(m, date);
       const future = date > today;
+      const daySym = date < BOK_START_DATE ? '트리' : '복주머니';
+      const dayIcon = date < BOK_START_DATE ? '🎄' : '🌸';
       if (sh.shieldedDates.has(date)) {
         const orig = arr.length ? ` (기존: ${comboLabel(arr)})` : '';
-        const tip = `${fmtMDW(date)} 🛡️ 복주머니 방어권으로 트리 복구!${orig}`;
-        body += `<td class="day"><span class="dot v3 c-shield" title="${esc(tip)}">${MARK_SVG[3]}</span></td>`;
+        const tip = `${fmtMDW(date)} 🛡️ 방어권으로 ${daySym} 복구!${orig}`;
+        body += `<td class="day"><span class="dot v3 c-shield" title="${esc(tip)}">${markForDate(date)}</span></td>`;
       } else if (isTreeDay(m, date)) {
         const cnt = postCountOf(m, date);
-        const tip = `${fmtMDW(date)} 🌸 트리 완성! (CPA 포함 ${cnt}편)`;
-        body += `<td class="day"><span class="dot v3 c-all" title="${esc(tip)}">${MARK_SVG[3]}</span></td>`;
+        const tip = `${fmtMDW(date)} ${dayIcon} ${daySym} 완성! (CPA 포함 ${cnt}편)`;
+        body += `<td class="day"><span class="dot v3 c-all" title="${esc(tip)}">${markForDate(date)}</span></td>`;
       } else if (arr.length) {
-        const tip = `${fmtMDW(date)} ${comboLabel(arr)} · ${postCountOf(m, date)}편 (CPA 1편 포함 3편이면 트리)`;
+        const tip = `${fmtMDW(date)} ${comboLabel(arr)} · ${postCountOf(m, date)}편 (CPA 1편 포함 3편이면 ${daySym})`;
         body += `<td class="day"><span class="dot ${cellV(arr)} ${comboCls(arr)}" title="${esc(tip)}">${esc(cellLabel(arr))}</span></td>`;
       } else {
         body += `<td class="day ${future?'future':''}"></td>`;
@@ -4414,7 +4420,7 @@ function renderBoard(){
   $('#boardSide').textContent = `${members.length}명`;
   const elapsed = s.study.daysElapsed;
   $('#boardNote').innerHTML = elapsed > 0
-    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · 🌸 <b>CPA 1편 포함 총 3편</b>이면 트리 완성 · 🛍️ 상점에서 <b>20코인</b>으로 산 복주머니 방어권만큼 못 채운 날 앞날짜부터 🌸🛡️ 방어 · 🔥 5일 연속 트리`
+    ? `${fmtMD(start)} ~ ${fmtMD(end)} · 오늘까지 ${elapsed}일 경과 · 🌸 <b>CPA 1편 포함 총 3편</b>이면 트리 완성 · 🛍️ 상점에서 <b>20코인</b>으로 산 복주머니 방어권만큼 못 채운 날 앞날짜부터 🌸🛡️ 방어 · 🔥 5일 연속 복주머니`
     : `${fmtMD(start)} 시작 전이에요 · 12월 1일부터 체크할 수 있어요 · 칸 글자 <b>C</b> CPA · <b>홈</b> 홈피드 · <b>검</b> 검색형`;
 
   if (sc && !sc.dataset.scrolledToday) {
@@ -4439,7 +4445,7 @@ function scrollBoardToToday(){
   });
 }
 
-/* --- 📚 12월 독서 상황판 --- */
+/* --- 📚 독서 상황판 --- */
 function renderReadingBoard(){
   const s = state.summary;
   const box = $('#readingBoard');
@@ -4471,7 +4477,7 @@ function renderReadingBoard(){
     </div>`;
   }).join('');
 
-  box.innerHTML = `<div class="rboardhead"><b>📚 12월 독서 상황판 · 케넨 528p</b><span>${readers.length}명 참여</span></div>${rows}`;
+  box.innerHTML = `<div class="rboardhead"><b>📚 독서 상황판 · 케넨 528p</b><span>${readers.length}명 참여</span></div>${rows}`;
 }
 
 /* 기간(win)을 넘겨 받아 기준별 순위를 만든다 — 전체 랭킹·피드백 대상 계산이 함께 쓴다 */
@@ -4607,7 +4613,7 @@ function renderBoardMyRank(basis, rows, hasTop, unavailable = false){
   bar.innerHTML = `<span class="bp-me-txt">내 순위 <b>${idx + 1}위</b> · ${cntTxt} <span class="bp-me-all">(${rows.length}명 중)</span></span>`;
 }
 
-/* 🏆 트리만들기 탭 — '12월 전체 출석부' 표 바로 위 이번 달 순위 시상대 */
+/* 🏆 트리만들기 탭 — '전체 출석부' 표 바로 위 이번 달 순위 시상대 */
 function renderBoardPodium(unavailable = false){
   const pod = $('#boardPodium');
   if (!pod) return;
@@ -4720,7 +4726,7 @@ function renderDailyRanks(unavailable = false){
     '</li>').join('');
 }
 
-/* --- 오늘의 피드백 (매일 2명 순환 + 링크 제출 + 하단 링크 목록) --- */
+/* --- 오늘의 피드백 (이틀 + 1명당 15개 순환 + 링크 제출 + 하단 링크 목록) --- */
 function feedbackSlotsFromSummary(){
   const s = state.summary;
   if (!s) return null;
@@ -4841,7 +4847,7 @@ function renderFeedback(unavailable = false){
             </div>
           </div>`;
         }).join('')
-      : `<div class="fb-empty">💌 ${esc(startLbl)}부터 이틀마다 2명씩 시작해요!</div>`;
+      : `<div class="fb-empty">💌 ${esc(startLbl)}부터 이틀 + 1명당 15개씩 시작해요!</div>`;
     if (formEl) formEl.hidden = true;
     if (skipEl) skipEl.hidden = true;
     return;
@@ -5384,7 +5390,7 @@ function renderShop(){
       '<div class="shop-item">' +
         '<div class="shop-item-top">' +
           '<span class="shop-item-emoji">🛡️</span>' +
-          '<div class="shop-item-info"><b>복주머니 방어권</b><span>못 채운 날을 🌸🛡️ 방어 트리로 복구해요. 산 개수만큼 앞날짜부터 채워져요.</span></div>' +
+          '<div class="shop-item-info"><b>복주머니 방어권</b><span>못 채운 날을 🌸🛡️ 방어 복주머니로 복구해요. 산 개수만큼 앞날짜부터 채워져요.</span></div>' +
           '<span class="shop-price">🪙 20</span>' +
         '</div>' +
         '<button type="button" class="btn gold full shop-buy" data-item="shield" ' + (canShield ? '' : 'disabled') + '>' +
@@ -5713,13 +5719,13 @@ function renderGacha(){
   if (chip) chip.textContent = state.me ? `🪙 ${purse.balance}코인` : '🪙 —';
 
   if (!state.me) {
-    btn.textContent = '로그인하고 다이얼 돌리기 (3코인)';
+    btn.textContent = '로그인하고 복주머니 뽑기 (3코인)';
     btn.disabled = true;
   } else if (purse.balance < GACHA_COST) {
     btn.textContent = `코인 부족 (보유 ${purse.balance}코인)`;
     btn.disabled = true;
   } else {
-    btn.textContent = '다이얼 돌리기 (3코인)';
+    btn.textContent = '복주머니 뽑기 (3코인)';
     btn.disabled = false;
   }
 
@@ -6397,7 +6403,7 @@ function openFeedbackModal(fb){
   const badge = $('#fbModalBadge');
   const period = $('#fbModalPeriod');
   const targets = $('#fbModalTargets');
-  if (badge) badge.textContent = fb.round ? `💌 ${fb.round}바퀴 피드백 데이 · 이틀마다 2명` : '💌 오늘의 피드백 데이 · 이틀마다 2명';
+  if (badge) badge.textContent = fb.round ? `💌 ${fb.round}바퀴 피드백 데이 · 이틀 + 1명당 15개` : '💌 오늘의 피드백 데이 · 이틀 + 1명당 15개';
   if (period && fb.date) {
     const endLbl = fb.end_date && fb.end_date !== fb.date ? ` ~ ${fmtMDW(fb.end_date)}` : '';
     period.textContent = `${fmtMDW(fb.date)}${endLbl} (새벽 2시 오픈)`;
