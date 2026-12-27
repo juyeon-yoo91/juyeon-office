@@ -228,9 +228,17 @@ body.hk[data-hk-page="home"].hk-finale{background:linear-gradient(#25355c 0,#424
 .hk #hkStamps small.hk-has-cpa{color:#256252}
 .hk #hkNudge{font-size:13px;font-weight:500;color:#725f50;margin:10px 0 0;line-height:1.5;letter-spacing:-.035em;overflow-wrap:anywhere}
 .hk .hk-bag{width:clamp(70px,22vw,98px);aspect-ratio:1;position:relative;flex:none;margin-right:-3px}
-.hk .hk-bag .hk-icon{width:100%;height:100%;filter:drop-shadow(0 4px 3px #834f281e)}
-.hk .hk-bag:before,.hk .hk-bag:after{content:'✦';position:absolute;left:-6%;top:24%;font-size:16px;color:#e1aa38}
-.hk .hk-bag:after{left:auto;right:-2%;top:14%;font-size:12px}
+.hk .hk-bag .hk-icon{position:absolute;inset:0;width:100%;height:100%}
+.hk .hk-bag .hk-icon:first-child{filter:grayscale(1);opacity:.38}
+.hk .hk-bag .hk-icon+.hk-icon{clip-path:inset(var(--bag-top,100%) 0 0)}
+.hk .hk-bag[data-step="1"]{--bag-top:66.6667%}
+.hk .hk-bag[data-step="2"]{--bag-top:33.3333%}
+.hk .hk-bag[data-step="3"]{--bag-top:0%;filter:drop-shadow(0 4px 3px #834f281e)}
+@media(prefers-reduced-motion:no-preference){
+ .hk .hk-bag:not([data-step="0"]) .hk-icon+.hk-icon{transition:clip-path .42s ease-out}
+}
+.hk .hk-bag[data-step="3"]:before,.hk .hk-bag[data-step="3"]:after{content:'✦';position:absolute;left:-6%;top:24%;font-size:16px;color:#e1aa38}
+.hk .hk-bag[data-step="3"]:after{left:auto;right:-2%;top:14%;font-size:12px}
 .hk #heroCard .hero-ctas{display:flex;flex-direction:column;gap:3px;margin-top:12px}
 .hk #heroCard .hero-cta{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;font-size:15px;height:48px;border-radius:14px;letter-spacing:-.035em}
 .hk #heroCard .hero-cta.gold{background:#be412b;box-shadow:0 2px 1px #963520}

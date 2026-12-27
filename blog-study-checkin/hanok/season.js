@@ -340,11 +340,17 @@
   hero.prepend(original);
   original.insertAdjacentHTML('beforebegin','<div class="hk-pouch"><div class="hk-pocket-main">'+
     button('info','오늘의 복주머니 <span aria-hidden="true">ⓘ</span>','hk-info','aria-label="오늘의 복주머니 상세" aria-expanded="false" aria-controls="hkExtra"')+
-    '<div id="hkStamps"></div><p id="hkNudge"></p></div><span class="hk-bag">'+icon(1)+'</span></div>');
+    '<div id="hkStamps"></div><p id="hkNudge"></p></div><span class="hk-bag" data-step="0" role="img" aria-label="빈 복주머니">'+icon(1)+icon(1)+'</span></div>');
   $el('#btnHeroFb').innerHTML=icon(5)+'<span>피드백 남기기 <b>+2코인</b></span> <span aria-hidden="true">›</span>';
   function pocket(){
     const m=meMember(),d=dailyDate();
     const count=m?postCountOf(m,d):0, cpa=!!m&&hasCpaOf(m,d), complete=!!m&&isTreeDay(m,d);
+    // The third flower and the drawstring unlock together, only on a completed day.
+    const step=complete ? 3 : Math.min(count,2);
+    const bag=hero.querySelector('.hk-bag');
+    bag.dataset.step=String(step);
+    bag.setAttribute('aria-label',['빈 복주머니','복주머니 3분의 1 채움','복주머니 3분의 2 채움','복주머니 완성'][step]);
+    const tally=count>3 || (count===3&&!complete) ? count+'편' : count+' / 3편';
     const name=m?m.nickname+'님, ':'';
     const note=!state.me?'로그인하고 오늘의 첫 글을 체크해 보세요.':
       !m?'오늘 기록을 불러오고 있어요.':
@@ -353,8 +359,8 @@
       !cpa && count>=2?name+'CPA 글 한 편이면 완성이에요.':
       count===2?name+'마지막 꽃도장을 찍어 보세요.':
       !cpa?'CPA 한 편을 포함해 두 편 더 쓰면 완성이에요.':name+'두 편 더 쓰면 완성이에요.';
-    $el('#hkStamps').innerHTML='<span aria-hidden="true">'+[0,1,2].map(i=>i<count?icon(7):'<i class="hk-blank">+</i>').join('')+'</span>'+
-      '<b>'+count+' / 3편</b><small class="'+(cpa?'hk-has-cpa':'')+'">'+(cpa?'✓ CPA 완료':'CPA 필요')+'</small>';
+    $el('#hkStamps').innerHTML='<span aria-hidden="true">'+[0,1,2].map(i=>i<step?icon(7):'<i class="hk-blank">+</i>').join('')+'</span>'+
+      '<b>'+tally+'</b><small class="'+(cpa?'hk-has-cpa':'')+'">'+(cpa?'✓ CPA 완료':'CPA 필요')+'</small>';
     $el('#hkNudge').textContent=note;
     $el('#btnHeroCheck').innerHTML=pen+(complete?'한 편 더 체크하기':'오늘 글 체크하기');
   }
