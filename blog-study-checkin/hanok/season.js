@@ -480,12 +480,15 @@
   });
 
   // The public calendar has totals per day, not per-post times or feedback authors.
+  const liveBar=document.createElement('div');
+  liveBar.className='aj-extras';
+  liveBar.style.margin='0 auto 10px';
   const extras=document.createElement('div');
   extras.className='aj-extras';
-  extras.innerHTML='<button type="button" class="aj-news" aria-label="우리 반 실시간 활동 보기"><span class="aj-live">실시간</span><span id="ajStory"></span><span class="aj-more">›</span></button>'+
-    '<button type="button" class="aj-ticket" id="ajEvent"></button>';
+  liveBar.innerHTML='<button type="button" class="aj-news" aria-label="우리 반 실시간 활동 보기"><span class="aj-live">실시간</span><span id="ajStory"></span><span class="aj-more">›</span></button>';
+  extras.innerHTML='<button type="button" class="aj-ticket" id="ajEvent"></button>';
   hero.after(extras);
-  const news=extras.querySelector('.aj-news'),eventButton=$el('#ajEvent');
+  const news=liveBar.querySelector('.aj-news'),eventButton=$el('#ajEvent');
   let snapshot=null,feedDay='',previous=new Map(),queue=[],cursor=0,updated=0,failed=false;
   function noteSummary(s){
     if(!s?.study?.today || !Array.isArray(s.members)||s===snapshot)return;
@@ -672,6 +675,7 @@
     }
   }
   home.insertAdjacentHTML('afterbegin','<section id="hkHome" aria-label="우리 반 공동 미션" hidden></section>');
+  home.prepend(liveBar);
   const original=document.createElement('div');
   original.id='hkExtra';original.hidden=true;
   original.append(hero.querySelector('.hero-top'),hero.querySelector('.hero-main'));
