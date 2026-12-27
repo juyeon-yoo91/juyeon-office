@@ -489,7 +489,29 @@
   extras.innerHTML='<button type="button" class="aj-ticket" id="ajEvent"></button>';
   hero.after(extras);
   const news=liveBar.querySelector('.aj-news'),eventButton=$el('#ajEvent');
-  let snapshot=null,feedDay='',previous=new Map(),queue=[],cursor=0,updated=0,failed=false;
+  let snapshot=null,feedDay='',previous=new Map(),queue=[],cursor=0,updated=0,failed=false,activity=null,activitySig='';
+  // Real activity times from the server. Events are shown newest first (ts descending) when present.
+  const ACTIVITY_TYPES=new Set(['first_post','pouch','achievement','ticket_win']);
+  function activityText(e){
+    const label=typeof e.label==='string'?esc(e.label.trim()):'';
+    if(e.type==='first_post')return label||'오늘 첫 글을 썼어요!';
+    if(e.type==='pouch')return label||'복주머니 완성!';
+    if(e.type==='achievement')return '업적 달성'+(label?' · '+label:'');
+    if(e.type==='ticket_win')return e.prize_code==='miss'?'세뱃돈 뽑기'+(label?' · '+label:' · 꽝'):'세뱃돈 뽑기 당첨'+(label?' · '+label:'');
+    return '';
+  }
+  function activityItems(s,act){
+    const members=new Map(s.members.map(m=>[m.nickname.toLowerCase(),m]));
+    return act.events.map((e,i)=>{
+      if(!e||!ACTIVITY_TYPES.has(e.type))return null;
+      const m=members.get(String(e.nickname||'').toLowerCase());
+      const text=m?activityText(e):'';
+      if(!text)return null;
+      const ms=typeof e.ts==='string'?Date.parse(e.ts):NaN;
+      return {m,n:0,done:e.type==='pouch',text,type:e.type,ts:Number.isFinite(ms)?ms:0,i,
+        date:/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:''};
+    }).filter(Boolean).sort((a,b)=>b.ts-a.ts||a.i-b.i);
+  }
   function noteSummary(s){
     if(!s?.study?.today || !Array.isArray(s.members)||s===snapshot)return;
     const d=s.study.today;
@@ -507,6 +529,18 @@
     previous=now;feedDay=d;snapshot=s;
     if(!comparable||changed.length)cursor=0;
     queue=changed.concat(rows);
+    // Use the server's hanok_activity.events when it has any; otherwise keep the day-count rows above.
+    const act=s.hanok_activity,items=act&&Array.isArray(act.events)?activityItems(s,act):[];
+    const sig=items.map(x=>x.ts+'|'+x.type+'|'+x.m.nickname).join('>');
+    activity=null;
+    if(items.length){
+      if(sig!==activitySig)cursor=0;
+      activity={day:/^\d{4}-\d{2}-\d{2}$/.test(act.date||'')?act.date:d,
+        writers:items.filter(x=>x.type==='first_post').length,
+        complete:items.filter(x=>x.type==='pouch').length};
+      queue=items;
+    }
+    activitySig=sig;
   }
   const feedActive=()=>updated>0&&!failed&&Date.now()-updated<115000&&feedDay===dailyDate();
   function story(){
@@ -521,16 +555,18 @@
   function newsList(){
     const box=$el('#ajStories');
     if(!box||!modal.open)return;
-    const count=queue.filter(x=>x.done).length;
+    const count=activity?activity.complete:queue.filter(x=>x.done).length;
+    const friends=activity?activity.writers:queue.length;
+    const day=activity?activity.day:feedDay;
     const msg=feedActive()?'1분마다 새 소식을 확인해요.':failed?'연결이 끊겨 마지막 기록을 보여 드려요.':'마지막으로 불러온 기록이에요.';
-    box.innerHTML='<div class="aj-summary"><b>'+(feedDay?shortDate(feedDay)+' · ':'')+'글 쓴 친구 '+queue.length+'명</b><b>완성 '+count+'명</b></div><p>'+msg+'</p>'+
+    box.innerHTML='<div class="aj-summary"><b>'+(day?shortDate(day)+' · ':'')+'글 쓴 친구 '+friends+'명</b><b>완성 '+count+'명</b></div><p>'+msg+'</p>'+
       (queue.map(({m,text,done},i)=>'<button type="button" data-profile="'+i+'">'+avFaceHtml(m)+'<span><b>'+esc(m.nickname)+'</b><small>'+text+'</small></span>'+icon(done?1:7)+'<span aria-hidden="true">›</span></button>').join('')||'<p>아직 등록된 글이 없어요.</p>');
   }
   news.onclick=()=>{
     show('우리 반 활동','<div id="ajStories"></div>');
     newsList();
     $el('#ajStories').onclick=e=>{
-      const b=e.target.closest('button[data-profile]');if(b&&queue[b.dataset.profile])person(queue[b.dataset.profile].m,feedDay);
+      const b=e.target.closest('button[data-profile]'),item=b&&queue[b.dataset.profile];if(item)person(item.m,item.date||feedDay);
     };
   };
   setInterval(()=>{
