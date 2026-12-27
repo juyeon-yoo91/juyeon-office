@@ -1,5 +1,5 @@
 /* Optional seasonal view. All counts are projections of the existing study summary.
-   No extra network calls, storage, currency changes or inventory writes. */
+   Annual sticker progress uses local storage. Ticket redemption requires explicit server support. */
 (() => {
   'use strict';
   const $el = selector => document.querySelector(selector);
@@ -296,6 +296,307 @@
     });
     for(const part of [tools,nav,$el('.holiday-head'),$el('#banner')]) fitBoard.observe(part);
   }
+  const shelf=document.createElement('section');
+  shelf.id='tab-awards';shelf.hidden=true;
+  home.after(shelf);
+  const ribbonIcon='<span class="aj-ribbon" aria-hidden="true">'+icon(7)+'</span>';
+  nav.querySelector('[data-tab="resources"]').insertAdjacentHTML('afterend',
+    '<button type="button" data-tab="awards" class="tab" aria-controls="tab-awards">'+ribbonIcon+'업적함</button>');
+  nav.classList.add('aj-nav');
+  const awardButton=nav.querySelector('[data-tab="awards"]');
+  awardButton.onclick=()=>switchTab('awards');
+  // A dated entry is [posts, CPA/home/search bitmask, shield]. No names of classmates, URLs or content.
+  const yearStart='2027-01-01',yearEnd='2027-12-31';
+  let selectedFilter=0,awards=[],shelfOwner='',archive={},seen='',synced=false,canSave=true;
+  function saveBook(){
+    if(!shelfOwner||state.demo)return;
+    try{localStorage.setItem(shelfOwner,JSON.stringify({days:archive,seen}));canSave=true;}catch{canSave=false;}
+  }
+  function updateJournal(){
+    const m=meMember(),s=state.summary?.study;
+    const key=m?'hk-annual-2027:'+encodeURIComponent(m.nickname.toLowerCase()):'';
+    if(key!==shelfOwner){
+      shelfOwner=key;archive={};seen='';selectedFilter=0;nearly=false;preview=false;canSave=true;
+      if(key&&!state.demo)try{
+        const saved=JSON.parse(localStorage.getItem(key));
+        if(saved?.days&&typeof saved.days==='object'&&!Array.isArray(saved.days)){archive=saved.days;seen=saved.seen||'';}
+      }catch{}
+    }
+    synced=false;
+    if(m&&s?.start&&s.end&&s.today&&s.today>=yearStart){
+      // Prefer the server's complete, authenticated yearly history if present.
+      const book=m.year_book_2027;
+      const original=JSON.stringify(archive);
+      if(book?.complete===true&&book.days&&typeof book.days==='object'&&!Array.isArray(book.days)){
+        archive={};
+        for(const [date,row] of Object.entries(book.days)){
+          if(/^2027-\d\d-\d\d$/.test(date)&&date<=s.today&&Array.isArray(row)&&Number.isSafeInteger(row[0])&&row[0]>=0)
+            archive[date]=[row[0],Number(row[1])&7,row[2]?1:0];
+        }
+        synced=true;
+      }
+      const shields=computeTreeShields(m,s).shieldedDates;
+      for(let date=s.start<yearStart?yearStart:s.start;date<=s.today&&date<=s.end&&date<=yearEnd;date=addDays(date,1)){
+        const n=postCountOf(m,date),types=typesOfDay(m,date),shield=shields.has(date);
+        const mask=(types.includes('CPA')?1:0)+(types.includes('홈피드')?2:0)+(types.includes('검색형')?4:0);
+        if(n||shield)archive[date]=[n,mask,shield?1:0];
+        else delete archive[date];
+      }
+      if(JSON.stringify(archive)!==original)saveBook();
+    }
+    awards=marksFor(archive,s?.today||'');
+    const ids=awards.filter(a=>a.done).map(a=>a.id).join();
+    awardButton.classList.toggle('aj-new',!!ids&&seen!==ids&&state.tab!=='awards');
+  }
+  function marksFor(records,today){
+    let days=0,posts=0,run=0,best=0,full=0,cpa=0,homeDays=0,searchDays=0,variety=0,weekends=0,marathon=0,last='';
+    for(const d of Object.keys(records).sort()){
+      if(d<yearStart||d>yearEnd||d>today||!Array.isArray(records[d]))continue;
+      const [n,mask,shield]=records[d];
+      if(!Number.isSafeInteger(n)||n<0)continue;
+      if((n>=3&&(mask&1))||shield)full++;
+      if(!n)continue;
+      const adjacent=!!last&&addDays(last,1)===d;
+      days++;posts+=n;run=adjacent?run+1:1;best=Math.max(run,best);
+      if(mask&1)cpa++;
+      if(mask&2)homeDays++;
+      if(mask&4)searchDays++;
+      if(mask===7&&n>=3)variety++;
+      if(n>=5)marathon++;
+      if(dowOf(d)===0&&adjacent)weekends++;
+      last=d;
+    }
+    const rows=[];
+    const add=(group,name,value,target,unit,goal)=>rows.push({id:rows.length,group,name,value,target,unit,goal,done:value>=target});
+    function set(group,value,goals,names,unit,goal){
+      goals.forEach((n,i)=>add(group,names[i],value,n,unit,goal(n)));
+    }
+    set('매일 한 편',days,[1,30,100,200,300,365],
+      ['첫 장을 열어요','쑥쑥 한 달','백 일의 조각','달빛 단골','포근한 삼백 일','일 년 개근상'],'일',
+      n=>n===365?'하루도 빠짐없이 365일 쓰기':n===1?'첫 글 한 편 쓰기':'하루 한 편 이상 쓴 날 '+n+'일');
+    set('연속 글쓰기',best,[3,7,30,100,200,300],
+      ['삼일빵','폴짝 일주일','딸기우유 한 달','백 일의 질주','비가 와도 총총','우주로 출발!'],'일',
+      n=>n+'일 연속으로 한 편 이상 쓰기');
+    set('하루 미션',full,[3,10,30,100,200,300],
+      ['푸딩 한 입','딸기 저글링','오븐 장갑','백 층 팬케이크','딸기 한가득','파티를 열자!'],'일',
+      n=>'하루 미션 '+n+'일 완성하기');
+    set('차곡차곡 쓴 글',posts,[10,50,100,200,500,1000],
+      ['다람쥐 메모장','수달의 노트북','백 장의 추억','꼬마 도서관','타자기의 달인','천 편의 작가'],'편',
+      n=>'올해 쓴 글 '+format(n)+'편 모으기');
+    const special='나만의 글 습관';
+    add(special,'주말 소풍',weekends,30,'회','토·일 모두 글 쓴 주말 30번');
+    add(special,'세 가지 물감',variety,50,'일','세 종류를 모두 쓴 날 50일');
+    add(special,'반짝이는 별',cpa,200,'일','CPA 글 쓴 날 200일');
+    add(special,'홈피드 편지',homeDays,100,'일','홈피드 글 쓴 날 100일');
+    add(special,'검색어 풍선',searchDays,100,'일','검색형 글 쓴 날 100일');
+    add(special,'다섯 편의 선물',marathon,100,'일','하루 다섯 편 이상 쓴 날 100일');
+    return rows;
+  }
+  // Crop the original pencil sheets with CSS. Incomplete stickers show the actual fraction.
+  const stationery=[
+    [12,17,299,312],[348,27,595,306],[624,31,922,304],[924,28,1253,301],
+    [17,317,305,627],[326,333,590,622],[684,315,870,625],[939,344,1243,620],
+    [6,636,300,928],[309,647,601,938],[608,631,923,936],[936,634,1252,935],
+    [7,945,301,1249],[306,972,601,1235],[615,950,920,1250],[940,975,1251,1243]
+  ];
+  const animals=[
+    [12,8,232,238],[242,12,449,238],[456,9,680,239],[684,12,911,239],[916,11,1134,240],[1137,9,1370,240],
+    [10,257,230,474],[232,259,456,472],[457,256,670,475],[674,250,905,472],[918,258,1132,475],[1133,244,1370,475],
+    [10,487,236,706],[237,479,440,706],[450,490,677,707],[681,487,904,707],[905,490,1128,706],[1132,486,1366,706],
+    [3,721,231,926],[232,720,446,920],[453,720,671,926],[687,713,894,923],[904,714,1131,923],[1146,711,1368,922],
+    [2,939,235,1142],[244,931,445,1143],[447,930,677,1143],[681,940,905,1138],[908,929,1119,1143],[1135,928,1370,1143]
+  ];
+  // A negative number indexes the stationery sheet, starting with -1.
+  const stickers=[-1,1,-3,3,-4,5, -5,7,-7,9,-6,11, -9,13,-10,15,-8,-11, 18,19,-14,21,-15,23, -12,25,26,-16,28,29];
+  const notes=[
+    '첫 장을 살짝 넘겨 볼까?','한 달만큼 자란 새싹이야!','백 일을 한 땀씩 꿰맸어.','이백 밤, 달님도 내 독자야.','삼백 일을 포근히 걸쳤어.','빈칸 하나 없는 나의 일 년!',
+    '작심삼일, 벌써 해냈어!','일주일을 폴짝 뛰어넘었어.','한 달 내내 달달했어.','백 일을 쉬지 않고 달렸어!','비가 와도 이백 일 내내 총총.','삼백 일째, 우주까지 날아갈래!',
+    '세 번의 완성은 푸딩 한 입.','열 번을 가볍게 톡톡!','서른 번 구워 낸 하루.','백 겹을 쌓고 꿀을 사르르.','이백 일의 딸기가 한가득!','삼백 번째 촛불을 켜자!',
+    '열 편을 볼에 쏙쏙.','쉰 편째도 타닥타닥.','백 편의 순간을 찰칵!','이백 편이면 내 방이 도서관.','오백 편째, 엔터를 탁!','천 편을 쓴 작가님께 박수를!',
+    '토요일도 일요일도 같이 썼어.','글 세 종류를 한 팔레트에!','이백 개의 별을 꼭 안았어.','백 일의 기록에 리본을 묶었어.','백 일의 검색어가 둥실둥실.','백 번이나 다섯 편을 해냈어!'
+  ];
+  function sketch(index){
+    const paper=index<0;
+    const [l,t,r,b]=paper?stationery[-1-index]:animals[index];
+    const [w,h]=paper?[1254,1254]:[1374,1145];
+    const x=r-l,y=b-t,k=100/Math.max(x,y);
+    return '<span aria-hidden="true" class="aj-art"><i class="'+(paper?'stationery':'animals')+'" style="width:'+x*k+'%;height:'+y*k+'%;background-size:'+w/x*100+'% '+h/y*100+'%;background-position:'+l/(w-x)*100+'% '+t/(h-y)*100+'%"></i></span>';
+  }
+  function medallion(a){
+    const n=Math.min(a.value,a.target),fill=n/a.target*100;
+    const ring='<span class="aj-ring" aria-hidden="true"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="47"/>'+
+      (n?'<circle cx="54" cy="54" r="47" pathLength="100" stroke-dasharray="'+fill+' 100" transform="rotate(-90 54 54)"/>':'')+'</svg>'+
+      '<span><strong>'+format(n)+'</strong><span>'+format(a.target)+a.unit+'</span></span></span>';
+    return '<span class="aj-paper shade'+(a.id%6)+'">'+sketch(stickers[a.id])+
+      (a.done?'<span class="aj-tick" aria-hidden="true">✓</span>':ring)+'</span>';
+  }
+  const ratio=a=>Math.min(a.value,a.target)+' / '+a.target+a.unit;
+  const pct=a=>Math.min(1,a.value/a.target);
+  let nearly=false,preview=false;
+
+  function drawJournal(){
+    const member=meMember(),study=state.summary?.study;
+    const ids=awards.filter(a=>a.done).map(a=>a.id).join();
+    if(ids!==seen&&member&&study?.today){seen=ids;saveBook();}
+    awardButton.classList.remove('aj-new');
+    const list=awards,earned=list.filter(a=>a.done).length;
+    const shown=list.filter(a=>!selectedFilter || a.done===(selectedFilter===1));
+    const useSort=nearly&&selectedFilter!==1;
+    if(useSort)shown.sort((a,b)=>Number(a.done)-Number(b.done)||pct(b)-pct(a)||a.id-b.id);
+    const tiles=items=>'<div class="aj-tiles">'+items.map(a=>
+        '<button class="aj-stamp'+(a.done?' got':'')+'" type="button" data-award="'+a.id+'" aria-label="'+a.name+' · '+(a.done?'획득':ratio(a))+' · '+a.goal+'">'+medallion(a)+
+        '<b>'+a.name+'</b><small>'+(a.done?notes[a.id]:a.goal)+'</small></button>').join('')+'</div>';
+    const groups=[...new Set(list.map(a=>a.group))];
+    const rows=useSort?tiles(shown):groups.map((group,i)=>{
+      const items=shown.filter(a=>a.group===group);if(!items.length)return '';
+      const total=list.filter(a=>a.group===group&&a.done).length;
+      return '<section class="aj-group"><h3>'+group+' <span>'+total+' / 6</span></h3>'+tiles(items)+'</section>';
+    }).join('');
+    const sortIcon='<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M5 17V3L1.5 7M5 3l3.6 4M15 3v14l-3.6-4M15 17l3.6-4"/></svg>';
+    shelf.classList.toggle('aj-preview',preview);
+    shelf.innerHTML='<div class="aj-title"><h2>업적 수집함</h2><span>'+earned+' / 30</span><button type="button" class="hk-button" data-preview aria-pressed="'+preview+'">'+sketch(-3)+(preview?'진행률 보기':'그림 보기')+'</button></div>'+
+      '<div class="aj-filters">'+['전체','모았어요 '+earned,'도전 중 '+(30-earned)].map((t,i)=>'<button class="hk-button" type="button" data-filter="'+i+'" aria-pressed="'+(selectedFilter===i)+'">'+t+'</button>').join('')+'</div>'+
+      '<div class="aj-line"><span>2027년 · 1. 1 ~ 12. 31</span>'+
+       (selectedFilter===1?'<span>수집 완료</span>':'<button type="button" class="hk-button" data-sort aria-label="정렬 변경" aria-pressed="'+useSort+'">'+sortIcon+(useSort?'달성 임박순':'종류별')+'</button>')+'</div>'+
+      (!state.me?'<div class="aj-intro">'+button('write','로그인하고 스티커 모으기')+'</div>':!member||!study?.today?'<div class="aj-intro">출석 기록을 기다리고 있어요.</div>':!study?.today||study.today<yearStart?'<div class="aj-intro">1월 1일부터 한 해 동안 모아요.</div>':'')+
+      (shown.length?rows:'<div class="aj-empty">'+sketch(0)+(earned?'전부 모았어요!':'한 편만 쓰면 첫 스티커가 열려요.')+'</div>')+
+      '<p class="aj-foot">스티커를 누르면 달성 조건을 볼 수 있어요. '+(synced?'올해의 출석 기록으로 집계해요.':canSave?'월별 출석 기록을 이 브라우저에 모아요. 다른 기기에서 접속하거나 저장 데이터를 지우면 지난달 기록이 빠질 수 있어요.':'기기에 저장할 수 없어 창을 닫으면 이전 기록이 사라질 수 있어요.')+'</p>';
+  }
+
+  shelf.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-preview')){preview=!preview;drawJournal();shelf.querySelector('[data-preview]')?.focus({preventScroll:true});return;}
+    if(b.hasAttribute('data-sort')){nearly=!nearly;drawJournal();shelf.querySelector('[data-sort]')?.focus({preventScroll:true});return;}
+    if(b.hasAttribute('data-filter')){
+      selectedFilter=Number(b.dataset.filter);drawJournal();
+      shelf.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});return;
+    }
+    const a=awards[Number(b.dataset.award)];if(!a)return;
+    const member=meMember(),study=state.summary?.study;
+    const info=a.id<6?'직접 글을 쓴 날만 세요. 하루에 여러 편을 써도 하루예요.':a.id<12?'월이 바뀌어도 이어져요. 방어권을 쓴 날에는 글을 한 편 이상 써야 해요.':a.id<18?'CPA 포함 3편 이상 쓴 날과 방어권으로 채운 날을 세요.':a.id<24?'하루에 여러 편을 써도 모두 세요.':a.id===25?'하루에 CPA와 홈피드, 검색형을 모두 체크해요.':'';
+    const text=a.done?notes[a.id]:!member?'로그인하면 내 기록을 볼 수 있어요.':!study?.today||study.today<yearStart?'2027년 1월 1일부터 모아요.':(a.id>=6&&a.id<12?'최고 연속 기록 · '+ratio(a):'앞으로 '+format(a.target-a.value)+a.unit+' 더!');
+    show('업적 상세','<div class="aj-detail aj-preview'+(a.done?' got':'')+'">'+medallion(a)+
+      '<h3>'+a.name+'</h3><strong>'+a.goal+'</strong><p>'+(member&&!a.done?ratio(a)+'<br>':'')+info+'</p><b>'+text+'</b></div>');
+  });
+
+  // The public calendar has totals per day, not per-post times or feedback authors.
+  const extras=document.createElement('div');
+  extras.className='aj-extras';
+  extras.innerHTML='<button type="button" class="aj-news" aria-label="우리 반 실시간 활동 보기"><span class="aj-live">실시간</span><span id="ajStory"></span><span class="aj-more">›</span></button>'+
+    '<button type="button" class="aj-ticket" id="ajEvent"></button>';
+  hero.after(extras);
+  const news=extras.querySelector('.aj-news'),eventButton=$el('#ajEvent');
+  let snapshot=null,feedDay='',previous=new Map(),queue=[],cursor=0,updated=0,failed=false;
+  function noteSummary(s){
+    if(!s?.study?.today || !Array.isArray(s.members)||s===snapshot)return;
+    const d=s.study.today;
+    const rows=[],now=new Map(),changed=[];
+    const comparable=d===feedDay && !!snapshot;
+    for(const m of s.members){
+      const n=postCountOf(m,d),done=isTreeDay(m,d);
+      const was=previous.get(m.nickname);
+      now.set(m.nickname,{n,done});
+      if(!n)continue;
+      const fresh=comparable&&(!was||n>was.n||(done&&!was.done));
+      const text=done && n===3?'복주머니 완성!':done?'복주머니 완성 · '+n+'편':n===1?'오늘 첫 글을 썼어요!':'오늘 '+n+'편을 썼어요!';
+      (fresh?changed:rows).push({m,n,done,text});
+    }
+    previous=now;feedDay=d;snapshot=s;
+    if(!comparable||changed.length)cursor=0;
+    queue=changed.concat(rows);
+  }
+  const feedActive=()=>updated>0&&!failed&&Date.now()-updated<115000&&feedDay===dailyDate();
+  function story(){
+    if(state.tab!=='home'||document.hidden)return;
+    const live=feedActive();
+    news.querySelector('.aj-live').textContent=live?'실시간':'반 소식';
+    news.classList.toggle('is-live',live);
+    const item=queue[cursor%queue.length];
+    $el('#ajStory').innerHTML=item?(avFaceHtml(item.m)+'<strong>'+esc(item.m.nickname)+'</strong><span>'+item.text+'</span>'):
+      ('<span>'+(!snapshot?'출석부를 불러오고 있어요.':'오늘 첫 글의 주인공을 기다려요.')+'</span>');
+  }
+  function newsList(){
+    const box=$el('#ajStories');
+    if(!box||!modal.open)return;
+    const count=queue.filter(x=>x.done).length;
+    const msg=feedActive()?'1분마다 새 소식을 확인해요.':failed?'연결이 끊겨 마지막 기록을 보여 드려요.':'마지막으로 불러온 기록이에요.';
+    box.innerHTML='<div class="aj-summary"><b>'+(feedDay?shortDate(feedDay)+' · ':'')+'글 쓴 친구 '+queue.length+'명</b><b>완성 '+count+'명</b></div><p>'+msg+'</p>'+
+      (queue.map(({m,text,done},i)=>'<button type="button" data-profile="'+i+'">'+avFaceHtml(m)+'<span><b>'+esc(m.nickname)+'</b><small>'+text+'</small></span>'+icon(done?1:7)+'<span aria-hidden="true">›</span></button>').join('')||'<p>아직 등록된 글이 없어요.</p>');
+  }
+  news.onclick=()=>{
+    show('우리 반 활동','<div id="ajStories"></div>');
+    newsList();
+    $el('#ajStories').onclick=e=>{
+      const b=e.target.closest('button[data-profile]');if(b&&queue[b.dataset.profile])person(queue[b.dataset.profile].m,feedDay);
+    };
+  };
+  setInterval(()=>{
+    if(document.hidden||state.tab!=='home'||modal.open||news.matches(':focus-visible'))return;
+    if(queue.length)cursor=(cursor+1)%queue.length;
+    story();
+  },5200);
+  function receivedSummary(s){
+    failed=!s;
+    if(s){updated=Date.now();noteSummary(s);}
+    story(); newsList();
+  }
+  // The server is authoritative for ticket redemption. Never fall back to the paid endpoint.
+  const cutover='2027-01-01';
+  function ticketStatus(){
+    const m=meMember(),s=state.summary?.study;
+    if(Date.now()<midnightKST)return {hint:'1월 1일 시작',label:'하루 한 편 쓰면 뽑기권 한 장',state:'before'};
+    if(!m)return {hint:state.me?'확인 중':'로그인',label:'하루 한 편 쓰면 뽑기권 한 장',state:state.me?'sync':'login'};
+    if(!s?.today || s.today<cutover || s.today>s.end || s.today<s.start)return {hint:'확인 중',label:'새해 출석부를 기다리고 있어요',state:'sync'};
+    const dates=Object.keys({...m.days,...m.day_posts}).filter(d=>d>=cutover&&d>=s.start&&d<=s.today&&postCountOf(m,d)>0);
+    const today=dates.includes(s.today);
+    const wallet=m.seollal_tickets;
+    const connected=state.summary.ticket_draw_version===1 && Number.isSafeInteger(wallet?.balance)&&wallet.balance>=0;
+    const n=connected?wallet.balance:dates.length;
+    const hint=n>0?(connected?'무료 뽑기 '+n+'장':'예정 '+n+'장'):today?'오늘 완료':'글 체크';
+    return {hint,label:today?(connected?'오늘의 뽑기권 한 장을 받았어요':'오늘 한 편 달성 · 발급 예정'):'오늘 한 편 쓰면 뽑기권 한 장',state:connected?'ready':'pending',n,today};
+  }
+  function drawInvitation(){
+    const t=ticketStatus();
+    eventButton.innerHTML=icon(5)+'<span><b>세뱃돈 뽑기</b><small>'+t.label+'</small></span><strong>'+t.hint+' ›</strong>';
+  }
+  let redeeming=false;
+  function openTickets(){
+    const t=ticketStatus(),canDraw=t.state==='ready'&&t.n>0;
+    const msg=t.state==='before'?'1월 1일부터 시작해요.':t.state==='sync'?'새해 출석 기록을 확인하고 있어요.':
+      t.state==='login'?'로그인하고 오늘의 글을 체크하세요.':t.state==='pending'?'이번 달 발급 대상 '+t.n+'장 · 무료 사용 준비 중':'남은 뽑기권 '+t.n+'장';
+    show('세뱃돈 뽑기','<div class="aj-gift">'+icon(5)+'<h3>'+msg+'</h3><p>1월 1일부터 글을 한 편 이상 체크한 날마다<br>뽑기권 한 장을 받아요. 글 종류는 상관없어요.</p>'+
+      '<small>기존 상점의 3코인 뽑기와 별개예요.</small></div>'+
+      (canDraw?'<button type="button" id="ajRedeem" class="hk-button hk-wide hk-accent">뽑기권 1장 사용 · 0코인</button>':
+       t.state==='login'||(['ready','pending'].includes(t.state)&&!t.today)?'<button type="button" id="ajPost" class="hk-button hk-wide hk-accent">'+(t.state==='login'?'로그인하기':'오늘 글 체크하기')+'</button>':''));
+    const post=$el('#ajPost'),draw=$el('#ajRedeem');
+    if(post)post.onclick=()=>{close();gotoCheck();};
+    if(draw){draw.disabled=redeeming||state.busy;draw.onclick=()=>redeem(draw);}
+  }
+  eventButton.onclick=openTickets;
+  async function redeem(draw){
+    const t=ticketStatus(),member=meMember();
+    if(redeeming||state.busy||!member||t.state!=='ready'||t.n<=0)return;
+    const id=member.seollal_tickets.next;
+    if(!id){toast('뽑기권을 확인한 후 다시 시도해 주세요.');return;}
+    redeeming=true;state.busy=true;draw.disabled=true;draw.textContent='복주머니를 열고 있어요…';
+    const who=state.me.nickname;
+    let r;
+    try{
+      r=await api('play_ticket_gacha',{nickname:who,pin:state.pin,ticket_id:id});
+    }catch{}
+    try{
+      await loadSummary(false);
+      if(state.me?.nickname!==who)return;
+      renderAll();
+      const ok=r?.ok===true&&r.cost===0&&r.ticket_id===id;
+      const title=ok?(r.label||'선물을 확인해 보세요!'):'사용 기록을 확인해 주세요';
+      const contents='<div class="aj-gift">'+icon(ok?3:5)+'<h3>'+esc(title)+'</h3><p>'+
+        (ok?'뽑기권 1장 사용 · 0코인 차감':'처리 결과를 확인하지 못했어요. 새로고침 후 남은 뽑기권을 확인하세요.')+'</p></div>';
+      if(modal.open&&modal.contains(draw))show('세뱃돈 뽑기',contents);
+      else toast(title);
+    }finally{redeeming=false;state.busy=false;}
+  }
+
   const taskIcon='<svg class="hk-task-icon" viewBox="0 0 42 42" aria-hidden="true"><g transform="rotate(-9 20 20)" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="27" height="33" rx="4" fill="#448073" stroke="#295747" stroke-width=".9"/><rect x="9" y="7" width="21.5" height="28.5" rx="2" fill="#ffebc6" stroke="#d69e54"/><path d="M12 14h16M12 20h14M12 26h14M12 31h10" stroke="#cfb18d" stroke-width="1.4"/><path d="M13 13l2 2 3-4m-5 8 2 2 3-4" stroke="#cb422b" stroke-width="2" fill="none"/><rect x="14" y="3" width="11" height="5" rx="2" fill="#ffb937" stroke="#b8702c"/></g><g transform="rotate(32 30 24)"><path d="M27 8h6v22l-3 6-3-6Z" fill="#f6ae36" stroke="#af6129"/><path fill="#fbe1ae" d="M27 30h6l-3 6Z"/><path d="M28.5 33h3L30 36Z" fill="#342219"/><rect x="27" y="7" width="6" height="6" fill="#dc5435" rx="1"/><path d="M28 14h4" stroke="#fff3d5" stroke-width="2"/></g></svg>';
   const pen='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15 16 3q2-2 4 0t0 4L8 19l-5 1 1-5ZM14 5l4 4m-6 11h9"/></svg>';
   nav.querySelector('[data-tab="board"]').insertAdjacentHTML('beforebegin',
@@ -318,6 +619,7 @@
     empty.hidden=!missing;
     if(missing)empty.innerHTML=icon(2)+'<b>'+(state.summary?'이번 주 과제가 아직 없어요.':'과제를 불러오고 있어요.')+'</b>';
   };
+  TAB_RENDERS.awards=()=>{};
   TAB_RENDERS.tasks=()=>{renderQuest();taskEmpty();};
   TAB_RENDERS.feedback=()=>{renderFeedback();renderMyFeedback();};
   invalidateTabs();
@@ -407,6 +709,7 @@
   $el('#btnHeroFb').addEventListener('click',openFeedback,true);
   $el('#btnFbModalGo')?.addEventListener('click',openFeedback);
   function pageMode(tab){
+    shelf.hidden=tab!=='awards';
     tasks.hidden=tab!=='tasks';
     feedback.hidden=tab!=='feedback';
     if(tab==='checkin'&&document.body.dataset.hkPage==='tasks')wasTasks=true;
@@ -446,9 +749,11 @@
     return (...args)=>{try{fn(...args);}catch(err){console.warn('한옥마을 표시를 건너뜁니다.',err.name);}};
   }
   const refresh=safe(tab=>{
+    noteSummary(state.summary);updateJournal();
+    if(tab==='awards')drawJournal();
     header();
     if(tab==='home'){
-      drawHome();pocket();
+      drawHome();pocket();drawInvitation();story();
       document.body.classList.toggle('hk-finale',state.tab==='home'&&$el('#hkHome').classList.contains('hk-night'));
     }
     if(tab==='board')boardUpdate();
@@ -458,9 +763,9 @@
       input.min=monthStart();input.max=monthEnd();
     }
   });
-  const navigate=safe(tab=>{pageMode(tab);header();});
-  window.HanokStudy={refresh,navigate,signedOut:safe(()=>{
-    close();find.value='';wasTasks=false;original.hidden=true;$el('.hk-info').setAttribute('aria-expanded','false');pageMode(state.tab);renderAvatarBits();invalidateTabs();renderTab(state.tab);
+  const navigate=safe(tab=>{pageMode(tab);header();if(tab==='awards')drawJournal();if(tab==='home'){drawInvitation();story();}});
+  window.HanokStudy={refresh,navigate,receivedSummary:safe(receivedSummary),signedOut:safe(()=>{
+    shelf.replaceChildren();close();find.value='';wasTasks=false;original.hidden=true;$el('.hk-info').setAttribute('aria-expanded','false');pageMode(state.tab);renderAvatarBits();invalidateTabs();renderTab(state.tab);
   })};
   document.body.classList.add('hk');
   view(false);
