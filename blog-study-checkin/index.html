@@ -1322,6 +1322,9 @@
 </style>
 <link rel="stylesheet" href="hanok/season.css?v=8">
 <script src="hanok/season.js?v=8" defer></script>
+<link rel="stylesheet" href="hanok/income.css?v=1">
+<script src="hanok/income.js?v=1" defer></script>
+<script src="hanok/income-app.js?v=1" defer></script>
 </head>
 <body>
 <!-- 🌸 설날 복주머니 우체통 일러스트 (버튼·건의함 모달에서 같이 씀) -->
@@ -3640,6 +3643,7 @@ function invalidateTabs(){
   state.dirtyTabs = d;
 }
 function renderTab(tab){
+  window.StudyIncome?.sync(tab);
   if (!state.dirtyTabs) invalidateTabs();
   if (!state.dirtyTabs[tab]) return;      // 바뀐 게 없으면 이미 그려 둔 화면 그대로 둔다
   state.dirtyTabs[tab] = false;
@@ -5967,6 +5971,7 @@ $('#btnJoin').addEventListener('click', async () => {
 
 $('#btnLogout').addEventListener('click', () => {
   clearMe(); state.me = null; state.pin = '';
+  window.StudyIncome?.signOut();
   state.fbBox = null; fbBoxSeq++;
   $('#appView').hidden = true; $('#authView').hidden = false;
   const topBtn = $('#topAuthBtn');

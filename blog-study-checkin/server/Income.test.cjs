@@ -1,0 +1,98 @@
+// node server/Income.test.cjs — in-memory Apps Script doubles, no network or Google account.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const {randomUUID} = require('node:crypto');
+const uuid = () => randomUUID().replaceAll('-','');
+class Sheet {
+  constructor(rows) { this.rows=rows; }
+  getLastRow(){ return this.rows.length; }
+  appendRow(row){ this.rows.push([...row]); }
+  getRange(r,c,h=1,w=1) {
+    const get=()=>this.rows.slice(r-1,r+h-1).map(row=>row.slice(c-1,c+w-1));
+    const set=data=>{
+      assert.equal(data.length,h);
+      data.forEach((row,i)=>{
+        assert.equal(row.length,w);
+        row.forEach((v,j)=>{this.rows[r-1+i][c-1+j]=v;});
+      });
+    };
+    return {getValues:get,getValue:()=>get()[0][0],setValues:set,setValue:x=>set([[x]])};
+  }
+}
+function server() {
+  const members=new Sheet([['nickname','key'],['다온',''],['여울',''],['소담','']]);
+  const ledger=new Sheet([['record']]);
+  let held=false;
+  const env=vm.createContext({
+    PropertiesService:{getScriptProperties:()=>({getProperty:()=> 'TEST'})},
+    SpreadsheetApp:{
+      openById:id=>{assert.equal(id,'TEST');return {getSheetByName:n=>n==='Members'?members:ledger};},
+      flush:()=>{}
+    },
+    LockService:{getScriptLock:()=>({tryLock:()=>{assert(!held);held=true;return true;},releaseLock:()=>{held=false;}})},
+    Utilities:{getUuid:randomUUID,base64Decode:data=>Array.from(Buffer.from(data,'base64'))},
+    ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})}
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'Income.gs'),'utf8'),env);
+  function dispatch(event) {
+    const reply=env.incomeRequest_(event,dispatch);
+    if(reply!==null) return reply;
+    const p=JSON.parse(event.postData.contents);
+    if(p.action!=='login') return null;
+    assert.deepEqual(Object.keys(p).sort(),['action','nickname','pin']);
+    return {getContent:()=>JSON.stringify({ok:p.pin==='0000',nickname:p.nickname})};
+  }
+  const post=payload=>dispatch({postData:{contents:JSON.stringify(payload)}});
+  return {ledger,members,post};
+}
+if(require.main===module){
+  const {ledger,members,post}=server();
+  const send=(p,nickname='다온')=>post({nickname,pin:'0000',...p});
+  const list={action:'income_list'};
+  assert.equal(send({action:'summary'}),null);
+  assert.equal(send({...list,pin:'9999'}).code,'auth');
+  assert.equal(send(list,'미승인').code,'member');
+  assert.deepEqual(send(list).records,[]);
+  const photo='data:image/jpeg;base64,'+Buffer.concat([Buffer.from([255,216,255]),Buffer.alloc(201002,100),Buffer.from([255,217])]).toString('base64');
+  const a={action:'income_save',op:uuid(),id:uuid(),rev:0,shared:false,note:'=1+2',status:'예상',date:'2025-11-15',lines:[{source:'애드포스트',won:1000}],photo};
+  for(const bad of [{date:'2025-02-30'},{date:'2099-01-01'},{shared:'false'},{status:'무효'},
+    {photo:'https://example.invalid/a'},{photo:null,lines:[]},{lines:[{source:'임의',won:1}]},
+    {lines:[...a.lines,...a.lines]},...[1.6,-1,0,'1',1e12].map(won=>({lines:[{source:'기타',won}]}))]){
+    assert.equal(send({...a,...bad}).code,'input');
+  }
+  const first=send({...a,person:'ignored',name:'소담'}).records[0];
+  assert(first.mine && first.hasPhoto && first.name==='다온');
+  assert(!('photo' in first) && !('op' in first));
+  assert.equal(send(a).records.length,1);
+  assert(ledger.rows[1].every(v=>v.length<=44001 && !/^[=+@-]/.test(v)));
+  const get={action:'income_photo',id:a.id,rev:1};
+  assert.equal(send(get).photo,photo);
+  assert.deepEqual(send(list,'여울').records,[]);
+  assert.equal(send(get,'여울').code,'missing');
+  const edit={...a,op:uuid(),rev:1,shared:true,status:'확정',photo:undefined};
+  assert.equal(send(edit,'여울').code,'missing');
+  assert.equal(send(edit).records[0].rev,2);
+  assert.equal(send({...edit,op:uuid()}).code,'conflict');
+  const shared=send(list,'여울').records[0];
+  assert(shared && !shared.mine && shared.shared && shared.status==='확정');
+  assert.equal(send({...get,rev:2},'여울').photo,photo);
+  const del={action:'income_delete',id:a.id,op:uuid(),rev:2};
+  assert.equal(send(del,'여울').code,'missing');
+  assert.equal(send({...edit,op:uuid(),rev:2,shared:false}).records[0].rev,3);
+  assert.equal(send({...get,rev:2},'여울').code,'missing');
+  assert.equal(send({...get,rev:3},'여울').code,'missing');
+  assert.equal(send({...edit,op:uuid(),rev:3,lines:[]}).records[0].lines.length,0);
+  assert.equal(send({...edit,op:uuid(),rev:4,photo:null}).records[0].hasPhoto,false);
+  members.rows.splice(2,1);
+  assert.equal(send(list,'여울').code,'member');
+  const remove={...del,rev:5};
+  assert.equal(send(remove).records.length,0);
+  assert.equal(send(remove).records.length,0);
+  assert.equal(send(a).code,'conflict');
+  assert(ledger.rows[1].slice(1).every(x=>x===''));
+  assert(!ledger.rows[1][0].includes('note'));
+  console.log('Income server tests passed');
+}
+module.exports={server,uuid};
