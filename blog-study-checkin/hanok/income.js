@@ -887,7 +887,7 @@
           if(won>99999999999) return notice('목표 금액은 999억 원까지만 저장돼요.');
           saveGoal(won);
           render();
-          return notice(won?'이번 달 목표를 '+money(won)+'로 저장했어요.':'목표를 지웠어요.');
+          return notice(won?'이번 달 목표를 '+money(won)+'으로 저장했어요.':'목표를 지웠어요.');
         }
         case 'csv':return downloadCsv();
         case 'prev':cursor-=steps[period];break;
