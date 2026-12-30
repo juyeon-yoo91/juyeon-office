@@ -720,7 +720,10 @@
   head.querySelector('h1').innerHTML=button('menu',icon(7)+'케넨11월x제이 스터디 <small>⌄</small>','hk-brand','aria-expanded="false" aria-controls="hkMenu" aria-label="케넨11월x제이 스터디 메뉴"');
   const menu=document.createElement('div');
   menu.id='hkMenu';menu.hidden=true;
-  menu.append($el('#topAuthBtn'),$el('#btnMailbox'),$el('#verBadge'));
+  const profileBtn=document.createElement('button');
+  profileBtn.type='button';profileBtn.id='btnProfileMenu';profileBtn.textContent='🔑 비밀번호 변경';profileBtn.hidden=true;
+  profileBtn.onclick=()=>{toggleMenu(false);if(typeof window.openProfileModal==='function')window.openProfileModal();};
+  menu.append($el('#topAuthBtn'),profileBtn,$el('#btnMailbox'),$el('#verBadge'));
   hd.append(coin,$el('#btnMyAvatar'),menu);
   function toggleMenu(open){
     menu.hidden=!open;
@@ -732,6 +735,7 @@
     const auth=$el('#topAuthBtn');
     if(!state.me && auth.parentNode!==hd)coin.before(auth);
     if(state.me && auth.parentNode!==menu)menu.prepend(auth);
+    profileBtn.hidden=!state.me;
     coin.hidden=!state.me;
     if(state.me){
       const balance=meMember()?format(coinsOf(meMember()).balance):'–';

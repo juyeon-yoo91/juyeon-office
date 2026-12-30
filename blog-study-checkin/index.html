@@ -930,6 +930,25 @@
   .avcoin-hint{font-size:10px; font-weight:700; color:var(--muted)}
   .avfoot{margin-top:11px}
 
+  /* 🔑 v33 내 정보 · 비밀번호(PIN) 변경 모달 */
+  .pf-card{width:min(92vw,400px)}
+  .pf-me{display:flex; align-items:center; gap:9px; padding:10px 12px; margin:0 0 12px;
+    background:#fff8ea; border:1px solid #efdca9; border-radius:13px}
+  .pf-me .pf-face{flex:0 0 auto; width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+    background:linear-gradient(180deg,#4c5a7c,#313b53); overflow:hidden}
+  .pf-me .pf-face svg{width:100%; height:100%}
+  .pf-me .pf-who{min-width:0}
+  .pf-me b{display:block; font-size:13.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink)}
+  .pf-me span.pf-line{display:block; font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .pf-sect{font-size:12px; font-weight:800; color:#3f6a4f; letter-spacing:.02em; margin:0 0 8px}
+  .pf-card .field{margin-bottom:10px}
+  .pf-card input.pin{font-size:19px; padding:10px 12px}
+  .pf-msg{margin:8px 0 0; font-size:12px; font-weight:800; color:var(--danger); line-height:1.45}
+  .pf-msg.ok{color:#23613c}
+  .pf-msg:empty{display:none}
+  .pf-actions{display:grid; grid-template-columns:1fr 1.45fr; gap:7px; margin-top:11px}
+
   /* ── ① 설날 복주머니 히어로 카드 ── */
   .hero{position:relative; overflow:hidden; border-radius:20px; padding:13px 13px 12px;
     background:radial-gradient(120% 95% at 88% -6%,#cf5f4c 0%,#ab4236 48%,#862e27 100%);
@@ -1321,7 +1340,7 @@
   }
 </style>
 <link rel="stylesheet" href="hanok/season.css?v=9">
-<script src="hanok/season.js?v=11" defer></script>
+<script src="hanok/season.js?v=12" defer></script>
 <link rel="stylesheet" href="hanok/income.css?v=6">
 <script src="hanok/income.js?v=10" defer></script>
 <script src="hanok/income-app.js?v=1" defer></script>
@@ -1586,6 +1605,7 @@
         <b id="whoName">-</b>
         <span id="whoBlog">-</span>
       </div>
+      <button class="btn ghost mini" id="btnProfile" aria-label="내 정보 · 비밀번호 변경">🔑 내 정보</button>
       <button class="btn ghost mini" id="btnLogout">로그아웃</button>
     </div>
 
@@ -1910,6 +1930,42 @@
     </div>
     <div class="avgrid" id="avGrid"></div>
     <div class="avfoot"><button type="button" class="btn ghost full" data-av-close>닫기</button></div>
+  </div>
+</div>
+
+<!-- 🔑 v33 내 정보 · 비밀번호(PIN) 변경 모달 -->
+<div class="ver-modal" id="pfModal" hidden>
+  <div class="ver-backdrop" data-pf-close></div>
+  <div class="ver-card pf-card" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+    <button type="button" class="ver-x" data-pf-close aria-label="닫기">×</button>
+    <div class="ver-top">🔑 내 정보</div>
+    <h2 id="pfTitle">비밀번호(PIN) 바꾸기</h2>
+    <p class="ver-sub">지금 쓰는 비밀번호를 확인한 뒤 새 번호로 바꿔요. 바꾸면 이 폰에도 바로 새 비밀번호로 기억해 둬요.</p>
+    <div class="pf-me">
+      <span class="pf-face" id="pfFace" aria-hidden="true"></span>
+      <div class="pf-who">
+        <b id="pfNick">-</b>
+        <span class="pf-line" id="pfBlog">-</span>
+      </div>
+    </div>
+    <div class="pf-sect">🔒 비밀번호 변경</div>
+    <div class="field">
+      <label for="pfCur">현재 PIN (4자리)</label>
+      <input id="pfCur" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    </div>
+    <div class="field">
+      <label for="pfNew">새 PIN (4자리)</label>
+      <input id="pfNew" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    </div>
+    <div class="field">
+      <label for="pfNew2">새 PIN 확인 (4자리)</label>
+      <input id="pfNew2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    </div>
+    <p class="pf-msg" id="pfMsg" role="status" aria-live="polite"></p>
+    <div class="pf-actions">
+      <button type="button" class="btn ghost" data-pf-close>닫기</button>
+      <button type="button" class="btn gold" id="btnPinChange">비밀번호 변경</button>
+    </div>
   </div>
 </div>
 
@@ -2868,7 +2924,7 @@ function api(action, params = {}, opts = {}) {
       .catch(err => { clearTimeout(timer); reject(err); });
   });
 
-  if (action === 'play_ticket_gacha') return post();
+  if (action === 'play_ticket_gacha' || action === 'change_pin') return post();
   return post().catch(() => jsonp(payload));
 }
 
@@ -2904,6 +2960,7 @@ const DEMO_MEMBERS = [
 ];
 const DEMO_BOOK_PAGES = {};
 const DEMO_BOOK_ON = {};
+const DEMO_PINS = {};   // 🔑 v33 미리보기 모드의 셀프 PIN 변경 상태 (닉네임 key → 4자리)
 DEMO_MEMBERS.forEach(m => { DEMO_BOOK_ON[m[0]] = m[1]; DEMO_BOOK_PAGES[m[0]] = m[2]; });
 
 /* 🔥 미리보기용 주간 과제 (실제로는 Google Sheet Missions 탭에서 읽는다) */
@@ -3176,6 +3233,18 @@ function demoApi(action, p){
       return resolve({ok:true, nickname:p.nickname, blogUrl:DEMO_BLOG,
         hasBook, bookPage: hasBook === 'Y' ? DEMO_BOOK_PAGES[p.nickname] : 0,
         bookTotalPages:BOOK_TOTAL_PAGES, message:'미리보기 모드예요.'});
+    }
+    if (action === 'change_pin') {
+      const key = String(p.nickname || '').trim().toLowerCase();
+      const cur = String(p.currentPin || p.pin || '').trim();
+      const np = String(p.newPin || '').trim();
+      if (!/^\d{4}$/.test(cur)) return resolve({ok:false, error:'BAD_INPUT', message:'현재 비밀번호는 숫자 4자리로 입력해 주세요.'});
+      if (!/^\d{4}$/.test(np)) return resolve({ok:false, error:'BAD_NEW_PIN', message:'새 비밀번호는 숫자 4자리로 입력해 주세요.'});
+      if (cur === np) return resolve({ok:false, error:'SAME_PIN', message:'기존 비밀번호와 다르게 입력해 주세요.'});
+      const curPin = DEMO_PINS[key] || '0000';
+      if (cur !== curPin) return resolve({ok:false, error:'BAD_PIN', message:'현재 비밀번호가 맞지 않습니다.'});
+      DEMO_PINS[key] = np;
+      return resolve({ok:true, action:'change_pin', nickname:p.nickname, message:'비밀번호를 바꿨어요. (미리보기 모드)'});
     }
     if (action === 'register') {
       const hasBook = p.has_book === 'Y' ? 'Y' : 'N';
@@ -6625,10 +6694,82 @@ $('#btnMbSend').addEventListener('click', async () => {
   }
 });
 
+/* 🔑 v33 내 정보 · 비밀번호(PIN) 변경 모달 */
+function openProfileModal(){
+  const m = $('#pfModal');
+  if (!m) return;
+  if (!state.me) { switchTab('checkin'); return; }
+  $('#pfNick').textContent = state.me.nickname;
+  const myBlog = (state.me.blogUrl || '').replace(/\/+$/, '');
+  $('#pfBlog').textContent = (!myBlog || myBlog === BLOG_PLACEHOLDER) ? '블로그 주소 없음' : myBlog;
+  const face = $('#pfFace');
+  if (face) face.innerHTML = avatarSvg(avOfMember(meMember()).equip, { crop: 'face' });
+  ['#pfCur', '#pfNew', '#pfNew2'].forEach(s => { const el = $(s); if (el) el.value = ''; });
+  const msg = $('#pfMsg'); if (msg) { msg.className = 'pf-msg'; msg.textContent = ''; }
+  m.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeProfileModal(){
+  const m = $('#pfModal');
+  if (!m) return;
+  m.hidden = true;
+  document.body.style.overflow = '';
+  ['#pfCur', '#pfNew', '#pfNew2'].forEach(s => { const el = $(s); if (el) el.value = ''; });
+  const msg = $('#pfMsg'); if (msg) { msg.className = 'pf-msg'; msg.textContent = ''; }
+}
+async function submitPinChange(){
+  const msg = $('#pfMsg');
+  const btn = $('#btnPinChange');
+  if (!msg || !state.me) return;
+  const cur = String($('#pfCur').value || '').trim();
+  const np = String($('#pfNew').value || '').trim();
+  const np2 = String($('#pfNew2').value || '').trim();
+  msg.className = 'pf-msg';
+  if (!/^\d{4}$/.test(cur)) { msg.textContent = '현재 비밀번호는 숫자 4자리로 입력해 주세요.'; $('#pfCur').focus(); return; }
+  if (!/^\d{4}$/.test(np)) { msg.textContent = '새 비밀번호는 숫자 4자리로 입력해 주세요.'; $('#pfNew').focus(); return; }
+  if (np !== np2) { msg.textContent = '새 비밀번호를 두 번 다르게 입력했어요. 다시 확인해 주세요.'; $('#pfNew2').focus(); return; }
+  if (cur === np) { msg.textContent = '기존 비밀번호와 다르게 입력해 주세요.'; $('#pfNew').focus(); return; }
+  btn.disabled = true;
+  msg.textContent = '비밀번호를 바꾸는 중…';
+  try {
+    const res = await api('change_pin', { nickname: state.me.nickname, currentPin: cur, newPin: np });
+    if (!res || res.ok !== true) {
+      msg.className = 'pf-msg';
+      msg.textContent = (res && res.message) || '비밀번호를 바꾸지 못했어요. 다시 시도해 주세요.';
+      if (res && res.error === 'BAD_PIN') $('#pfCur').select();
+      return;
+    }
+    state.pin = np;
+    saveMe(state.me, np);
+    ['#pfCur', '#pfNew', '#pfNew2'].forEach(s => { const el = $(s); if (el) el.value = ''; });
+    msg.className = 'pf-msg ok';
+    msg.textContent = '비밀번호를 바꿨어요! 다음부터 새 비밀번호로 로그인하면 돼요.';
+    toast('비밀번호를 바꿨어요 🔑');
+  } catch (e) {
+    msg.className = 'pf-msg';
+    msg.textContent = '연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+if ($('#btnProfile')) $('#btnProfile').addEventListener('click', openProfileModal);
+$$('[data-pf-close]').forEach(el => el.addEventListener('click', closeProfileModal));
+if ($('#btnPinChange')) $('#btnPinChange').addEventListener('click', submitPinChange);
+['#pfCur', '#pfNew', '#pfNew2'].forEach(sel => {
+  const el = $(sel);
+  if (!el) return;
+  el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 4); });
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitPinChange(); } });
+});
+window.openProfileModal = openProfileModal;
+window.closeProfileModal = closeProfileModal;
+
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     const m = $('#mailboxModal');
     if (m && !m.hidden) closeMailbox();
+    const pm = $('#pfModal');
+    if (pm && !pm.hidden) closeProfileModal();
   }
 });
 
