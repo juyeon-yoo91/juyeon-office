@@ -493,6 +493,7 @@
         <section class="ib-card ib-mix">
           ${sum?`<div class="ib-mix-bar" aria-hidden="true">${per.filter(p=>p.won).map(p=>`<i style="background:${p.color};flex:${p.won}" title="${p.name} ${money(p.won)}"></i>`).join('')}</div>`:''}
           <div class="ib-mix-list">${per.map(p=>`<div class="${p.won?'':'is-zero'}"><i style="background:${p.color}"></i><span>${p.name}</span><b>${p.won?money(p.won):'—'}</b><small>${p.won?(p.won*100/sum).toFixed(1)+'%':''}</small></div>`).join('')}</div>
+          ${sum?'':'<p class="ib-guide">이 달에 기록한 수익이 없어요. 기록하기로 첫 수익을 남겨 보세요.</p>'}
         </section>
         <h3>최근 6개월 <small>${diff}</small></h3>
         <section class="ib-card ib-trend-wrap">
@@ -501,6 +502,7 @@
               return `<div class="ib-trend-col${i===trend.length-1?' ib-now':''}" title="${Math.floor(t.k/12)}년 ${t.k%12+1}월 · ${money(t.won)}">
                 <span class="ib-trend-v">${compactWon(t.won)}</span><i style="height:${h}%"></i><small>${t.k%12+1}월</small></div>`;}).join('')}
           </div>
+          ${peak?'':'<p class="ib-guide">최근 6개월에 기록한 수익이 아직 없어요.</p>'}
         </section>
         <h3>정상 상태 <small>${label}</small></h3>
         <div class="ib-status3">
