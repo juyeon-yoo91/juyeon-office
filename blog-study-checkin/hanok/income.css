@@ -54,10 +54,12 @@
 .ib-list{padding:10px 0 6px;border-top:1px solid #e8ebe8;margin-top:15px}
 .ib-list>div{display:flex;align-items:center;gap:9px;font-size:15px;padding-block:5px}
 .ib-list i,.ib-mark{width:7px;height:17px;border-radius:4px;flex:none}
+.ib-list>div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib-list b{margin-left:auto;font-size:16px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
 .ib-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:9px 0 10px}
 .ib-bar i{min-width:1px}
 .ib-split{font-size:12.5px;line-height:1.6;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;font-weight:600;color:#70594e}
+.ib-split span{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .ib-split [data-group="여행 CPA"]{color:#197585}
 .ib-split [data-group="애드포스트"]{color:#b95240}
 .ib-split [data-group="브랜드 커넥트"]{color:#a26b1c}
@@ -137,7 +139,13 @@ body:has(.ib-dialog[open]){overflow:hidden}
 .ib-label output{color:var(--green)}
 .ib-lines{display:grid;gap:7px;margin-top:-6px}
 .ib-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;align-items:center;gap:6px}
-.ib .ib-form .ib-line select{font-size:14px;margin:0;padding-inline:6px}
+.ib .ib-form .ib-line select{font-size:14px;margin:0;padding-inline:6px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib-addbar{display:grid;gap:8px;padding:11px 12px;border-radius:13px;background:#f4f8f1;border:1px solid #dbe7d8;margin-top:-2px}
+.ib-addbar[hidden]{display:none!important}
+.ib-addbar .ib-addfield{display:block;font-size:13px;font-weight:750;color:#2b4a3c}
+.ib-addbar .ib-addrow{display:flex;gap:6px}
+.ib .ib-addbar .ib-addrow button{flex:1;min-height:40px}
+.ib .ib-addbar .ib-adderr{margin:0;font-size:12px;font-weight:650;color:#a13c2a;line-height:1.45}
 .ib .ib-line label{position:relative;font-size:14px;color:#56625a;display:flex;align-items:center;justify-content:flex-end;padding:0 9px;height:45px;isolation:isolate}
 .ib .ib-form .ib-line input{margin:0;position:absolute;inset:0;z-index:-1;text-align:right;padding-right:26px;color:var(--black);font-weight:650}
 .ib .ib-line button{color:#95584b}
@@ -160,6 +168,7 @@ body:has(.ib-dialog[open]){overflow:hidden}
 .ib-ocr-chip b{font-weight:800;color:var(--dark);white-space:nowrap}
 .ib .ib-ocr-chip small{flex:1 0 100%;display:block;font-size:11.5px;color:var(--sub);font-weight:500;padding-left:12px}
 .ib .ib-ocr>small{display:block;font-size:12px;color:#567063;font-weight:500;line-height:1.5}
+.ib .ib-ocr-note{margin:2px 0 6px;font-size:12.5px;font-weight:700;color:#2b4a3c;line-height:1.5}
 .ib-form .ib-guide{margin:-4px 0 0;font-size:12px}
 /* 내 수익 가계부 */
 .ib-manage{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
@@ -225,6 +234,7 @@ body:has(.ib-dialog[open]){overflow:hidden}
 .ib-sources button+button{border-top:1px solid #f1efe9}
 .ib .ib-sources button:disabled{opacity:.62}
 .ib-sources b{grid-column:2/-1;font-size:15px;color:#26473b}
+.ib .ib-sources button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0;font-size:12px;text-align:center}
 .ib-calendar>span{color:var(--sub);font-size:11px}
 .ib-calendar>span:first-child{color:#b14d42}

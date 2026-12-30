@@ -94,7 +94,7 @@ if(require.main===module){
   const photo='data:image/jpeg;base64,'+Buffer.concat([Buffer.from([255,216,255]),Buffer.alloc(201002,100),Buffer.from([255,217])]).toString('base64');
   const a={action:'income_save',op:uuid(),id:uuid(),rev:0,shared:false,note:'=1+2',status:'예상',date:'2025-11-15',lines:[{source:'애드포스트',won:1000}],photo};
   for(const bad of [{date:'2025-02-30'},{date:'2099-01-01'},{shared:'false'},{status:'무효'},
-    {photo:'https://example.invalid/a'},{photo:null,lines:[]},{lines:[{source:'임의',won:1}]},
+    {photo:'https://example.invalid/a'},{photo:null,lines:[]},{lines:[{source:'=1+1',won:1}]},
     {lines:[...a.lines,...a.lines]},...[1.6,-1,0,'1',1e12].map(won=>({lines:[{source:'그외',won}]}))]){
     assert.equal(send({...a,...bad}).code,'input');
   }
@@ -166,7 +166,7 @@ if(require.main===module){
       '2025-11':{'예상':1200,'확정':0,'입금':0,count:1}
     });
   }
-  // v30: 수익 분류는 4종(애드포스트/여행 CPA/브랜드 커넥트/그외)만 허용한다.
+  // v30: 기본 4종 분류(애드포스트/여행 CPA/브랜드 커넥트/그외)가 저장·조회되고, 같은 기록의 중복 분류는 거부한다.
   {
     const s=server();
     const send3=(p,nickname='다온')=>s.post({nickname,pin:'0000',...p});
@@ -179,13 +179,52 @@ if(require.main===module){
       assert.equal(r.records.filter(x=>x.mine).length,i+1);
       assert.equal(r.records.find(x=>x.rev===1&&x.lines[0].source===source).lines[0].source,source);
     }
-    // A single record may hold all four kinds at once, but not five lines or a repeated kind.
+    // 기본 4종을 한 기록에 함께 담을 수 있고, 같은 분류가 겹치면 거부한다(v32에서 줄 수 한도는 12줄로 확장).
     assert.equal(save3(kinds.map((source,i)=>({source,won:100+i}))).ok,true);
     assert.equal(save3([...kinds.map((source,i)=>({source,won:100+i})),{source:'그외',won:1}]).code,'input');
     assert.equal(save3([{source:'애드포스트',won:1},{source:'애드포스트',won:2}]).code,'input');
-    // Old detailed platform names are no longer valid sources.
-    for(const source of ['세시간전 스튜디오','쇼핑 커넥트','마이리얼트립','여행 커넥트','원고료','기타',''])
-      assert.equal(save3([{source,won:1000}]).code,'input');
+    // v30에서는 기본 4종 외의 이름을 거부했지만 v32부터는 사용자 커스텀 이름으로 허용한다(아래 v32 블록에서 검증).
+  }
+  // v32: 기본 4종 유지 + 사용자가 직접 추가한 플랫폼 이름(1~20자) 허용, 한 기록 12줄까지.
+  {
+    const s=server();
+    const send4=(p,nickname='다온')=>s.post({nickname,pin:'0000',...p});
+    const save4=(lines,nickname='다온')=>send4({action:'income_save',op:uuid(),id:uuid(),rev:0,shared:true,
+      status:'확정',date:'2025-11-21',note:'',lines},nickname);
+    // 커스텀 이름도 본인 이름 그대로 저장·조회되고 반 전체 합계에도 포함된다.
+    const custom=save4([{source:'쿠팡 파트너스',won:2500},{source:'애드포스트',won:1000}]);
+    assert.equal(custom.ok,true);
+    assert.deepEqual(custom.records.find(x=>x.mine).lines,
+      [{source:'쿠팡 파트너스',won:2500},{source:'애드포스트',won:1000}]);
+    assert.deepEqual(custom.classTotals,{'2025-11':{'예상':0,'확정':3500,'입금':0,count:1}});
+    // 공유된 기록은 다른 회원에게도 커스텀 이름 그대로 보인다.
+    assert.equal(send4({action:'income_list'},'여울').records[0].lines[0].source,'쿠팡 파트너스');
+    assert.deepEqual(send4({action:'income_list'},'여울').classTotals,{'2025-11':{'예상':0,'확정':3500,'입금':0,count:1}});
+    // 앞뒤 공백은 정리해 저장하고, 정리 후 같은 이름은 중복으로 거부한다.
+    const spaced=save4([{source:'  인스타 협찬  ',won:100}]);
+    assert.equal(spaced.ok,true);
+    assert.equal(spaced.records.find(x=>x.mine&&x.lines.length===1&&x.lines[0].won===100).lines[0].source,'인스타 협찬');
+    assert.equal(save4([{source:'쿠팡 파트너스',won:1},{source:' 쿠팡 파트너스 ',won:2}]).code,'input');
+    assert.equal(save4([{source:'그외',won:1},{source:'그외 ',won:2}]).code,'input');
+    // 이름은 20자까지 허용하고 21자부터 거부한다.
+    assert.equal(save4([{source:'가'.repeat(20),won:10}]).ok,true);
+    assert.equal(save4([{source:'가'.repeat(21),won:10}]).code,'input');
+    // 빈 이름·제어문자·개행·탭·수식 시작 문자(= + - @)·문자열이 아닌 값은 거부한다.
+    for(const source of ['','   ','=1+1','+SUM(A1)','-1','@cmd','a\nb','a\tb','a\u0000b','a\u007fb',123,null,{}])
+      assert.equal(save4([{source,won:100}]).code,'input',JSON.stringify(source));
+    // 예전 세부 플랫폼 이름도 이제는 사용자 커스텀 이름으로 저장된다.
+    for(const source of ['세시간전 스튜디오','쇼핑 커넥트','마이리얼트립','여행 커넥트','원고료','기타'])
+      assert.equal(save4([{source,won:1000}]).ok,true,source);
+    // 한 기록에 12줄까지(기본 4종 + 커스텀 8종), 13줄은 거부한다.
+    const twelve=[...['애드포스트','여행 CPA','브랜드 커넥트','그외'],
+      ...Array.from({length:8},(_,i)=>'커스텀'+(i+1))].map((source,i)=>({source,won:100+i}));
+    assert.equal(twelve.length,12);
+    const full=save4(twelve);
+    assert.equal(full.ok,true);
+    assert.equal(full.records.find(x=>x.mine&&x.lines.length===12).lines.length,12);
+    assert.equal(save4([...twelve,{source:'커스텀9',won:1}]).code,'input');
+    assert.equal(save4([...twelve.slice(0,11),{source:'애드포스트',won:1}]).code,'input');
+    assert.equal(save4([...twelve.slice(0,11),{source:'=cmd',won:1}]).code,'input');
   }
   console.log('Income server tests passed');
 }

@@ -5,6 +5,28 @@
     ['애드포스트','#d97b6c'], ['여행 CPA','#3c8d93'],
     ['브랜드 커넥트','#d49a4c'], ['그외','#8f8498']
   ];
+  // 기본 4종은 그대로 두고, 사용자가 직접 추가한 플랫폼 이름도 '본인 이름 그대로' 쓴다.
+  // 커스텀 이름은 목록에 붙은 순서(가나다)대로 팔레트 색을 돌려 쓴다.
+  const baseSourceNames = new Set(sources.map(s=>s[0]));
+  const customPalette = ['#5b8dd6','#c46d9a','#6fa86b','#b9834e','#7f7fd0','#c77d5b','#4fa3a5','#a38b4a'];
+  const MAX_LINES = 12;
+  const ADD_SOURCE = '__add__';
+  let customSources = [];
+  const allSourceNames = () => [...sources.map(s=>s[0]), ...customSources];
+  const sourceColor = name => {
+    const base = sources.find(s=>s[0]===name);
+    if (base) return base[1];
+    const i = customSources.indexOf(name);
+    return i<0 ? '#8f8498' : customPalette[i%customPalette.length];
+  };
+  // 기본 4종이 먼저, 그 뒤에 커스텀 항목이 금액 큰 순서로.
+  const groupedBySource = list => list.slice().sort((a,b) =>
+    (baseSourceNames.has(a.name)?0:1)-(baseSourceNames.has(b.name)?0:1) || b.won-a.won);
+  const validSourceName = value => {
+    if (typeof value!=='string') return false;
+    const s = value.trim();
+    return !!s && Array.from(s).length<=20 && !/[\u0000-\u001f\u007f]/.test(s) && !/^[=+\-@]/.test(s);
+  };
   const types = ['예상','확정','입금'];
   const money = n => n.toLocaleString('ko-KR')+'원';
   const escape = x => String(x).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,7 +51,7 @@
   const mascot = `<span class="ib-mascot" aria-hidden="true"><i class="hk-icon"></i>${coin}</span>`;
   const btn = (act,label,cls='',attrs='') =>
     `<button type="button" data-ib="${act}" class="${cls}" ${attrs}>${label}</button>`;
-  const opt = (key,name,active) => `<option value="${key}"${key===active?' selected':''}>${name}</option>`;
+  const opt = (key,name,active) => `<option value="${escape(key)}"${key===active?' selected':''}>${escape(name)}</option>`;
   const time = () => new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'});
   const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
   const isJpeg = value => typeof value==='string' && value.length<=300000 && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/u.test(value);
@@ -127,6 +149,14 @@
       // 집계·비율 줄에 섞인 OCR 잡음보다 유효한 플랫폼 개수를 우선한다.
       const score = result => result.items.reduce((n,item)=>n+item.labels.length,0);
       const parsed = classifyIncomeText(first);
+      if (parsed.daily) {
+        // 네이버 애드포스트 일별 화면은 글자가 작아 고해상도(2배)로 한 번 더 읽고,
+        // 읽힌 행이 더 많거나 같은 쪽을 쓴다(보통 위아래 흐름이 더 정확하다).
+        ocrProgress?.('reread', 0);
+        const second = (await worker.recognize(await ocrImage(file, 2)))?.data?.text || '';
+        const alternate = classifyIncomeText(second);
+        return alternate.daily && alternate.daily.count >= parsed.daily.count ? second : first;
+      }
       if (parsed.ambiguous || (parsed.items.length && !/,[0-9]{4,}|,[0-9]{1,2}(?![0-9])/.test(first))) return first;
       ocrProgress?.('reread', 0);
       const second = (await worker.recognize(await ocrImage(file, 2)))?.data?.text || '';
@@ -230,8 +260,59 @@
     return values.size > 1 ? 'ambiguous' : [...values][0];
   }
 
+  // 네이버 애드포스트 앱의 '일별 예상수익' 화면: 화면에 '애드포스트' 글자는 없고
+  // [예상수익 | 광고 노출수 | 수익 기여 콘텐츠] 탭 아래 '12. 28. (월)  ₩329' 같은 날짜·금액 행이 이어진다.
+  // 탭 글자가 1개 이상 보이고 날짜 행이 2개 이상이면 이 화면으로 보고, 행별 금액을 모두 더해 애드포스트로 분류한다.
+  // 글자가 작아 OCR이 화폐 기호(₩)나 숫자를 비슷한 글자로 읽는 경우(S→3, A→4, O→0…)를 되돌린다.
+  const dailyDigitFix = {O:'0',o:'0',Q:'0',D:'0',I:'1',l:'1',i:'1','|':'1','!':'1',Z:'2',z:'2',S:'3',s:'3',A:'4',a:'4',G:'6',b:'6',r:'7',T:'7',B:'8',g:'9',q:'9'};
+  function dailyAmount(tail) {
+    const t = String(tail || '').replace(/\s+/g, '').replace(/[^0-9A-Za-z₩¥￥#\\.,|!]+$/g, '');
+    if (!t) return null;
+    // 화폐 기호는 ₩ 또는 오인식된 W/w/#/\/¥ 로 올 수 있다.
+    const cur = t.match(/^[₩Ww¥￥#\\]/);
+    let body = cur ? t.slice(1).replace(/[^0-9A-Za-z.,|!]/g, '') : t;
+    if (!body) return null;
+    if (cur) body = Array.from(body, ch => dailyDigitFix[ch] ?? ch).join('');
+    body = body.replace(/[.,]+$/, '');
+    if (!/^\d+$/.test(body) && !/^\d{1,3}(?:[.,]\d{3})+$/.test(body)) return null;
+    const value = Number(body.replace(/[.,]/g, ''));
+    return Number.isSafeInteger(value) && value >= 0 && value <= 99999999999 ? value : null;
+  }
+  function readDailyAdpost(text) {
+    const lines = String(text || '').split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+    const header = lines.filter(l=>/예상\s*수익|광고\s*노출수|수익\s*기여\s*콘텐츠/.test(l)).length;
+    if (!header) return null;
+    const rows = [];
+    for (const line of lines) {
+      const m = line.match(/^(\d{1,2})\s*\.\s*(\d{1,2})\s*\.?\s*(?:[(\[{]\s*[^)\]}\s]{0,3}\s*[)\]}]?\s*)?(.*)$/);
+      if (!m) continue;
+      const month = Number(m[1]), day = Number(m[2]);
+      if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+      rows.push({month, day, won: dailyAmount(m[3])});
+    }
+    if (rows.length < 2) return null;
+    const known = rows.filter(r=>r.won!==null);
+    if (!known.length) return null;
+    const missing = rows.length - known.length;
+    const total = known.reduce((n,r)=>n+r.won,0);
+    const key = r=>r.month*100+r.day;
+    const from = known.reduce((a,r)=>key(r)<key(a)?r:a);
+    const to = known.reduce((a,r)=>key(r)>key(a)?r:a);
+    const pad = n=>String(n).padStart(2,'0');
+    const range = `${from.month}.${pad(from.day)}~${to.month}.${pad(to.day)}`;
+    const note = `네이버 애드포스트 일별 ${known.length}일치 합산 감지 (${range}) · ${missing?`가려진 금액 ${missing}건이 있어 확인이 필요해요.`:'가려진 금액이 있으면 확인해 주세요.'}`;
+    return {
+      items: total>0 ? [{source:'애드포스트', won:total, labels:['애드포스트']}] : [],
+      total, ambiguous:false,
+      daily: {rows: rows.length, count: known.length, missing, score: known.length*10-missing},
+      note
+    };
+  }
+
   function classifyIncomeText(text) {
     const normalized = String(text || '').normalize('NFKC').replace(/\r/g,'').replace(/(\d)[ \t]*([.,])[ \t]*(?=\d)/g,'$1$2');
+    const daily = readDailyAdpost(normalized);
+    if (daily) return daily;
     // OCR에서 주문 금액과 수익 행이 한 줄로 붙은 경우도 구분한다.
     const lines = normalized
       .replace(/원[ \t]*(?=(?:예상|확정|발생|누적)?[ \t]*(?:수익|수입|수수료|커미션|정산|주문|예약|거래|매출|결제|판매|취소|환불))/g,'원\n')
@@ -304,14 +385,14 @@
   function breakdown(rows) {
     const sum = total(rows);
     if (!sum) return '';
-    const items = sources.map(([name,color]) => ({
-      name,color,won:rows.reduce((n,r)=>n+r.lines.filter(l=>l.source===name).reduce((a,l)=>a+l.won,0),0)
+    const items = allSourceNames().map(name => ({
+      name,color:sourceColor(name),won:rows.reduce((n,r)=>n+r.lines.filter(l=>l.source===name).reduce((a,l)=>a+l.won,0),0)
     }));
-    const groups = items.map(s=>[s.name,s.won]).filter(g=>g[1]);
-    const shown = items.filter(s=>s.won).sort((a,b)=>b.won-a.won);
-    return `<div class="ib-list">${shown.map(s=>`<div><i style="background:${s.color}"></i><span>${s.name}</span><b>${money(s.won)}</b></div>`).join('')}</div>
+    const shown = groupedBySource(items.filter(s=>s.won));
+    const groups = shown.map(s=>[s.name,s.won]);
+    return `<div class="ib-list">${shown.map(s=>`<div><i style="background:${s.color}"></i><span>${escape(s.name)}</span><b>${money(s.won)}</b></div>`).join('')}</div>
       <div class="ib-bar" aria-hidden="true">${shown.map(s=>`<i style="background:${s.color};flex:${s.won}"></i>`).join('')}</div>
-      <div class="ib-split">${groups.map(([g,n])=>`<span data-group="${g}">${g} <b>${(n*100/sum).toFixed(1)}%</b>${g==='여행 CPA'?' · '+money(n):''}</span>`).join('')}</div>`;
+      <div class="ib-split">${groups.map(([g,n])=>`<span data-group="${escape(g)}">${escape(g)} <b>${(n*100/sum).toFixed(1)}%</b>${g==='여행 CPA'?' · '+money(n):''}</span>`).join('')}</div>`;
   }
 
   function mount({root,strip,viewer,request,open,login,face,demo=false}) {
@@ -332,6 +413,35 @@
       noticeTimer=setTimeout(()=>{toast.hidden=true;},3000);
     }
     const mine = () => records.filter(r=>r.mine);
+    // 직접 추가한 플랫폼: 서버 기록(mine) + 이 기기 임시 목록(localStorage)을 합쳐 복원한다.
+    let tempSources = [];
+    const customKey = () => 'study-income-sources:'+user;
+    function localSources() {
+      if (demo) return [];
+      try {
+        const list = JSON.parse(localStorage.getItem(customKey()) || '[]');
+        return Array.isArray(list) ? list.filter(validSourceName).map(s=>s.trim()) : [];
+      } catch { return []; }
+    }
+    function syncCustomSources() {
+      const set = new Set();
+      for (const r of records) if (r.mine) for (const l of r.lines||[])
+        if (typeof l.source==='string' && validSourceName(l.source) && !baseSourceNames.has(l.source.trim())) set.add(l.source.trim());
+      for (const s of tempSources) set.add(s);
+      for (const s of localSources()) if (!baseSourceNames.has(s)) set.add(s);
+      customSources = [...set].sort((a,b)=>a.localeCompare(b,'ko'));
+    }
+    function rememberSource(name) {
+      const s = String(name||'').trim();
+      if (!validSourceName(s) || baseSourceNames.has(s)) return;
+      if (!tempSources.includes(s)) tempSources.push(s);
+      if (!customSources.includes(s)) customSources = [...customSources, s].sort((a,b)=>a.localeCompare(b,'ko'));
+      if (demo) return;
+      try {
+        const list = localSources();
+        if (!list.includes(s)) { list.push(s); localStorage.setItem(customKey(), JSON.stringify(list)); }
+      } catch {}
+    }
     const start = () => Math.floor(cursor/steps[period])*steps[period];
     const matches = r => {
       const n=monthNumber(r.date);
@@ -424,7 +534,7 @@
         const source = r.lines[0]?.source || '금액 미입력';
         const title = escape(source)+(r.lines.length>1?' 외 '+(r.lines.length-1)+'곳':'');
         const who = escape(r.name)+(r.mine?' · 나':'');
-        const color = sources.find(s=>s[0]===source)?.[1]||'#8f8498';
+        const color = sourceColor(source);
         const visibility = r.shared?'반 공유':'나만 보기';
         return btn('entry',`<span class="ib-row">
           ${feed?faceFor(r.name):`<i class="ib-mark" style="background:${color}"></i>`}
@@ -605,23 +715,25 @@
         <small class="ib-legend"><i></i>선택한 달 <i></i>지난달 ${prev.at(-1)?'':'기록 없음'}</small>`;
     }
     function mixChart(rows,sum) {
-      const parts=sources.map(([name,color],i)=>({name,color,i,won:rows.reduce((n,r)=>n+(r.lines.find(l=>l.source===name)?.won||0),0)}));
+      const names=allSourceNames();
+      const parts=names.map((name,i)=>({name,color:sourceColor(name),i,won:rows.reduce((n,r)=>n+r.lines.filter(l=>l.source===name).reduce((a,l)=>a+l.won,0),0)}));
       const other=sum-parts.reduce((n,p)=>n+p.won,0);
-      if(other) parts.push({name:'이전 분류',color:'#658cc7',won:other,i:4});
-      parts.sort((a,b)=>b.won-a.won);
+      if(other) parts.push({name:'이전 분류',color:'#658cc7',won:other,i:-1});
+      const group=p=>p.i<0?2:baseSourceNames.has(p.name)?0:1;
+      const shown=parts.slice().sort((a,b)=>group(a)-group(b)||b.won-a.won);
       let start=0;
-      const arcs=parts.filter(p=>p.won).map(p=>{
+      const arcs=shown.filter(p=>p.won).map(p=>{
         const offset=start;start+=p.won*100/sum;
         return `${p.color} ${offset}% ${start}%`;
       }).join(',');
-      const count=parts.filter(p=>p.won).length;
+      const count=shown.filter(p=>p.won).length;
       return `<section class="ib-card ib-panel"><div class="ib-section"><h3>수익 비중</h3><small>항목을 눌러 내역 보기</small></div>
         <div class="ib-mix">
           <div class="ib-pie" aria-hidden="true" style="background:${arcs?'conic-gradient('+arcs+')':'#eef0ea'}">
             <div><small>수익원</small><b>${count}개</b></div>
           </div>
-          <div class="ib-sources">${parts.map(p=>btn('sourceDetail',
-            `<i style="background:${p.color}"></i><span>${p.name}</span><small>${sum?(p.won*100/sum).toFixed(1):0}%</small><b>${money(p.won)}</b>`,
+          <div class="ib-sources">${shown.map(p=>btn('sourceDetail',
+            `<i style="background:${p.color}"></i><span>${escape(p.name)}</span><small>${sum?(p.won*100/sum).toFixed(1):0}%</small><b>${money(p.won)}</b>`,
             '',`data-index="${p.i}" ${!p.won?'disabled':''}`)).join('')}</div>
         </div>${sum?'':'<p class="ib-guide">이 달에 기록한 수익이 없어요. 기록하기로 첫 수익을 남겨 보세요.</p>'}</section>`;
     }
@@ -671,8 +783,9 @@
       const rows=myRows(cursor);
       let title,items;
       if(act==='sourceDetail') {
-        title=sources[index]?.[0]||'이전 분류';
-        items=rows.map(r=>({...r,lines:r.lines.filter(l=>sources[index]?l.source===title:!sources.some(([s])=>s===l.source))})).filter(r=>r.lines.length);
+        const name=index<0?null:allSourceNames()[index];
+        title=name||'이전 분류';
+        items=rows.map(r=>({...r,lines:r.lines.filter(l=>name?l.source===name:!allSourceNames().includes(l.source))})).filter(r=>r.lines.length);
       } else if(act==='statusDetail') {
         title=types[index];
         items=rows.filter(r=>r.status===title);
@@ -691,11 +804,12 @@
       });
     }
     function csvText() {
-      const head=['날짜','상태','공유여부',...sources.map(s=>s[0]),'합계','한마디'];
+      const names=allSourceNames();
+      const head=['날짜','상태','공유여부',...names,'합계','한마디'];
       const esc=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"';};
       const lines=mine().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).map(r=>{
         const pick=s=>r.lines.filter(l=>l.source===s).reduce((n,l)=>n+l.won,0);
-        return [r.date,r.status,r.shared?'공유':'나만 보기',...sources.map(s=>pick(s[0])),amount(r),r.note||''].map(esc).join(',');
+        return [r.date,r.status,r.shared?'공유':'나만 보기',...names.map(pick),amount(r),r.note||''].map(esc).join(',');
       });
       return '\uFEFF'+[head.map(esc).join(','),...lines].join('\r\n')+'\r\n';
     }
@@ -796,9 +910,15 @@
       box.replaceChildren(img);
     }
 
+    function sourceOptions(selected) {
+      const names=allSourceNames();
+      if (selected && selected!==ADD_SOURCE && !names.includes(selected)) names.push(selected);
+      return names.map(s=>opt(s,s,selected)).join('')+opt(ADD_SOURCE,'+ 직접 추가…',selected===ADD_SOURCE);
+    }
     function line({source='',won}={}) {
+      const selected=source||allSourceNames()[0];
       return `<div class="ib-line">
-        <select aria-label="플랫폼">${sources.map(([s])=>opt(s,s,source)).join('')}</select>
+        <select aria-label="플랫폼" data-prev="${escape(selected)}">${sourceOptions(selected)}</select>
         <label><input inputmode="numeric" type="text" maxlength="15" placeholder="금액" aria-label="수익 금액" value="${won?won.toLocaleString('ko-KR'):''}">원</label>
         ${btn('minus',icon('<path d="M5 12h14"/>'),'','aria-label="플랫폼 삭제"')}</div>`;
     }
@@ -816,6 +936,11 @@
         </div>
         <div class="ib-label">플랫폼별 수익 <output></output></div>
         <div class="ib-lines">${lines.map(line).join('')}</div>
+        <div class="ib-addbar" hidden>
+          <label class="ib-addfield">새 플랫폼 이름<input class="ib-addname" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="예: 쿠팡 파트너스 (1~20자)" aria-label="새 플랫폼 이름"></label>
+          <div class="ib-addrow">${btn('addConfirm','추가','ib-primary')}${btn('addCancel','취소','ib-light')}</div>
+          <p class="ib-adderr" role="alert" hidden></p>
+        </div>
         ${btn('more',plus+'플랫폼 추가','ib-more')}
         <div class="ib-attach">
           <input type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden>
@@ -838,8 +963,43 @@
       const removePhoto=field('[data-ib=clearPhoto]'), submit=field('[type=submit]'), ocrBox=field('.ib-ocr');
       const items=()=>Array.from(form.querySelectorAll('.ib-line')).map(el=>{
         const input=el.querySelector('input').value.replaceAll(',','').trim();
-        return {source:el.querySelector('select').value,won:/^\d*$/.test(input)?Number(input):NaN};
+        const selected=el.querySelector('select').value;
+        return {source:selected===ADD_SOURCE?'':selected,won:/^\d*$/.test(input)?Number(input):NaN};
       });
+      const addbar=field('.ib-addbar'), addname=field('.ib-addname'), adderr=field('.ib-adderr');
+      let addRow=null;
+      function addError(msg) {
+        adderr.textContent=msg; adderr.hidden=!msg;
+        if (msg) addname.focus();
+      }
+      function closeAdd() {
+        addRow=null; addbar.hidden=true; addname.value='';
+        adderr.hidden=true; adderr.textContent='';
+      }
+      function openAdd(sel) {
+        addRow=sel.closest('.ib-line');
+        const prev=sel.dataset.prev;
+        sel.value=prev && prev!==ADD_SOURCE ? prev : allSourceNames()[0];
+        addbar.hidden=false; addname.value='';
+        adderr.hidden=true; adderr.textContent='';
+        addname.focus();
+      }
+      function confirmAdd() {
+        const name=addname.value.trim();
+        if (!name) return addError('플랫폼 이름을 입력해 주세요.');
+        if (Array.from(name).length>20) return addError('플랫폼 이름은 20자까지 입력할 수 있어요.');
+        if (/[\u0000-\u001f\u007f]/.test(name)) return addError('줄바꿈이나 제어문자는 이름에 쓸 수 없어요.');
+        if (/^[=+\-@]/.test(name)) return addError('=, +, -, @로 시작하는 이름은 쓸 수 없어요.');
+        rememberSource(name);
+        form.querySelectorAll('.ib-line select').forEach(sel=>{
+          const keep=sel.closest('.ib-line')===addRow ? name : (sel.value && sel.value!==ADD_SOURCE ? sel.value : sel.dataset.prev);
+          sel.innerHTML=sourceOptions(keep);
+          sel.value=keep; sel.dataset.prev=keep;
+        });
+        closeAdd(); edited=true; change();
+      }
+      addname.onkeydown=e=>{ if (e.key==='Enter') { e.preventDefault(); confirmAdd(); } };
+      addname.oninput=()=>{ if (!adderr.hidden) addError(''); };
       function ocrSay(title,detail='',spin=false) {
         ocrBox.hidden=!title;
         ocrBox.innerHTML=title?`<p class="ib-ocr-title${spin?' ib-ocr-busy':''}">${title}</p>${detail?`<small>${detail}</small>`:''}`:'';
@@ -856,13 +1016,14 @@
         }
         const untouched=!edited && !r?.lines?.length && !field('.ib-line input').value;
         const chips=list.map(it=>{
-          const color=sources.find(s=>s[0]===it.source)?.[1]||'#8f8498';
+          const color=sourceColor(it.source);
           const from=it.labels.length>1||it.labels[0]!==it.source?`<small>(${it.labels.map(escape).join('·')})</small>`:'';
           return `<span class="ib-ocr-chip"><span class="ib-ocr-main"><i style="background:${color}"></i>${escape(it.source)} <b>${money(it.won)}</b></span>${from}</span>`;
         }).join('');
         ocrBox.hidden=false;
         ocrBox.innerHTML=`<p class="ib-ocr-title">스샷에서 읽었어요 <small>맞는지 확인 후 저장해 주세요</small></p>
           <div class="ib-ocr-chips">${chips}</div>
+          ${found.note?`<p class="ib-ocr-note">${escape(found.note)}</p>`:''}
           <small>${untouched?'금액을 채웠어요. ':'기존 입력은 유지했어요. '}수익 날짜와 상태도 확인해 주세요.</small>`;
         if (!untouched) return;
         filled=true;
@@ -877,7 +1038,7 @@
         const data=items();
         const sum=data.reduce((n,x)=>n+x.won,0);
         field('output').value=Number.isSafeInteger(sum)?money(sum):'금액 확인';
-        add.disabled=data.length>=sources.length;
+        add.disabled=data.length>=MAX_LINES;
         form.querySelectorAll('[data-ib=minus]').forEach(b=>b.disabled=data.length===1);
         submit.textContent=resizing?'사진 준비 중…':ocrBusy?'스샷 읽는 중…':form.elements.shared.checked?'저장하고 반에 공유':'나만 보기로 저장';
         submit.disabled=resizing||ocrBusy;
@@ -885,6 +1046,7 @@
       change();
       form.oninput=e=>{
         const input=e.target;
+        if (input.classList.contains('ib-addname')) return;
         if (input.closest('.ib-line')) edited=true;
         if(input.type==='text' && /^[\d,\s]*원?$/.test(input.value)){
           const digits=input.value.replace(/\D/g,'');
@@ -892,16 +1054,25 @@
         }
         change();
       };
+      form.addEventListener('change',e=>{
+        const sel=e.target.closest('.ib-line select');
+        if(!sel) return;
+        if(sel.value===ADD_SOURCE) { openAdd(sel); edited=true; change(); return; }
+        sel.dataset.prev=sel.value;
+        edited=true; change();
+      });
       form.onclick=e=>{
         const b=e.target.closest('[data-ib]');
         if (!b || pending) return;
         switch(b.dataset.ib) {
           case 'more': {
             edited=true;
-            const next=sources.find(([s])=>!items().some(l=>l.source===s));
-            if(next) field('.ib-lines').insertAdjacentHTML('beforeend',line({source:next[0]}));
+            const next=allSourceNames().find(s=>!items().some(l=>l.source===s));
+            if(next) field('.ib-lines').insertAdjacentHTML('beforeend',line({source:next}));
             break;
           }
+          case 'addConfirm': confirmAdd(); break;
+          case 'addCancel': closeAdd(); break;
           case 'minus': edited=true; b.closest('.ib-line').remove(); break;
           case 'file': file.click(); break;
           case 'clearPhoto':
@@ -967,6 +1138,7 @@
         const data=items(), f=form.elements;
         if(!f.date.validity.valid) return warning('오늘까지의 날짜를 선택해 주세요.');
         if(data.length===1&&!field('.ib-line input').value.trim()&&(photo||photo===undefined&&r?.hasPhoto)) data.pop();
+        if(data.some(l=>!l.source)) return warning('플랫폼을 선택해 주세요.');
         if(data.some(l=>!Number.isSafeInteger(l.won))) return warning('수익 금액은 원 단위로 숫자만 입력해 주세요.');
         if(data.some(l=>!Number.isSafeInteger(l.won)||l.won<1||l.won>99999999999))
           return warning('금액을 입력하거나 인증 사진을 첨부해 주세요. 빈 줄은 빼 주세요.');
@@ -992,6 +1164,7 @@
       records=data.records;
       classTotals=data.classTotals && typeof data.classTotals==='object' ? data.classTotals : null;
       records.sort((a,b)=>b.created-a.created||b.id.localeCompare(a.id));
+      syncCustomSources();
       updated=time(); lastSync=Date.now(); loaded=true; failure='';
       render();
     }
@@ -1053,6 +1226,7 @@
       dialog.removeAttribute('aria-busy');
       goals=null; goalError=false; focusDay=0; trendMode='day';
       user=''; loaded=false; lastSync=0; records=[]; classTotals=null; failure=''; updated='';
+      customSources=[]; tempSources=[];
       cursor=lastMonth=month(); view='mine'; period='month'; status='all';
       toast.hidden=true; root.replaceChildren(); strip.replaceChildren(); strip.hidden=true;
     }

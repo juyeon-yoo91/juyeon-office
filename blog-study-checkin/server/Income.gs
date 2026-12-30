@@ -154,7 +154,7 @@ function incomeLedger_(sheet,subject,names,p) {
       for (let n=0; n<p.photo.length; n+=44000) parts[n/44000]='~'+p.photo.slice(n,n+44000);
     }
     Object.assign(r,{date:p.date, status:p.status, shared:p.shared, note:p.note.trim(),
-      created:old?old.created:Date.now(), lines:p.lines.map(l=>({source:l.source,won:l.won})), hasPhoto});
+      created:old?old.created:Date.now(), lines:p.lines.map(l=>({source:incomeSource_(l.source),won:l.won})), hasPhoto});
   }
   const row = [JSON.stringify(r)].concat(replacePhoto?parts:[]);
   if (old) {
@@ -167,18 +167,30 @@ function incomeLedger_(sheet,subject,names,p) {
   return list();
 }
 
+// 기본 4종은 그대로 두고, 사용자가 직접 추가한 플랫폼 이름도 저장을 허용한다.
+// 이름은 앞뒤 공백을 뺀 1~20자, 제어문자·줄바꿈 없이, 수식 시작 문자(= + - @)로 시작하지 않아야 한다.
+const incomeDefaultSources_ = ['애드포스트','여행 CPA','브랜드 커넥트','그외'];
+const incomeMaxLines_ = 12;
+function incomeSource_(value) {
+  if (typeof value!=='string') return '';
+  const s = value.trim();
+  if (!s || Array.from(s).length>20) return '';
+  if (/[\u0000-\u001f\u007f]/.test(s) || /^[=+\-@]/.test(s)) return '';
+  return s;
+}
 function incomeValid_(p) {
-  const sources = ['애드포스트','여행 CPA','브랜드 커넥트','그외'];
   if (typeof p.date!=='string' || !/^20\d{2}-\d{2}-\d{2}$/.test(p.date) ||
       !Number.isFinite(Date.parse(p.date)) || new Date(p.date).toISOString().slice(0,10)!==p.date ||
       p.date>new Date(Date.now()+9*3600000).toISOString().slice(0,10)) return false;
   if (!['예상','확정','입금'].includes(p.status) || typeof p.shared!=='boolean' ||
-      typeof p.note!=='string' || p.note.length>160 || !Array.isArray(p.lines) || p.lines.length>sources.length) return false;
+      typeof p.note!=='string' || p.note.length>160 || !Array.isArray(p.lines) || p.lines.length>incomeMaxLines_) return false;
   const seen = new Set();
   for (const l of p.lines) {
-    if (!l || !sources.includes(l.source) || seen.has(l.source) ||
+    if (!l) return false;
+    const source = incomeSource_(l.source);
+    if (!source || seen.has(source) ||
         !Number.isSafeInteger(l.won) || l.won<1 || l.won>99999999999) return false;
-    seen.add(l.source);
+    seen.add(source);
   }
   if (p.photo!=null) {
     const prefix='data:image/jpeg;base64,';
