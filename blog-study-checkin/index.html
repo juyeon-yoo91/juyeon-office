@@ -488,7 +488,7 @@
     .dcnt b{font-size:17px}
   }
 
-  /* 오늘의 피드백 (이틀 + 1명당 15개 순환 + 링크 제출 + 대상 글 링크 목록) */
+  /* 오늘의 피드백 (이틀 + 개인별 목표 순환 + 링크 제출 + 대상 글 링크 목록) */
   .feedback-panel{margin:0 0 8px;background:var(--card);border:1px solid #ded3c2;border-radius:16px;
     box-shadow:var(--shadow);padding:9px 11px 10px}
   .fb-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -1339,13 +1339,13 @@
     .hero-cta{font-size:11.5px}
   }
 </style>
-<link rel="stylesheet" href="hanok/season.css?v=10">
+<link rel="stylesheet" href="hanok/season.css?v=11">
 <script src="hanok/season.js?v=13" defer></script>
 <link rel="stylesheet" href="hanok/income.css?v=6">
 <script src="hanok/income.js?v=10" defer></script>
 <script src="hanok/income-app.js?v=1" defer></script>
 <link rel="stylesheet" href="hanok/feedback.css?v=1">
-<script src="hanok/feedback.js?v=1" defer></script>
+<script src="hanok/feedback.js?v=2" defer></script>
 </head>
 <body>
 <!-- 🌸 설날 복주머니 우체통 일러스트 (버튼·건의함 모달에서 같이 씀) -->
@@ -1890,7 +1890,7 @@
   <div class="ver-backdrop" data-fb-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
     <button type="button" class="ver-x" data-fb-close aria-label="닫기">×</button>
-    <div class="ver-top" id="fbModalBadge">💌 오늘의 피드백 데이 · 이틀 + 1명당 15개</div>
+    <div class="ver-top" id="fbModalBadge">💌 오늘의 피드백 데이 · 이틀 + 1명당 20개</div>
     <h2 id="fbModalTitle">오늘 피드백 대상자가 열렸어요!</h2>
     <p class="ver-sub" id="fbModalPeriod">새벽 2시 기준 새 피드백 라운드가 시작됐어요.</p>
     <div class="fb-pop-targets" id="fbModalTargets"></div>
@@ -4815,7 +4815,8 @@ function renderDailyRanks(unavailable = false){
     '</li>').join('');
 }
 
-/* --- 오늘의 피드백 (이틀 + 1명당 15개 순환 + 링크 제출 + 하단 링크 목록) --- */
+/* --- 오늘의 피드백 (이틀 + 개인별 목표 순환 + 링크 제출 + 하단 링크 목록) --- */
+const FEEDBACK_GOAL = 20;
 function feedbackSlotsFromSummary(){
   const s = state.summary;
   if (!s) return null;
@@ -4939,7 +4940,7 @@ function renderFeedback(unavailable = false){
             </div>
           </div>`;
         }).join('')
-      : `<div class="fb-empty">💌 ${esc(startLbl)}부터 이틀 + 1명당 15개씩 시작해요!</div>`;
+      : `<div class="fb-empty">💌 ${esc(startLbl)}부터 이틀 + 1명당 ${FEEDBACK_GOAL}개씩 시작해요!</div>`;
     if (formEl) formEl.hidden = true;
     if (skipEl) skipEl.hidden = true;
     return;
@@ -6520,7 +6521,7 @@ function openFeedbackModal(fb){
   const badge = $('#fbModalBadge');
   const period = $('#fbModalPeriod');
   const targets = $('#fbModalTargets');
-  if (badge) badge.textContent = fb.round ? `💌 ${fb.round}바퀴 피드백 데이 · 이틀 + 1명당 15개` : '💌 오늘의 피드백 데이 · 이틀 + 1명당 15개';
+  if (badge) badge.textContent = `💌 ${fb.round ? fb.round+'바퀴' : '오늘의'} 피드백 데이 · 이틀 + 1명당 ${FEEDBACK_GOAL}개`;
   if (period && fb.date) {
     const endLbl = fb.end_date && fb.end_date !== fb.date ? ` ~ ${fmtMDW(fb.end_date)}` : '';
     period.textContent = `${fmtMDW(fb.date)}${endLbl} (새벽 2시 오픈)`;

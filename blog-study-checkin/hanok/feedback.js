@@ -40,7 +40,8 @@
     if (!card || !button) return;
     const fb = state.summary?.feedback ? feedbackSlotsFromSummary() : null;
     const slots = fb && fb.started !== false ? fb.slots : [];
-    const goal = s => Math.max(1, Number(s.required_comments || fb.min_comments) || 15);
+    // Older summaries may still report the previous goal during the server rollout.
+    const goal = FEEDBACK_GOAL;
     const own = slots.find(s => nick(s.nickname) === viewer());
     const mine = fbBoxValid() && state.fbBox.ok && Array.isArray(state.fbBox.participated)
       ? state.fbBox.participated : null;
@@ -48,8 +49,8 @@
       Number(p.slot) === Number(s.slot) && nick(p.target_nickname) === nick(s.nickname));
     const done = slots.some(answered) || !!(!mine && !fb?.carried && meMember()?.feedback_round_done);
     const targets = slots.filter(s => s !== own && s.post_url && !answered(s))
-      .sort((a,b) => counts(a)/goal(a) - counts(b)/goal(b));
-    const target = targets.find(s => counts(s) < goal(s));
+      .sort((a,b) => counts(a) - counts(b));
+    const target = targets.find(s => counts(s) < goal);
     const register = own && !own.post_url;
     const badge = !fb ? (unavailable ? '연결 확인' : '불러오는 중') :
       !slots.length ? '준비 중' : !viewer() ? '로그인' : done ? '참여 완료' :
@@ -59,16 +60,16 @@
       !slots.length ? '다음 피드백 차례를 기다리고 있어요.' :
       register ? '글 링크와 피드백 받을 두 가지를 골라 주세요.' :
       !slots.some(s => s.post_url) ? '글이 올라오면 피드백을 남길 수 있어요.' :
-      slots.every(s => counts(s) >= goal(s)) ? '이번 라운드 목표를 채웠어요!' :
+      slots.every(s => counts(s) >= goal) ? '이번 라운드 목표를 채웠어요!' :
       '이번 라운드에서 피드백을 기다리고 있어요.';
     const rows = slots.slice(0,2).map(s => {
-      const n = counts(s), g = goal(s);
+      const n = counts(s);
       const face = avatarSvg(avEquipOfNick(s.nickname),{crop:'face'});
       return `<button type="button" class="sf-person" data-to="${Number(s.slot)}">
         <span class="sf-face" aria-hidden="true">${face}</span>
         <strong>${esc(s.nickname)}${s === own ? ' (나)' : '님'}</strong>
-        <span class="sf-count">${!s.post_url ? '글 대기' : n+' / '+g+'개'}</span>
-        <span class="sf-track" aria-hidden="true"><i style="width:${Math.min(100,n/g*100)}%"></i></span>
+        <span class="sf-count">${!s.post_url ? '글 대기' : n+' / '+goal+'개'}</span>
+        <span class="sf-track" aria-hidden="true"><i style="width:${Math.min(100,n/goal*100)}%"></i></span>
       </button>`;
     }).join('');
     let panel = card.querySelector('.sf-panel');
