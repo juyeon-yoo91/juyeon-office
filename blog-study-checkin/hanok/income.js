@@ -439,9 +439,100 @@
             <b>${money(p.sum)}</b>${chevron}</span>`,'ib-entry'+(p.mine?' ib-mine':''),`data-person="${escape(p.person)}"`)).join('')}</div>`:empty('금액을 공유하면 순위가 생겨요.'))+
         `<p class="ib-guide">닉네임을 누르면 친구가 공유한 수익 내역을 볼 수 있어요.</p>`;
     }
+    // 내 관리: 월 목표·4종 비중·최근 6개월 추이·정상 상태·CSV. 모두 내 기록만으로 계산한다.
+    const goalKey = () => 'study-income-goal:'+user;
+    function goalValue() {
+      try { const v=Number(localStorage.getItem(goalKey())); return Number.isSafeInteger(v)&&v>0?v:0; } catch(_) { return 0; }
+    }
+    function saveGoal(won) {
+      try { won>0?localStorage.setItem(goalKey(),String(won)):localStorage.removeItem(goalKey()); } catch(_) {}
+    }
+    const compactWon = won => !won?'':won>=100000000?(won/100000000).toFixed(1).replace(/\.0$/,'')+'억'
+      :won>=1000000?Math.round(won/10000)+'만':won>=10000?(won/10000).toFixed(1).replace(/\.0$/,'')+'만':String(won);
+    const myRows = k => records.filter(r=>r.mine && monthNumber(r.date)===k);
+    function manageNav() {
+      return `<div class="ib-filters"><div class="ib-range">
+        ${btn('mprev',chevron,'ib-prev','aria-label="이전 달" '+(cursor<=2000*12?'disabled':''))}
+        <span class="ib-pick ib-pick-fixed">${Math.floor(cursor/12)}년 ${cursor%12+1}월</span>
+        ${btn('mnext',chevron,'','aria-label="다음 달" '+(cursor>=month()?'disabled':''))}
+      </div><span class="ib-manage-note">상태 전체 합계</span></div>`;
+    }
+    function manage() {
+      const label=Math.floor(cursor/12)+'년 '+(cursor%12+1)+'월';
+      const rows=myRows(cursor), sum=total(rows), goal=goalValue();
+      const pct=goal?Math.min(100,Math.round(sum*1000/goal)/10):0;
+      const byStatus=k=>total(rows.filter(r=>r.status===k));
+      const expected=byStatus('예상'), confirmed=byStatus('확정'), paid=byStatus('입금');
+      const waiting=expected+confirmed;
+      const per=sources.map(([name,color])=>({name,color,
+        won:rows.reduce((n,r)=>n+r.lines.filter(l=>l.source===name).reduce((a,l)=>a+l.won,0),0)}));
+      const trend=[];
+      for(let k=cursor-5;k<=cursor;k++) trend.push({k,won:total(myRows(k))});
+      const peak=Math.max(0,...trend.map(t=>t.won));
+      const last=trend[trend.length-1].won, prev=trend[trend.length-2].won;
+      const diff=!prev&&!last?'':!prev?'첫 기록':last===prev?'지난달과 같음'
+        :last>prev?'▲ +'+Math.round((last-prev)*100/prev)+'%':'▼ -'+Math.round((prev-last)*100/prev)+'%';
+      const goalInfo=!goal?{pct:'목표 없음',foot:'목표를 정하면 달성률과 남은 금액을 보여 드려요.',bar:0}
+        :sum>=goal?{pct:pct+'%',foot:'목표 달성! 🎉 '+money(sum-goal)+' 더 벌었어요',bar:100}
+        :{pct:pct+'%',foot:'목표까지 '+money(goal-sum)+' 남았어요',bar:pct};
+      return `<div class="ib-manage">
+        <section class="ib-card ib-goal">
+          <div class="ib-goal-top">
+            <div><div class="ib-kicker">${label} 수익</div>
+              <strong class="ib-value">${money(sum)}${goal?`<small> / ${money(goal)}</small>`:''}</strong></div>
+            <span class="ib-goal-pct">${goalInfo.pct}</span>
+          </div>
+          <div class="ib-gauge" role="img" aria-label="목표 달성 ${goal?pct+'%':'목표 미설정'}"><i style="width:${goalInfo.bar}%"></i></div>
+          <div class="ib-goal-foot">${goalInfo.foot}</div>
+          <div class="ib-goal-form">
+            <input class="ib-goal-input" inputmode="numeric" type="text" maxlength="12" value="${goal?goal.toLocaleString('ko-KR'):''}" placeholder="1,000,000원" aria-label="월 목표 금액">
+            ${btn('goalSave','목표 저장','ib-light')}
+          </div>
+        </section>
+        <h3>수익 종류 <small>${label} 비중</small></h3>
+        <section class="ib-card ib-mix">
+          ${sum?`<div class="ib-mix-bar" aria-hidden="true">${per.filter(p=>p.won).map(p=>`<i style="background:${p.color};flex:${p.won}" title="${p.name} ${money(p.won)}"></i>`).join('')}</div>`:''}
+          <div class="ib-mix-list">${per.map(p=>`<div class="${p.won?'':'is-zero'}"><i style="background:${p.color}"></i><span>${p.name}</span><b>${p.won?money(p.won):'—'}</b><small>${p.won?(p.won*100/sum).toFixed(1)+'%':''}</small></div>`).join('')}</div>
+        </section>
+        <h3>최근 6개월 <small>${diff}</small></h3>
+        <section class="ib-card ib-trend-wrap">
+          <div class="ib-trend" role="img" aria-label="최근 6개월 내 수익 추이: ${trend.map(t=>(t.k%12+1)+'월 '+money(t.won)).join(', ')}">
+            ${trend.map((t,i)=>{const h=peak?Math.max(t.won?8:3,Math.round(t.won/peak*100)):3;
+              return `<div class="ib-trend-col${i===trend.length-1?' ib-now':''}" title="${Math.floor(t.k/12)}년 ${t.k%12+1}월 · ${money(t.won)}">
+                <span class="ib-trend-v">${compactWon(t.won)}</span><i style="height:${h}%"></i><small>${t.k%12+1}월</small></div>`;}).join('')}
+          </div>
+        </section>
+        <h3>정상 상태 <small>${label}</small></h3>
+        <div class="ib-status3">
+          ${[['예상',expected],['확정',confirmed],['입금',paid]].map(([k,v],i)=>`<div${k==='입금'?' class="ib-paid"':''}><span>${k}</span><b>${v?money(v):'0원'}</b></div>`).join('')}
+        </div>
+        <div class="ib-wait"><span>아직 입금 전 <b>${money(waiting)}</b></span><small>예상 + 확정</small></div>
+        <h3>내 내역 <small>${mine().length}건</small></h3>
+        <button type="button" class="ib-light ib-csv" data-ib="csv">${icon('<path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/>')}CSV로 저장</button>
+        <p class="ib-guide">내 수익 기록 전체를 엑셀에서 열 수 있는 CSV로 내려받아요. 파일은 이 기기에서만 만들어져요.</p>
+      </div>`;
+    }
+    function csvText() {
+      const head=['날짜','상태','공유여부',...sources.map(s=>s[0]),'합계','한마디'];
+      const esc=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"';};
+      const lines=mine().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).map(r=>{
+        const pick=s=>r.lines.filter(l=>l.source===s).reduce((n,l)=>n+l.won,0);
+        return [r.date,r.status,r.shared?'공유':'나만 보기',...sources.map(s=>pick(s[0])),amount(r),r.note||''].map(esc).join(',');
+      });
+      return '\uFEFF'+[head.map(esc).join(','),...lines].join('\r\n')+'\r\n';
+    }
+    function downloadCsv() {
+      const blob=new Blob([csvText()],{type:'text/csv;charset=utf-8'});
+      const url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.href=url; a.download='수익인증_'+user+'_'+today()+'.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      notice(mine().length?'CSV 파일을 내려받았어요.':'기록이 없어 머리글만 담았어요.');
+    }
     function render() {
       renderStrip();
       if (root.hidden) return;
+      const draftGoal=(root.querySelector('.ib-goal-input')?.value||'').trim();
       const heading=`<div class="ib-title"><h2>수익 인증</h2>${user&&loaded?btn('add',plus+'기록하기','ib-primary'):''}</div>`;
       if (!user) {
         root.innerHTML=heading+empty(mascot+'<b>우리 반만 보는 수익 인증</b>로그인하고 내 수익을 기록해 보세요.'+btn('login','로그인','ib-primary'));
@@ -456,12 +547,15 @@
       const panel=view==='mine'
         ? hero(rows,'내 총 수익',rows.some(r=>!r.shared)?'비공개 포함':'')+
           `<h3>내 수익 내역 <small>${rows.length}건</small></h3>`+entries(rows)
+        : view==='manage'?manage()
         : view==='rank'?rankings(shared())
         : '<h3>우리 반 인증 <small>최근 등록순</small></h3>'+entries(shared(),true);
       root.innerHTML=heading+
-        `<div class="ib-tabs" role="group" aria-label="수익 메뉴">${[['mine','내 수익'],['feed','인증 구경'],['rank','우리 반 랭킹']].map(([id,title])=>btn(id,title,'',`aria-pressed="${id===view}"`)).join('')}</div>`+
-        filters()+notice+panel+
+        `<div class="ib-tabs" role="group" aria-label="수익 메뉴">${[['mine','내 수익'],['manage','내 관리'],['feed','인증 구경'],['rank','우리 반 랭킹']].map(([id,title])=>btn(id,title,'',`aria-pressed="${id===view}"`)).join('')}</div>`+
+        (view==='manage'?manageNav():filters())+notice+panel+
         `<div class="ib-foot">${demo?'가상 기록 · 이 화면에서만 체험':'직접 입력한 수익 · '+updated+' 기준'} ${btn('refresh',reload,'','aria-label="수익 새로고침"')}</div>`;
+      // 30초 새로고침이 입력 중인 목표 금액을 지우지 않도록 적어 둔 값을 되돌린다.
+      if(draftGoal){const el=root.querySelector('.ib-goal-input'); if(el) el.value=draftGoal;}
     }
 
     function show(title,content,back='') {
@@ -780,7 +874,22 @@
       if(user!==viewer()) {sync(page);return;}
       const act=b.dataset.ib;
       switch(act) {
-        case 'mine':case 'feed':case 'rank':view=act;break;
+        case 'mine':case 'feed':case 'rank': view=act;break;
+        case 'manage':
+          view=act;
+          if(period!=='month') { cursor=Math.min(month(),cursor); period='month'; }
+          break;
+        case 'mprev':cursor=Math.max(2000*12,cursor-1);break;
+        case 'mnext':cursor=Math.min(month(),cursor+1);break;
+        case 'goalSave':{
+          const input=root.querySelector('.ib-goal-input');
+          const won=Number(String(input?.value||'').replace(/\D/g,''));
+          if(won>99999999999) return notice('목표 금액은 999억 원까지만 저장돼요.');
+          saveGoal(won);
+          render();
+          return notice(won?'이번 달 목표를 '+money(won)+'로 저장했어요.':'목표를 지웠어요.');
+        }
+        case 'csv':return downloadCsv();
         case 'prev':cursor-=steps[period];break;
         case 'next':cursor=Math.min(month(),cursor+steps[period]);break;
         case 'class':view='rank'; cursor=month(); period='month'; status='all'; open();break;
@@ -803,6 +912,12 @@
         period=e.target.value;
       } else if(e.target.dataset.filter==='status') status=e.target.value;
       render();
+    });
+    root.addEventListener('input',e=>{
+      const el=e.target;
+      if(!el.classList||!el.classList.contains('ib-goal-input')) return;
+      const digits=el.value.replace(/\D/g,'').slice(0,12);
+      el.value=digits?Number(digits).toLocaleString('ko-KR'):'';
     });
     function tick() {
       if(document.hidden) return;

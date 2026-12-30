@@ -25,14 +25,16 @@
 .ib .ib-title{display:flex;align-items:center;justify-content:space-between;margin:10px 1px 14px}
 .ib .ib-title .ib-primary{border-radius:22px;min-height:38px;padding-inline:14px 16px}
 #tab-income{max-width:545px;margin:auto;padding-bottom:14px}
-.ib-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#eee7d9;border-radius:15px;padding:4px;box-shadow:inset 0 1px 3px #39291208}
-.ib .ib-tabs button{color:#746653;font-size:14px;min-width:0;white-space:nowrap;min-height:37px;border-radius:12px;letter-spacing:-.045em}
+.ib-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#eee7d9;border-radius:15px;padding:4px;box-shadow:inset 0 1px 3px #39291208}
+.ib .ib-tabs button{color:#746653;font-size:13px;min-width:0;white-space:nowrap;min-height:37px;border-radius:12px;letter-spacing:-.045em;padding-inline:2px}
 .ib .ib-tabs [aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 2px 6px #63421a19;font-weight:800}
 .ib-filters,.ib-range,.ib-pick{display:flex;align-items:center;gap:4px}
 .ib-filters{margin:11px 0;justify-content:space-between}
 .ib .ib-range button{width:29px}
 .ib .ib-prev svg{transform:rotate(180deg)}
 .ib-pick{position:relative;font-size:16px;color:#313a37;font-weight:750}
+.ib .ib-pick-fixed{font-size:16px;color:#313a37;font-weight:750;padding-inline:2px}
+.ib .ib-manage-note{font-size:11.5px;color:var(--sub);font-weight:600}
 .ib-pick span{color:var(--green);font-size:12px}
 .ib-pick select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
 .ib select.ib-status{background:#fffdf8;border-radius:20px;border:1px solid #e1d8ca;padding:6px 8px;font-size:13px;min-height:34px;color:#51554f;font-weight:650;width:auto}
@@ -159,6 +161,46 @@ body:has(.ib-dialog[open]){overflow:hidden}
 .ib .ib-ocr-chip small{flex:1 0 100%;display:block;font-size:11.5px;color:var(--sub);font-weight:500;padding-left:12px}
 .ib .ib-ocr>small{display:block;font-size:12px;color:#567063;font-weight:500;line-height:1.5}
 .ib-form .ib-guide{margin:-4px 0 0;font-size:12px}
+/* 내 관리 */
+.ib-manage{display:grid;gap:2px}
+.ib-goal{padding:16px 18px 15px;background:linear-gradient(156deg,#f3fbf4 0,#fff 46%,#fff)}
+.ib-goal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ib-goal .ib-value{font-size:clamp(24px,7.4vw,33px);margin:2px 0 0}
+.ib-goal .ib-value small{display:inline;font-size:13px;font-weight:650;color:var(--sub);margin-left:2px;letter-spacing:-.02em}
+.ib .ib-goal-pct{flex:none;font-size:14px;font-weight:800;color:var(--green);background:#e2f2e6;border-radius:12px;padding:5px 10px;margin-top:1px;white-space:nowrap}
+.ib-gauge{position:relative;height:12px;border-radius:7px;background:#e5eee4;overflow:hidden;margin:11px 0 7px}
+.ib-gauge i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#74c193,#196649);border-radius:7px;min-width:0;transition:width .3s}
+.ib .ib-goal-foot{font-size:12.5px;font-weight:650;color:#4f6b59;line-height:1.5}
+.ib-goal-form{display:flex;gap:7px;margin-top:11px}
+.ib .ib-goal-input{flex:1;min-width:0;border:1px solid #e6e0d6;border-radius:11px;padding:9px 11px;font-size:15px;font-weight:700;text-align:right;background:#fff;color:var(--black)}
+.ib .ib-goal-form button{flex:none;min-height:42px}
+.ib-mix{padding:14px 16px 12px}
+.ib-mix-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:#f2efe8;margin-bottom:11px}
+.ib-mix-bar i{min-width:2px}
+.ib-mix-list>div{display:flex;align-items:center;gap:8px;font-size:14px;padding-block:4px;font-weight:650}
+.ib-mix-list i{width:8px;height:8px;border-radius:50%;flex:none}
+.ib-mix-list>div>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib-mix-list b{font-weight:750;white-space:nowrap}
+.ib-mix-list small{width:44px;text-align:right;font-size:11.5px;color:var(--sub);font-weight:600;flex:none}
+.ib-mix-list .is-zero{color:#a09c93}
+.ib-trend-wrap{padding:14px 14px 10px}
+.ib-trend{display:flex;align-items:flex-end;gap:6px;height:134px}
+.ib-trend-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.ib .ib-trend-v{font-size:10.5px;line-height:1.3;color:#6d8275;font-weight:700;white-space:nowrap}
+.ib-trend-col i{width:100%;max-width:36px;min-height:4px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#b5dcc4,#d8ecdd)}
+.ib-trend-col.ib-now i{background:linear-gradient(180deg,#4f9d74,#196649)}
+.ib .ib-trend-col small{font-size:11px;color:var(--sub);font-weight:650}
+.ib-trend-col.ib-now small{color:var(--green);font-weight:800}
+.ib-status3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ib-status3>div{padding:11px 12px 12px;border-radius:16px;background:#fff;border:1px solid var(--fine);box-shadow:0 3px 10px #563a1605;min-width:0}
+.ib-status3 span{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.ib-status3 b{display:block;margin-top:3px;font-size:15px;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere;color:var(--dark)}
+.ib-status3 .ib-paid b{color:var(--green)}
+.ib .ib-wait{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:10px 13px;border-radius:14px;background:#fff6e9;border:1px solid #f4e3c8;color:#8a5a1d;font-size:13px;font-weight:700}
+.ib .ib-wait b{font-size:15px;font-weight:800;color:#8a4c12}
+.ib .ib-wait small{font-size:11.5px;color:#a9834e;font-weight:600;flex:none}
+.ib button.ib-csv{width:100%;margin-top:2px}
+.ib button.ib-csv svg{width:17px;height:17px}
 .ib .ib-consent{display:flex;align-items:flex-start;gap:10px;border-radius:14px;background:#f1f4ec;padding:12px;cursor:pointer}
 .ib .ib-consent input{accent-color:var(--green);width:20px;height:20px;margin:2px 0;flex:none}
 .ib-consent b{font-size:15px;color:var(--dark)}
@@ -173,7 +215,7 @@ body:has(.ib-dialog[open]){overflow:hidden}
   .ib-head{min-height:60px}
   .ib-mascot{width:62px;height:57px}
   .ib-mascot:after{text-shadow:43px -8px #ffcf76}
-  .ib .ib-tabs button,.ib .ib-list>div{font-size:13px}
+  .ib .ib-tabs button,.ib .ib-list>div{font-size:12.5px}
   .ib-list b,.ib-row b{font-size:14px}
   .ib-split{font-size:11.5px;gap:2px 8px}
   .ib .ib-entry{padding:13px 10px}
