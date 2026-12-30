@@ -745,11 +745,29 @@
   const original=document.createElement('div');
   original.id='hkExtra';original.hidden=true;
   original.append(hero.querySelector('.hero-top'),hero.querySelector('.hero-main'));
-  original.insertAdjacentHTML('beforeend','<p>CPA를 한 편 이상 포함해 하루 3편을 체크하면 복주머니가 완성돼요.</p>'+button('class','친구들 출석부 보기 ›'));
+  const deadlineLabel='한국 시간 새벽 '+STUDY_ROLLOVER_HOUR+'시 마감';
+  original.insertAdjacentHTML('beforeend','<p>CPA를 한 편 이상 포함해 하루 3편을 체크하면 복주머니가 완성돼요. 매일 '+deadlineLabel+'이에요.</p>'+button('class','친구들 출석부 보기 ›'));
   hero.prepend(original);
-  original.insertAdjacentHTML('beforebegin','<div class="hk-pouch"><div class="hk-pocket-main">'+
+  original.insertAdjacentHTML('beforebegin','<div class="hk-pouch"><div class="hk-pocket-main"><div class="hk-pocket-heading">'+
     button('info','오늘의 복주머니 <span aria-hidden="true">ⓘ</span>','hk-info','aria-label="오늘의 복주머니 상세" aria-expanded="false" aria-controls="hkExtra"')+
+    '<span class="hk-countdown" role="timer" aria-live="off" aria-label="'+deadlineLabel+'까지 남은 시간" title="'+deadlineLabel+'">'+
+    '<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4M12 2v3M19 7l1.5-1.5M12 9v4.5l3 1.5"/></svg>'+
+    '<span id="hkTimeLeft"></span></span></div>'+
     '<div id="hkStamps"></div><p id="hkNudge"></p></div><span class="hk-bag" data-step="0" role="img" aria-label="빈 복주머니">'+icon(1)+icon(1)+'</span></div>');
+  const timeLeft=$el('#hkTimeLeft');
+  let countdownTimer;
+  function updateCountdown(){
+    clearTimeout(countdownTimer);
+    if(document.hidden || state.tab!=='home')return;
+    // Same KST study day as kstToday(). Recalculate after sleep instead of counting ticks.
+    const now=Date.now();
+    const elapsed=(now+(9-STUDY_ROLLOVER_HOUR)*3600000)%86400000;
+    const seconds=86400-Math.floor(elapsed/1000);
+    timeLeft.textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(pad2).join(':');
+    countdownTimer=setTimeout(updateCountdown,1000-now%1000);
+  }
+  document.addEventListener('visibilitychange',updateCountdown);
+  window.addEventListener('pageshow',updateCountdown);
   $el('#btnHeroFb').innerHTML=icon(5)+'<span>피드백 남기기 <b>+2코인</b></span> <span aria-hidden="true">›</span>';
   function pocket(){
     const m=meMember(),d=dailyDate();
@@ -790,6 +808,7 @@
     back.hidden=wasTasks;
     $el('#hkToTasks').hidden=!wasTasks;
     document.body.dataset.hkPage=tab;
+    updateCountdown();
     document.body.classList.toggle('hk-finale',tab==='home'&&$el('#hkHome').classList.contains('hk-night'));
     if(tab!=='home')toggleMenu(false);
     for(const b of nav.querySelectorAll('[data-tab]')){
