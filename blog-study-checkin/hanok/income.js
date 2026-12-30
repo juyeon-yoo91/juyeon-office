@@ -85,12 +85,14 @@
     }
     return ocrLoader;
   }
-  // OCR용 고해상도 캔버스(최대 1400px). 서버로 보내는 사진은 기존처럼 resize()가 300KB 이하 JPEG로 따로 만든다.
-  async function ocrImage(file) {
+  // OCR용 캔버스. 1차는 최대 1400px, 2차는 최대 2800px(최대 2배 확대)로 다시 읽어 숫자 오인을 줄인다.
+  // 서버로 보내는 사진은 기존처럼 resize()가 300KB 이하 JPEG로 따로 만든다.
+  async function ocrImage(file, zoom=1) {
     const url = URL.createObjectURL(file);
     try {
       const img = new Image(); img.src = url; await img.decode();
-      const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+      const longest = Math.max(img.width, img.height);
+      const scale = zoom===1 ? Math.min(1, 1400/longest) : Math.min(2, 2800/longest);
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(img.width * scale));
       canvas.height = Math.max(1, Math.round(img.height * scale));
@@ -100,6 +102,10 @@
       return canvas.toDataURL('image/png');
     } finally { URL.revokeObjectURL(url); }
   }
+  // 쉼표 묶음이 3자리가 아닌 숫자는 OCR이 숫자를 잘못 읽었을 가능성이 크다 (예: 1,1971,968).
+  function ocrOddNumbers(text) {
+    return (String(text || '').match(/,\d{4,}|,\d{1,2}(?!\d)/g) || []).length;
+  }
   async function readScreenshot(file, onProgress) {
     const job = ocrChain.then(() => recognizeShot(file, onProgress), () => recognizeShot(file, onProgress));
     ocrChain = job.catch(() => {});
@@ -108,7 +114,7 @@
   let ocrWorker = null, ocrProgress = null, ocrChain = Promise.resolve();
   async function recognizeShot(file, onProgress) {
     const T = await loadOcr();
-    const image = await ocrImage(file);
+    const image = await ocrImage(file, 1);
     if (!ocrWorker) {
       ocrWorker = T.createWorker('kor+eng', 1, {
         langPath: OCR_LANG_PATH,
@@ -121,14 +127,21 @@
     try {
       // 단일 컬럼 모드가 라벨·금액 줄을 한 줄씩 안정적으로 읽는다.
       await worker.setParameters({ tessedit_pageseg_mode: '4' });
-      let text = (await worker.recognize(image))?.data?.text || '';
-      if (!classifyIncomeText(text).items.length) {
-        // 못 찾으면 기본 자동 모드로 한 번 더 시도한다.
+      const first = (await worker.recognize(image))?.data?.text || '';
+      let best = first, items = classifyIncomeText(first).items, issues = ocrOddNumbers(first);
+      if (items.length && !issues) return best;
+      // 못 찾았거나 숫자가 이상하게 읽혔으면 2배 해상도로 한 번 더 읽어 더 깨끗한 결과를 고른다.
+      ocrProgress?.('reread', 0);
+      const second = (await worker.recognize(await ocrImage(file, 2)))?.data?.text || '';
+      const b = classifyIncomeText(second).items, issuesB = ocrOddNumbers(second);
+      if (b.length && (!items.length || issuesB < issues)) { best = second; items = b; issues = issuesB; }
+      if (!items.length) {
+        // 여전히 못 찾으면 기본 자동 모드로 한 번 더 시도한다.
         await worker.setParameters({ tessedit_pageseg_mode: '3' });
         const again = (await worker.recognize(image))?.data?.text || '';
-        if (classifyIncomeText(again).items.length) text = again;
+        if (classifyIncomeText(again).items.length) best = again;
       }
-      return text;
+      return best;
     } catch (err) {
       ocrWorker = null;
       worker.terminate().catch(() => {});
@@ -627,7 +640,7 @@
         // 1) OCR은 원본 화질로 병렬 실행 (서버 전송과 무관, 브라우저 안에서만)
         const ocrRun=readScreenshot(chosen,(status,progress)=>{
           if(seq!==fileSeq||!form.isConnected) return;
-          ocrSay(/recogniz/i.test(status)?`스샷에서 금액을 읽고 있어요… ${Math.round(progress*100)}%`:'스샷을 준비하고 있어요…','',true);
+          ocrSay(/recogniz/i.test(status)?`스샷에서 금액을 읽고 있어요… ${Math.round(progress*100)}%`:/reread/.test(status)?'숫자를 한 번 더 확인하고 있어요…':'스샷을 준비하고 있어요…','',true);
         }).then(text=>({text}),()=>({failed:true}));
         let ocrDone=false;
         // 3) OCR 결과를 4종 칸에 자동 반영 (실패해도 저장은 그대로 가능)
