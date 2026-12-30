@@ -98,7 +98,7 @@
   }
 
   function mount({root,strip,viewer,request,open,login,face,demo=false}) {
-    let user='', records=[], loaded=false, fetching=false, failure='', updated='', generation=0;
+    let user='', records=[], classTotals=null, loaded=false, fetching=false, failure='', updated='', generation=0;
     let view='mine', cursor=month(), period='month', status='all', lastMonth=month(), lastSync=0;
     let page='', pending=false, refreshAfterDialog=false, inspected=null;
     const dialog=document.createElement('dialog');
@@ -123,6 +123,30 @@
     };
     const selected = () => records.filter(matches);
     const shared = () => selected().filter(r=>r.shared);
+    // 반 전체 합계는 서버가 준 익명 월별 classTotals(나만 보기 금액 포함)만 더한다.
+    // 개인별 순위와 인증 목록에는 계속 공유 기록만 쓴다.
+    function classSum(periodKey, statusKey, anchor=cursor) {
+      const keys={all:['예상','확정','입금'],earned:['확정','입금'],'입금':['입금'],'예상':['예상']}[statusKey] || ['예상','확정','입금'];
+      const includeExpected=keys.includes('예상');
+      const step=steps[periodKey], from=periodKey==='all' ? 0 : Math.floor(anchor/step)*step;
+      const inside=n => periodKey==='all' || (n>=from && n<from+step);
+      if(!classTotals) {
+        // 구버전 응답이면 공유 기록만으로 대신 계산한다.
+        const rows=records.filter(r=>r.shared && inside(monthNumber(r.date)) &&
+          (statusKey==='all' || statusKey==='earned' && r.status!=='예상' || statusKey===r.status));
+        const people=new Set(rows.filter(r=>amount(r)).map(r=>r.person));
+        return {won:total(rows),expected:includeExpected?total(rows.filter(r=>r.status==='예상')):0,count:people.size,includeExpected,fallback:true};
+      }
+      let won=0, expected=0, count=0;
+      for(const ym of Object.keys(classTotals)) {
+        const row=classTotals[ym];
+        if(!row || !inside(monthNumber(ym+'-01'))) continue;
+        for(const k of keys) won+=Number(row[k])||0;
+        if(includeExpected) expected+=Number(row['예상'])||0;
+        count=Math.max(count, Number(row.count)||0);
+      }
+      return {won,expected,count,includeExpected,fallback:false};
+    }
     function periodTitle() {
       const year=Math.floor(cursor/12);
       if(period==='all') return '전체 기간';
@@ -166,11 +190,13 @@
       strip.hidden=!user;
       if(!user) { strip.replaceChildren(); return; }
       const rows=records.filter(r=>r.shared && monthNumber(r.date)===month());
-      const count=ranks(rows).length;
+      const cls=classSum('month','all',month());
+      const count=Math.max(cls.count,ranks(rows).length);
       const info = failure?'새로고침 필요':!loaded?'불러오는 중':
-        count+'명 참여'+(rows.some(r=>r.status==='예상'&&amount(r))?' · 예상 포함':'')+(demo?' · 예시':' · '+updated+' 기준');
-      strip.innerHTML=btn('class',`<span class="ib-strip-icon">${coin}</span><span class="ib-strip-amount"><span>우리 반 ${month()%12+1}월 수익</span>
-        <b>${loaded?money(total(rows)):'—'}</b></span><span class="ib-strip-extra"><span>수익 랭킹 ${chevron}</span><small>${info}</small></span>`,'ib-banner');
+        count+'명 참여'+(cls.fallback?'':' · 나만 보기 포함')+(demo?' <span class="ib-strip-demo">· 예시</span>':'');
+      const detail = cls.fallback?'공유한 금액 기준':'나만 보기 금액도 익명으로 포함'+(cls.expected&&cls.includeExpected?' · 예상 '+money(cls.expected)+' 포함':'')+(demo?' · 예시 기록':'');
+      strip.innerHTML=btn('class',`<span class="ib-strip-icon">${coin}</span><span class="ib-strip-amount"><span><span class="ib-strip-who">우리 반 </span>${month()%12+1}월 수익</span>
+        <b>${loaded?money(cls.won):'—'}</b></span><span class="ib-strip-extra"><span><span class="ib-strip-rank">수익 </span>랭킹 ${chevron}</span><small>${info}</small></span>`,'ib-banner',`title="${escape(detail)}"`);
     }
     const empty = text => `<div class="ib-card ib-empty">${text}</div>`;
     const note = r => r.note ? `<p class="ib-note">${escape(r.note)}</p>` : '';
@@ -191,8 +217,12 @@
       }).join('')}</div>`;
     }
     function rankings(rows) {
-      const list=ranks(rows), self=list.find(p=>p.mine);
-      return hero(rows,'우리 반 공유 수익',list.length+'명 참여'+(self?' · 내 순위 '+self.rank+'위':''),false)+
+      const list=ranks(rows), self=list.find(p=>p.mine), cls=classSum(period,status);
+      const sub=['나만 보기 익명 포함 · '+list.length+'명 랭킹 공개'+(self?' · 내 순위 '+self.rank+'위':''),
+        status==='all'&&cls.expected?'예상 '+money(cls.expected)+' 포함':''].filter(Boolean).join(' · ');
+      return `<section class="ib-card ib-summary"><div class="ib-head">
+          <div><div class="ib-kicker">우리 반 전체 수익</div><strong class="ib-value${cls.won>=1000000000?' ib-big':''}">${money(cls.won)}</strong></div>${mascot}
+        </div><div class="ib-sub">${sub}</div></section>`+
         `<h3>우리 반 랭킹 <small>공유한 금액 기준</small></h3>`+
         (list.length?`<div class="ib-entries">${list.map(p=>
           btn('person',`<span class="ib-row"><span class="ib-place" data-place="${p.rank}">${p.rank}</span>${faceFor(p.name)}
@@ -318,8 +348,8 @@
         <p class="ib-guide">사진만 올려도 돼요. 금액은 직접 입력해야 합산돼요. 이름과 계좌번호는 미리 가려 주세요.</p>
         <label>한마디 <span>(선택)</span><textarea name="note" rows="2" maxlength="160" placeholder="이번 달 첫 수익이 났어요!">${escape(r?.note||'')}</textarea></label>
         <label class="ib-consent"><input type="checkbox" name="shared" ${r?.shared?'checked':''}><span><b>우리 반에 공유하기</b>
-          <small>체크하면 반 친구들이 닉네임, 금액, 사진과 한마디를 볼 수 있고 합계와 랭킹에 반영돼요.</small></span></label>
-        ${demo?'':'<p class="ib-guide">나만 보기 기록은 다른 반원에게 숨겨져요. 저장소 관리자는 열람할 수 있어요.</p>'}
+          <small>체크하면 반 친구들이 닉네임, 금액, 사진과 한마디를 볼 수 있고 랭킹에 올라가요.</small></span></label>
+        ${demo?'':'<p class="ib-guide">나만 보기 기록은 금액·사진·닉네임이 숨겨지고, 우리 반 전체 합계에만 익명으로 포함돼요. 저장소 관리자는 열람할 수 있어요.</p>'}
         ${warn()}
         <button class="ib-primary ib-submit" type="submit"></button>
       </form>`);
@@ -410,6 +440,7 @@
     }
     function install(data) {
       records=data.records;
+      classTotals=data.classTotals && typeof data.classTotals==='object' ? data.classTotals : null;
       records.sort((a,b)=>b.created-a.created||b.id.localeCompare(a.id));
       updated=time(); lastSync=Date.now(); loaded=true; failure='';
       render();
@@ -442,7 +473,7 @@
       notice(removed?'삭제했어요.':payload.shared?'우리 반에 공유했어요.':'나만 보는 기록으로 저장했어요.');
     }
     function deny(code) {
-      records=[]; loaded=false; failure=code; refreshAfterDialog=false; close(); render();
+      records=[]; classTotals=null; loaded=false; failure=code; refreshAfterDialog=false; close(); render();
     }
     async function refresh() {
       if(!user || pending || fetching || document.hidden || !['home','income'].includes(page)) return;
@@ -470,7 +501,7 @@
     function signOut() {
       generation++; fetching=false; pending=false; refreshAfterDialog=false; close();
       dialog.removeAttribute('aria-busy');
-      user=''; loaded=false; lastSync=0; records=[]; failure=''; updated='';
+      user=''; loaded=false; lastSync=0; records=[]; classTotals=null; failure=''; updated='';
       cursor=lastMonth=month(); view='mine'; period='month'; status='all';
       toast.hidden=true; root.replaceChildren(); strip.replaceChildren(); strip.hidden=true;
     }
@@ -569,6 +600,20 @@
     seed('하루',0,20,'입금',[120000,64000]);
     return async (name,p) => {
       const visible=r=>r.name===name||r.shared;
+      const classTotalsOf=()=>{
+        const out={}, people={};
+        for(const r of store) {
+          const sum=(r.lines||[]).reduce((n,l)=>n+(l.won||0),0);
+          if(!sum) continue;
+          const ym=String(r.date||'').slice(0,7);
+          if(!/^20\d{2}-\d{2}$/.test(ym)) continue;
+          if(!out[ym]) out[ym]={'예상':0,'확정':0,'입금':0};
+          if(out[ym][r.status]!==undefined) out[ym][r.status]+=sum;
+          (people[ym]||(people[ym]=new Set())).add(r.person);
+        }
+        for(const ym of Object.keys(out)) out[ym].count=people[ym].size;
+        return out;
+      };
       const row=store.find(r=>r.id===p.id);
       if(p.action==='income_photo') return row && visible(row) && row.rev===p.rev?
         {ok:true,income:1,photo:row.photo}:{code:'missing'};
@@ -582,7 +627,7 @@
           if(row) Object.assign(row,updated); else store.push(updated);
         }
       }
-      return {ok:true,income:1,records:store.filter(visible).map(({photo,...r})=>({...r,hasPhoto:!!photo,mine:r.name===name}))};
+      return {ok:true,income:1,records:store.filter(visible).map(({photo,...r})=>({...r,hasPhoto:!!photo,mine:r.name===name})),classTotals:classTotalsOf()};
     };
   }
   window.IncomeBook=Object.freeze({mount,sample,coin});

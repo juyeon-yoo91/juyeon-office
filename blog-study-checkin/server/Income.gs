@@ -85,11 +85,33 @@ function incomeLedger_(sheet,subject,names,p) {
   const last = sheet.getLastRow();
   const records = last<2 ? [] : sheet.getRange(2,1,last-1,1).getValues().map(row=>JSON.parse(row[0]));
   const readable = r => !r.deleted && names.has(r.person) && (r.person===subject || r.shared===true);
+  // Anonymous class totals: private (shared:false) amounts join only this monthly sum.
+  // Never add private records, names or counts per person to the readable list.
+  const classSummary = () => {
+    const classTotals = {};
+    const classPeople = {};
+    for (const r of records) {
+      if (r.deleted || !names.has(r.person)) continue;
+      const sum = (r.lines || []).reduce((n, l) => n + (l.won || 0), 0);
+      if (!sum) continue;
+      const ym = String(r.date || '').slice(0, 7);
+      if (!/^20\d{2}-\d{2}$/.test(ym)) continue;
+      if (!classTotals[ym]) classTotals[ym] = { '예상': 0, '확정': 0, '입금': 0 };
+      if (classTotals[ym][r.status] !== undefined) classTotals[ym][r.status] += sum;
+      if (!classPeople[ym]) classPeople[ym] = new Set();
+      classPeople[ym].add(r.person);
+    }
+    const totalsOut = {};
+    for (const ym of Object.keys(classTotals)) {
+      totalsOut[ym] = { ...classTotals[ym], count: classPeople[ym].size };
+    }
+    return totalsOut;
+  };
   const list = () => ok({records:records.filter(readable).map(r=>({
     id:r.id, person:r.person, name:names.get(r.person), mine:r.person===subject, rev:r.rev,
     date:r.date, lines:r.lines, shared:r.shared, status:r.status, created:r.created,
     note:r.note, hasPhoto:r.hasPhoto
-  }))});
+  })), classTotals:classSummary()});
   if (p.action==='income_list') return list();
 
   const key = s => typeof s==='string' && /^[0-9a-f]{32}$/.test(s);

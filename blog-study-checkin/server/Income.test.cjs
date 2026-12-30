@@ -70,10 +70,13 @@ if(require.main===module){
   const get={action:'income_photo',id:a.id,rev:1};
   assert.equal(send(get).photo,photo);
   assert.deepEqual(send(list,'여울').records,[]);
+  // A private record is invisible to another member but joins the anonymous class total.
+  assert.deepEqual(send(list,'여울').classTotals,{'2025-11':{'예상':1000,'확정':0,'입금':0,count:1}});
   assert.equal(send(get,'여울').code,'missing');
   const edit={...a,op:uuid(),rev:1,shared:true,status:'확정',photo:undefined};
   assert.equal(send(edit,'여울').code,'missing');
   assert.equal(send(edit).records[0].rev,2);
+  assert.deepEqual(send(edit).classTotals,{'2025-11':{'예상':0,'확정':1000,'입금':0,count:1}});
   assert.equal(send({...edit,op:uuid()}).code,'conflict');
   const shared=send(list,'여울').records[0];
   assert(shared && !shared.mine && shared.shared && shared.status==='확정');
@@ -83,7 +86,9 @@ if(require.main===module){
   assert.equal(send({...edit,op:uuid(),rev:2,shared:false}).records[0].rev,3);
   assert.equal(send({...get,rev:2},'여울').code,'missing');
   assert.equal(send({...get,rev:3},'여울').code,'missing');
-  assert.equal(send({...edit,op:uuid(),rev:3,lines:[]}).records[0].lines.length,0);
+  const emptied=send({...edit,op:uuid(),rev:3,lines:[]});
+  assert.equal(emptied.records[0].lines.length,0);
+  assert.deepEqual(emptied.classTotals,{});
   assert.equal(send({...edit,op:uuid(),rev:4,photo:null}).records[0].hasPhoto,false);
   members.rows.splice(2,1);
   assert.equal(send(list,'여울').code,'member');
@@ -93,6 +98,38 @@ if(require.main===module){
   assert.equal(send(a).code,'conflict');
   assert(ledger.rows[1].slice(1).every(x=>x===''));
   assert(!ledger.rows[1][0].includes('note'));
+
+  // Anonymous class totals: private amounts are summed per month/status only.
+  {
+    const s=server();
+    const send2=(p,nickname='다온')=>s.post({nickname,pin:'0000',...p});
+    const save2=(nickname,shared,status,date,lines,photoArg)=>send2({action:'income_save',op:uuid(),id:uuid(),rev:0,
+      shared,status,date,lines,note:'한마디',photo:photoArg},nickname);
+    const priv=save2('다온',false,'예상','2025-11-03',[{source:'애드포스트',won:1200}]);
+    assert.deepEqual(priv.classTotals,{'2025-11':{'예상':1200,'확정':0,'입금':0,count:1}});
+    const other=send2({action:'income_list'},'여울');
+    assert.deepEqual(other.records,[]);
+    assert.deepEqual(other.classTotals,{'2025-11':{'예상':1200,'확정':0,'입금':0,count:1}});
+    save2('여울',true,'확정','2025-11-10',[{source:'기타',won:300}]);
+    save2('소담',true,'입금','2025-12-01',[{source:'원고료',won:500},{source:'기타',won:500}]);
+    save2('소담',false,'입금','2025-12-02',[{source:'기타',won:100}]);
+    const all=send2({action:'income_list'},'여울');
+    assert.deepEqual(all.records.map(r=>r.name),['여울','소담']);
+    assert.deepEqual(all.classTotals,{
+      '2025-11':{'예상':1200,'확정':300,'입금':0,count:2},
+      '2025-12':{'예상':0,'확정':0,'입금':1100,count:1}
+    });
+    // Photo-only records carry no amount, so they stay out of the totals.
+    save2('여울',true,'확정','2025-12-05',[],photo);
+    // A deleted record leaves the class totals as well.
+    const row=all.records.find(r=>r.mine);
+    send2({action:'income_delete',id:row.id,rev:row.rev,op:uuid()},'여울');
+    // A member removed from the roster is excluded from everyone's totals.
+    s.members.rows.splice(3,1);
+    assert.deepEqual(send2({action:'income_list'},'여울').classTotals,{
+      '2025-11':{'예상':1200,'확정':0,'입금':0,count:1}
+    });
+  }
   console.log('Income server tests passed');
 }
 module.exports={server,uuid};

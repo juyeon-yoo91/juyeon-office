@@ -90,13 +90,23 @@
 .ib .ib-error,.ib p.ib-warning{padding:12px 14px;background:#fff0e8;border-radius:12px;font-size:13px;color:#923e28;margin-bottom:10px}
 .ib .ib-error button{text-decoration:underline}
 #hkMenu .ib-album.aj-new:after{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
-#income-strip{max-width:520px;margin:0 auto 10px}
-.ib button.ib-banner{display:flex;align-items:center;gap:10px;width:100%;border-radius:17px;background:linear-gradient(115deg,#edf8ed,#f9fffa);border:1px solid #d4e7d9;color:var(--green);text-align:left;padding:11px 14px;line-height:1.3;font-size:13px}
-.ib-strip-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#fff9e9}
-.ib-strip-amount b{display:block;font-weight:800;letter-spacing:-.04em;font-size:clamp(18px,5.2vw,23px);margin-top:2px}
-.ib-strip-extra{margin-left:auto;text-align:right;max-width:50%;flex-shrink:0;font-weight:750}
+#income-strip{max-width:520px;margin:0 auto 6px}
+.ib button.ib-banner{display:flex;align-items:center;gap:7px;width:100%;border-radius:12px;background:linear-gradient(115deg,#edf8ed,#f9fffa);border:1px solid #d4e7d9;color:var(--green);text-align:left;padding:6px 11px;line-height:1.3;font-size:12px;min-height:36px}
+.ib-strip-icon{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:#fff9e9}
+.ib-strip-icon svg{width:18px;height:18px}
+.ib-strip-amount{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+.ib-strip-amount b{display:inline;font-weight:800;letter-spacing:-.04em;font-size:14px;margin-top:0}
+.ib-strip-extra{display:flex;align-items:center;gap:5px;margin-left:auto;flex-shrink:0;white-space:nowrap;max-width:none;font-weight:750}
 .ib-strip-extra span{display:inline-flex;align-items:center;gap:3px}
-.ib-strip-extra small{font-size:11px;color:#52735e;margin-top:3px}
+.ib-strip-extra small{font-size:10px;color:#52735e;margin-top:0;line-height:1.3}
+/* 좁은 화면: 한 줄을 유지하려고 보조 라벨을 줄인다. */
+@media(max-width:480px){
+  .ib-strip-who,.ib-strip-extra .ib-strip-rank{display:none}
+  .ib-strip-amount{flex:none}
+  .ib-strip-extra{flex:1;min-width:0;justify-content:flex-end}
+  .ib-strip-extra small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ib-strip-extra .ib-strip-demo{display:none}
+}
 .ib-dialog{padding:0;box-shadow:0 12px 64px #301f1838;border:0;width:min(480px,calc(100% - 18px));border-radius:24px;max-height:92vh;max-height:92dvh;background:#fffcf6;overscroll-behavior:contain;color-scheme:light}
 .ib-dialog::backdrop{background:#15231f70}
 body:has(.ib-dialog[open]){overflow:hidden}
@@ -162,7 +172,7 @@ body:has(.ib-dialog[open]){overflow:hidden}
   .ib-range{gap:2px}
   .ib-pick{font-size:14px}
   .ib select.ib-status{font-size:12px;padding:5px}
-  .ib button.ib-banner{padding:10px;gap:6px}
+  .ib button.ib-banner{padding:6px 9px;gap:5px}
   .ib-strip-icon{display:none}
   .ib-strip-extra small{font-size:10px}
   .ib .ib-form .ib-line select{font-size:13px}
