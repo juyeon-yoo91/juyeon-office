@@ -186,7 +186,7 @@ body.hk:has(.hk-dialog[open]){overflow:hidden}
 
 
 /* Compact home and dedicated submission tab */
-body.hk[data-hk-page="home"]{background:linear-gradient(180deg,#fff8eb 0,#ffedcf 26%,#fbf5eb min(54vh,490px));padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+body.hk[data-hk-page="home"]{background:linear-gradient(180deg,#fff8eb 0,#ffedcf 26%,#fbf5eb min(54vh,490px));padding-bottom:calc(73px + env(safe-area-inset-bottom))}
 body.hk[data-hk-page="home"].hk-finale{background:linear-gradient(#25355c 0,#424d78 105px,#a49dc8 224px,#fcf5eb min(58vh,520px))}
 .hk[data-hk-page="home"] footer{display:none}
 .hk .holiday-head{position:relative;z-index:30;margin-bottom:7px}
@@ -237,7 +237,13 @@ body.hk[data-hk-page="home"].hk-finale{background:linear-gradient(#25355c 0,#424
 .hk #hkStamps small{font-weight:750;color:#965534;font-size:12px}
 .hk #hkStamps small.hk-has-cpa{color:#256252}
 .hk #hkNudge{font-size:13px;font-weight:500;color:#725f50;margin:10px 0 0;line-height:1.5;letter-spacing:-.035em;overflow-wrap:anywhere}
-.hk .hk-bag{width:clamp(70px,22vw,98px);aspect-ratio:1;position:relative;flex:none;margin-right:-3px}
+/* The pouch opens the ticket dialog. Its progress still follows the three stamps. */
+.hk #ajEvent{appearance:none;display:grid;justify-items:center;align-content:center;border:0;background:none;padding:0;
+  width:clamp(70px,21vw,87px);margin-right:-3px;flex:none;cursor:pointer;font:inherit;color:#963923}
+.hk #ajEvent:active{opacity:.8}
+.hk #ajEvent b{position:relative;background:#ffecd8;border:1px solid #f0d5b4;padding:3px 7px;
+  border-radius:99px;font-size:12px;letter-spacing:-.04em;line-height:1.15;white-space:nowrap}
+.hk .hk-bag{display:block;width:clamp(60px,17vw,76px);aspect-ratio:1;position:relative}
 .hk .hk-bag .hk-icon{position:absolute;inset:0;width:100%;height:100%}
 .hk .hk-bag .hk-icon:first-child{filter:grayscale(1);opacity:.38}
 .hk .hk-bag .hk-icon+.hk-icon{clip-path:inset(var(--bag-top,100%) 0 0)}
@@ -255,6 +261,8 @@ body.hk[data-hk-page="home"].hk-finale{background:linear-gradient(#25355c 0,#424
 .hk.hk-finale #heroCard .hero-cta.gold{background:#253a60;box-shadow:0 2px 1px #182949}
 .hk #heroCard .hero-cta.ghost,.hk #btnHeroFb{background:var(--navy);color:#fff;border:none;font-size:15px;font-weight:800;height:48px;border-radius:14px;box-shadow:0 2px 1px #142236}
 .hk #heroCard .hero-cta.ghost:active,.hk #btnHeroFb:active{opacity:.88}
+.hk #hkFeedbackCard{max-width:520px;margin:8px auto 0}
+.hk #hkFeedbackCard #btnHeroFb{width:100%}
 .hk #btnHeroFb b{color:#ffe19c}
 .hk #btnHeroFb .hk-icon{width:22px;height:22px}
 .hk #btnHeroFb span:last-child{color:#cbd6e6}
@@ -298,7 +306,9 @@ body.hk[data-hk-page="home"].hk-finale{background:linear-gradient(#25355c 0,#424
  .hk #hkStamps{gap:6px;font-size:13px}
  .hk #hkStamps .hk-blank,.hk #hkStamps .hk-icon{width:21px;height:21px}
  .hk #hkStamps small{font-size:11px}
- .hk .hk-bag{width:clamp(57px,19vw,70px)}
+ .hk #ajEvent{width:clamp(57px,18vw,67px)}
+ .hk #ajEvent b{font-size:11px;padding:3px 4px}
+ .hk .hk-bag{width:clamp(53px,16vw,62px)}
  .hk #hkNudge{font-size:12px}
  .hk .hk-info{font-size:17px}
  .hk .q-item{gap:6px;padding:12px 8px}
@@ -341,6 +351,67 @@ body.hk[data-hk-page="home"].hk-finale{
  .hk #hkStamps .hk-blank,.hk #hkStamps .hk-icon{width:19px;height:19px}
 }
 
+/* Home mission and daily actions share the screen with the feedback card. */
+@media(max-width:659px){
+ .hk #hkHome{--mission-height:clamp(110px,calc(100dvh - 607px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),176px);margin-bottom:7px}
+ .hk #hkHome .hk-teaser{min-height:var(--mission-height)}
+ .hk .hk-teaser>div{padding:9px 16px}
+ .hk #hkHome.hk-started{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;display:flex;
+   flex-direction:column;justify-content:center;min-height:var(--mission-height);padding:8px 14px;background:#fff1d9}
+ .hk #hkHome.hk-night{background:#263858}
+ .hk #hkHome .hk-scene{display:contents}
+ .hk #hkHome .hk-scene:before,.hk #hkHome .hk-scene:after,.hk #hkHome .hk-wide:before,.hk #hkHome .hk-wide:after{display:none}
+ .hk #hkHome .hk-scene .hk-wide{position:absolute;right:-6%;top:50%;transform:translateY(-50%);width:60%;
+   mask-image:linear-gradient(90deg,transparent,#000 29%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 29%)}
+ .hk #hkHome .hk-scene .hk-land{mask-image:none;-webkit-mask-image:none}
+ .hk #hkHome .hk-kicker,.hk #hkHome .hk-scene h2{z-index:1;align-self:flex-start;pointer-events:none}
+ .hk #hkHome .hk-kicker{font-size:11px;letter-spacing:.025em}
+ .hk #hkHome .hk-kicker:before,.hk #hkHome .hk-kicker:after{display:none}
+ .hk #hkHome .hk-scene h2{font-size:clamp(17px,5vw,22px);margin-top:2px}
+ .hk #hkHome .hk-tally{padding:0;width:45%;color:var(--navy)}
+ .hk #hkHome .hk-tally .hk-number{font-size:24px}
+ .hk #hkHome .hk-tally .hk-more{position:absolute;right:9px;bottom:7px;min-height:29px;padding:0 9px;
+   border-radius:16px;background:#fffbf1ed;font-size:12px;color:var(--navy);gap:3px}
+ .hk #hkHome .hk-bar{margin:7px 6px 5px 0;height:6px}
+ .hk #hkHome .hk-bar .hk-icon{width:17px;height:17px;top:-5px;right:-8px}
+ .hk #hkHome .hk-desc,.hk #hkHome .hk-ending{font-size:clamp(11px,3.2vw,13px);letter-spacing:-.045em;min-height:20px;line-height:1.45;white-space:nowrap}
+ .hk #hkHome .hk-desc{position:relative;pointer-events:none}
+ .hk #hkHome .hk-ending{pointer-events:auto;justify-content:start;gap:3px;min-width:max-content}
+ .hk #hkHome .hk-ending .hk-icon{width:18px;height:18px}
+ .hk #hkHome.hk-night :is(.hk-tally,.hk-number,.hk-desc,.hk-ending){color:#fff6de}
+ .hk #hkHome.hk-night .hk-ending b{color:#ffcf70}
+ .hk #hkHome.hk-night .hk-desc{width:max-content;background:#263858e0;border-radius:8px;padding-inline-end:4px}
+ .hk #hkHome.hk-night .hk-bar>span{background:#ffcf70}
+}
+@media(max-height:780px) and (max-width:659px){
+ .hk #heroCard .hero-ctas{margin-top:6px}
+ .hk #hkNudge{margin-top:4px}
+ .hk #hkHome .hk-teaser h2{line-height:1.3;font-size:19px}
+ .hk #hkHome .hk-teaser>div{padding-block:6px}
+}
+@media(max-height:704px) and (max-width:659px){
+ .hk[data-hk-page="home"] .wrap{padding-top:calc(2px + env(safe-area-inset-top))}
+ .hk[data-hk-page="home"] .holiday-head{margin-bottom:4px}
+ .hk[data-hk-page="home"] .hd{min-height:41px}
+ .hk #tab-home .aj-extras{margin-bottom:5px}
+ .hk #hkHome{--mission-height:clamp(82px,calc(100dvh - 506px),109px);margin-bottom:5px}
+ .hk #hkHome .hk-teaser>div{padding:4px 12px}
+ .hk #hkHome .hk-teaser svg{display:none}
+ .hk #hkHome .hk-teaser h2{font-size:17px;margin:0}
+ .hk #hkHome.hk-started{padding:5px 12px}
+ .hk #hkHome .hk-kicker{display:none}
+ .hk #hkHome .hk-scene h2{font-size:17px;margin:0}
+ .hk #hkHome .hk-tally .hk-number{font-size:20px}
+ .hk #hkHome .hk-bar{margin-block:4px}
+ .hk #heroCard{padding:5px 12px 0}
+ .hk #heroCard .hero-ctas{margin-top:4px;margin-bottom:7px}
+ .hk #heroCard .hero-cta{height:41px;padding-block:6px}
+ .hk .hk-info{min-height:30px}
+ .hk .hk-bag{width:52px}
+ .hk #hkNudge{margin-top:3px;font-size:12px;line-height:1.3}
+ .hk #hkFeedbackCard{margin-top:5px}
+}
+
 /* Seollal • activity ribbon and achievement album */
 .hk .tabs-box.aj-nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:3px}
 .hk .aj-nav .tab{min-width:0;overflow:visible}
@@ -348,10 +419,11 @@ body.hk[data-hk-page="home"].hk-finale{
 .aj-ribbon{width:31px;height:31px;position:relative;display:inline-grid;place-items:start center}
 .aj-ribbon:before{content:"";position:absolute;width:21px;height:18px;bottom:0;background:linear-gradient(90deg,#214675 48%,#b43b28 50%);clip-path:polygon(25% 0,75% 0,100% 85%,75% 78%,61% 100%,50% 54%,39% 100%,25% 78%,0 85%)}
 .hk .aj-ribbon .hk-icon{z-index:1;width:23px;height:23px;border-radius:50%;background-color:#fff2bd;border:2px solid #d79a39;box-shadow:0 2px 2px #5839282b}
-.aj-extras{max-width:520px;margin:10px auto 0;display:flex;flex-direction:column;gap:9px}
+.aj-extras{max-width:520px;margin:0 auto 7px;display:flex;flex-direction:column;gap:9px}
 .aj-extras button,#ajStories button,.aj-stamp{width:100%;display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:16px;letter-spacing:-.035em;text-align:left;background:#fffdf7;color:var(--navy);border:1px solid #e9ddc9;cursor:pointer;min-width:0}
 .aj-extras button:active,.aj-stamp:active,#ajStories button:active{background-color:#fbedd9}
-button.aj-news{padding-block:7px;min-height:48px;font-size:13px}
+.hk #tab-home .aj-news,.hk #income-strip .ib-banner{min-height:36px;padding-block:4px;font-size:12px;line-height:1.3}
+.hk #tab-home .aj-news{padding-inline:11px;gap:7px;border-radius:12px}
 .aj-live{display:flex;align-items:center;gap:5px;flex:none;font-size:12px;color:#796b59;font-weight:750}
 .is-live .aj-live{color:#236654}
 .aj-live:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px #5489701a}
@@ -360,13 +432,8 @@ button.aj-news{padding-block:7px;min-height:48px;font-size:13px}
 #ajStory strong{max-width:35%;flex-shrink:2;min-width:2em}
 #ajStory>span:last-child{color:#5a493d}
 #ajStory .avface,#ajStories .avface{width:28px;height:28px;flex:none}
+#ajStory .avface{width:24px;height:24px}
 .aj-more,#ajStories button>span:last-child{font-size:19px;color:#8d7c6c}
-.aj-extras .aj-ticket{background:linear-gradient(110deg,#fff4e0,#ffebdb);border-color:#efd5b7}
-.aj-ticket .hk-icon{width:39px;height:39px;flex:none}
-.aj-ticket b,.aj-ticket small{display:block}
-.aj-ticket b{color:#8c301e;font-size:15px}
-.aj-ticket small{margin-top:3px;font-size:12px;color:#725344}
-.aj-ticket strong{margin-left:auto;font-size:12px;color:#a3341d;white-space:nowrap}
 .aj-gift{text-align:center;padding:12px 0 18px}
 .aj-gift .hk-icon{width:96px;height:96px}
 .aj-gift h3{margin:9px 0;color:var(--navy);font-size:18px}
@@ -441,7 +508,7 @@ button.aj-news{padding-block:7px;min-height:48px;font-size:13px}
 .aj-empty{display:grid;justify-items:center;gap:12px;padding:26px 2px;color:var(--tea);font:700 16px/1.35 var(--pencil)}
 .aj-empty .aj-art{width:105px}
 .aj-foot{font-size:11.5px;line-height:1.6;color:#54624d;margin:18px 0}
-@media(max-width:365px){.aj-extras button{padding-inline:9px;gap:6px}button.aj-news{font-size:12px}.aj-ticket small,.aj-ticket strong{font-size:11px}.aj-ticket .hk-icon{width:32px;height:32px}#ajStory{gap:4px}.hk .aj-nav .tab,.hk .aj-nav .tab.on{font-size:11px;padding-inline:0}.hk .aj-filters .hk-button{font-size:12px}.aj-title h2{font-size:20px}.aj-tiles{gap:10px 6px}.aj-stamp>b{font-size:11.5px}.aj-stamp>small{font-size:10px}}
+@media(max-width:365px){.aj-extras button{padding-inline:9px;gap:6px}button.aj-news{font-size:12px}#ajStory{gap:4px}.hk .aj-nav .tab,.hk .aj-nav .tab.on{font-size:11px;padding-inline:0}.hk .aj-filters .hk-button{font-size:12px}.aj-title h2{font-size:20px}.aj-tiles{gap:10px 6px}.aj-stamp>b{font-size:11.5px}.aj-stamp>small{font-size:10px}}
 @media(min-width:560px){
  .aj-title{gap:11px;margin:12px 0 14px;padding:0 4px}
  .aj-title h2{font-size:30px}

@@ -1339,11 +1339,13 @@
     .hero-cta{font-size:11.5px}
   }
 </style>
-<link rel="stylesheet" href="hanok/season.css?v=9">
-<script src="hanok/season.js?v=12" defer></script>
+<link rel="stylesheet" href="hanok/season.css?v=10">
+<script src="hanok/season.js?v=13" defer></script>
 <link rel="stylesheet" href="hanok/income.css?v=6">
 <script src="hanok/income.js?v=10" defer></script>
 <script src="hanok/income-app.js?v=1" defer></script>
+<link rel="stylesheet" href="hanok/feedback.css?v=1">
+<script src="hanok/feedback.js?v=1" defer></script>
 </head>
 <body>
 <!-- 🌸 설날 복주머니 우체통 일러스트 (버튼·건의함 모달에서 같이 씀) -->
@@ -2885,13 +2887,18 @@ function feedbackRankRows(){
 }
 
 /* 🪙 내 코인 — 총 적립 = 전체 글 수(+12/15부터 CPA 편당 보너스) + 유효 익명 피드백, 사용 = 상점 주문 합계 */
+// This bonus is returned only by the viewer's authenticated inbox.
+function myHelpfulCoins(){
+  return fbBoxValid() && state.fbBox.ok ? Math.max(0,Number(state.fbBox.helpful_coins) || 0) : 0;
+}
 function coinsOf(member){
   if (!member) return { earned: 0, spent: 0, balance: 0 };
   const base = (Number(member.total) || 0) + (Number(member.feedback_coins) || 0);
   const earned = (typeof member.coins_earned === 'number') ? Number(member.coins_earned) : base;
   const spent = Number(member.coins_spent) || 0;
   const balance = (typeof member.coins_balance === 'number') ? Number(member.coins_balance) : Math.max(0, earned - spent);
-  return { earned, spent, balance };
+  const extra = member === meMember() ? myHelpfulCoins() : 0;
+  return { earned:earned + extra, spent, balance:balance + extra };
 }
 
 function showBanner(text, isErr){
@@ -2924,7 +2931,7 @@ function api(action, params = {}, opts = {}) {
       .catch(err => { clearTimeout(timer); reject(err); });
   });
 
-  if (action === 'play_ticket_gacha' || action === 'change_pin') return post();
+  if (['play_ticket_gacha','change_pin','submit_feedback','add_feedback_comment','my_feedback','mark_feedback_helpful'].includes(action)) return post();
   return post().catch(() => jsonp(payload));
 }
 
@@ -4820,7 +4827,7 @@ function feedbackSlotsFromSummary(){
       const k = String((x && x.nickname) || '').toLowerCase();
       if (!k || seen.has(k)) continue;
       seen.add(k);
-      slots.push(x);
+      slots.push(window.StudyFeedback?.decode(x) ?? x);
     }
     return Object.assign({}, s.feedback, { slots });
   }
@@ -4893,6 +4900,9 @@ function renderFeedback(unavailable = false){
   const dateEl = $('#fbDateLbl');
   const formEl = $('#fbForm');
   if (!dutiesEl) return;
+  const ui = window.StudyFeedback;
+  ui?.home(unavailable);
+  if (!state.me || !state.summary?.feedback?.slots?.length || state.summary.feedback.started === false) ui?.editor(null,null);
 
   if (badgeEl) badgeEl.textContent = '댓글 시 +2코인';
 
@@ -4952,9 +4962,9 @@ function renderFeedback(unavailable = false){
   // 작성 중이던 피드백 댓글 내용·포커스 백업 (자동 새로고침 시 글 증발 방지)
   const savedDrafts = {};
   let focusedSlot = null, selStart = 0, selEnd = 0;
-  dutiesEl.querySelectorAll('.fb-cmt-form').forEach(f => {
-    const ta = f.querySelector('.fb-cmt-input');
-    const sl = f.dataset.slot;
+  dutiesEl.querySelectorAll('.fb-cmt-input').forEach(ta => {
+    const f = ta.closest('.fb-cmt-form');
+    const sl = (f.dataset.key || f.dataset.slot) + ':' + [...f.querySelectorAll('textarea')].indexOf(ta);
     if (ta && sl && ta.value) savedDrafts[sl] = ta.value;
     if (ta && document.activeElement === ta) {
       focusedSlot = sl;
@@ -4981,11 +4991,15 @@ function renderFeedback(unavailable = false){
             <div>${esc(c.comment)}</div>
           </div>`;
         }).join('')
-      : `<div class="fb-cmt-empty">아직 달린 익명 피드백이 없어요. 첫 피드백을 남겨 보세요!</div>`;
-    const cmtFormHtml = state.me
-      ? `<div class="fb-cmt-form" data-slot="${s.slot}">
-          <textarea class="fb-cmt-input" placeholder="좋았던 점, 아쉬운 점을 익명으로 남겨 주세요 (닉네임 비공개 · 1대상 = +2코인)"></textarea>
-          <button type="button" class="fb-cmt-btn" data-slot="${s.slot}">익명 등록</button>
+      : `<div class="fb-cmt-empty">${isMe ? '아직 받은 피드백이 없어요.' : '첫 피드백을 남겨 보세요!'}</div>`;
+    const draft = ui?.draftKey(fb,s) || String(s.slot);
+    const writing = ui?.pending.has(draft);
+    const cmtFormHtml = !s.post_url || isMe ? '' : state.me
+      ? `<div class="fb-cmt-form" data-slot="${s.slot}" data-key="${esc(draft)}">
+          ${ui?.prompts(s) || '<textarea class="fb-cmt-input" maxlength="1000" placeholder="좋았던 점과 아쉬웠던 점을 적어 주세요"></textarea>'}
+          <div class="sf-send"><small>닉네임은 공개되지 않아요</small>
+            <button type="button" class="fb-cmt-btn" data-slot="${s.slot}" ${writing ? 'disabled' : ''}>익명 등록</button>
+          </div>
         </div>`
       : `<div class="fb-cmt-login">
           <span>로그인한 스터디원만 익명 피드백을 남길 수 있어요</span>
@@ -4997,17 +5011,19 @@ function renderFeedback(unavailable = false){
         ${viewBtn}
         ${cmtBtn}
       </div>
+      ${ui?.tags(s) || ''}
       <div class="fb-thread" data-slot="${s.slot}" ${isOpen ? '' : 'hidden'}>
-        <div class="fb-cmt-list">${cmtListHtml}</div>
         ${cmtFormHtml}
+        <div class="fb-cmt-list">${cmtListHtml}</div>
       </div>
     </div>`;
   }).join('');
 
   // 작성 중이던 피드백 댓글 내용·포커스 복원
-  dutiesEl.querySelectorAll('.fb-cmt-form').forEach(f => {
-    const ta = f.querySelector('.fb-cmt-input');
-    const sl = f.dataset.slot;
+  dutiesEl.querySelectorAll('.fb-cmt-input').forEach(ta => {
+    const f = ta.closest('.fb-cmt-form');
+    const sl = (f.dataset.key || f.dataset.slot) + ':' + [...f.querySelectorAll('textarea')].indexOf(ta);
+    ta.readOnly = !!ui?.pending.has(f.dataset.key);
     if (ta && sl && savedDrafts[sl] !== undefined) {
       ta.value = savedDrafts[sl];
     }
@@ -5028,14 +5044,15 @@ function renderFeedback(unavailable = false){
       inputEl.disabled = false;
       btnEl.disabled = false;
       if (skipEl) { skipEl.hidden = false; skipEl.disabled = false; }
-      if (document.activeElement !== inputEl) inputEl.value = mySlot.post_url || '';
+      if (!ui && document.activeElement !== inputEl) inputEl.value = mySlot.post_url || '';
       inputEl.placeholder = '피드백 받을 내 블로그 글 링크 (https://...)';
-      btnEl.textContent = mySlot.post_url ? '링크 수정' : '링크 제출';
+      btnEl.textContent = mySlot.post_url ? '요청 수정' : '요청 등록';
     } else {
       formEl.hidden = true;
       if (skipEl) skipEl.hidden = true;
     }
   }
+  ui?.editor(fb,mySlot);
   if (msgEl && !msgEl.dataset.sticky) msgEl.textContent = '';
 }
 
@@ -5097,12 +5114,12 @@ function renderMyFeedback(){
   if (side) side.textContent = `${rounds.length}편 · 댓글 ${totalCmts}건`;
   list.innerHTML = rounds.map(r => {
     const cmts = Array.isArray(r.comments) ? r.comments : [];
-    const url = String(r.post_url || '').trim();
+    const url = window.StudyFeedback?.decode(r).post_url ?? String(r.post_url || '').trim();
     const linkHtml = url
       ? `<a class="fbox-post" href="${esc(url)}" target="_blank" rel="noopener"><span class="fbox-post-l">🔗 ${esc(shortUrl(url))}</span><span class="fbox-post-go">글 보기</span></a>`
       : `<div class="fbox-post pending"><span class="fbox-post-l">🔗 아직 글 링크가 등록되지 않았어요</span><span class="fbox-pending">링크 대기</span></div>`;
     const cmtHtml = cmts.length
-      ? cmts.map(c => `<div class="fb-cmt-row"><div class="fb-cmt-meta"><span>익명 스터디원</span><span>${esc(fbBoxWhen(c.created_at))}</span></div><div>${esc(c.comment)}</div></div>`).join('')
+      ? cmts.map(c => `<div class="fb-cmt-row"><div class="fb-cmt-meta"><span>익명 스터디원</span><span>${esc(fbBoxWhen(c.created_at))}</span></div><div>${esc(c.comment)}</div>${window.StudyFeedback?.thanks(c) || ''}</div>`).join('')
       : `<div class="fb-cmt-empty">아직 달린 피드백이 없어요</div>`;
     return `<article class="fbox-round">
       <div class="fbox-rhead">
@@ -5266,10 +5283,13 @@ document.addEventListener('click', (e) => {
     if (!btn || !state.me) return;
     const slot = Number(btn.dataset.slot);
     const wrap = btn.closest('.fb-cmt-form');
-    const ta = wrap ? wrap.querySelector('.fb-cmt-input') : null;
-    const comment = ta ? ta.value.trim() : '';
-    if (!comment) { toast('피드백 내용을 입력해 주세요!'); return; }
     const fb = feedbackSlotsFromSummary();
+    const ui = window.StudyFeedback;
+    const ta = wrap.querySelector('.fb-cmt-input');
+    const reply = ui ? ui.reply(wrap,fb) : {data:{comment:ta.value.trim()},end(ok){ if(ok) ta.value=''; }};
+    if (!reply) return;
+    if (!reply.data.comment) return toast('피드백 내용을 입력해 주세요!');
+    let posted = false;
     btn.disabled = true;
     try {
       const res = await api('add_feedback_comment', {
@@ -5277,18 +5297,20 @@ document.addEventListener('click', (e) => {
         pin: state.pin,
         date: fb ? fb.date : studyToday(),
         slot: String(slot),
-        comment,
+        ...reply.data,
       });
       if (!res.ok) {
         toast(res.message || '익명 피드백을 남기지 못했어요.');
         return;
       }
-      if (ta) ta.value = '';
+      posted = true;
+      reply.end(true);
       toast('익명 피드백을 남겼어요! 💬');
       await loadSummary(true);
     } catch (err) {
-      toast('연결에 실패했어요. 잠시 뒤 다시 시도해 주세요.');
+      toast('등록 결과를 확인하지 못했어요. 댓글 목록을 확인해 주세요.');
     } finally {
+      if (!posted) reply.end(false);
       btn.disabled = false;
     }
   });
@@ -5321,14 +5343,15 @@ function renderResources(){
     if (r.auto && Array.isArray(r.entries)) {
       const entriesHtml = r.entries.map(en => {
         const cmts = Array.isArray(en.comments) ? en.comments : [];
+        const href = window.StudyFeedback?.decode(en).post_url ?? en.post_url;
         const cmtHtml = cmts.length
           ? cmts.map(c => `<div class="fb-cmt-row"><div>${esc(c.comment)}</div></div>`).join('')
           : `<div class="fb-cmt-empty">남겨진 익명 댓글이 없어요</div>`;
         return `<div class="fb-link-item" style="padding-top:6px;border-top:1px dashed #e5dccd">
-          <a class="fb-link-card" href="${esc(en.post_url)}" target="_blank" rel="noopener">
+          <a class="fb-link-card" href="${esc(href)}" target="_blank" rel="noopener">
             <div class="fb-link-left">
               <span class="fb-link-nick">📝 ${esc(en.nickname)}님 · ${fmtMDW(en.date)}</span>
-              <span class="fb-link-url">${esc(shortUrl(en.post_url))}</span>
+              <span class="fb-link-url">${esc(shortUrl(href))}</span>
             </div>
             <span class="fb-link-go">보러가기 ↗</span>
           </a>
@@ -5678,9 +5701,9 @@ async function avBuy(code){
     const me = meMember();
     if (me) {
       if (res.avatar) me.avatar = res.avatar;
-      if (res.coins_earned != null) me.coins_earned = res.coins_earned;
+      if (res.coins_earned != null) me.coins_earned = res.coins_earned - myHelpfulCoins();
       if (res.coins_spent != null) me.coins_spent = res.coins_spent;
-      if (res.coins_balance != null) me.coins_balance = res.coins_balance;
+      if (res.coins_balance != null) me.coins_balance = res.coins_balance - myHelpfulCoins();
     }
     renderAll();
     renderAvatarShop();
@@ -5943,25 +5966,32 @@ async function playGacha(){
       input.focus();
       return;
     }
+    const ui = window.StudyFeedback;
+    const request = ui ? ui.submission(url) : {data:{post_url:url},end(){}};
+    if (!request) return;
+    let saved = false;
     btn.disabled = true;
     msg.className = 'fb-msg';
     msg.dataset.sticky = '1';
-    msg.textContent = '링크 등록 중…';
+    msg.textContent = '글과 질문 등록 중…';
     try {
       const res = await api('submit_feedback', {
         nickname: state.me.nickname,
         pin: state.pin,
-        post_url: url
+        ...request.data
       });
       if (!res || !res.ok) throw new Error(res?.message || '등록에 실패했어요');
+      saved = true;
+      request.end(true);
       msg.className = 'fb-msg ok';
-      msg.textContent = '오늘의 피드백 글 링크를 등록했어요! 💌';
+      msg.textContent = '오늘의 피드백 요청을 등록했어요! 💌';
       await loadSummary();
       setTimeout(() => { delete msg.dataset.sticky; }, 3500);
     } catch (e) {
       msg.className = 'fb-msg err';
       msg.textContent = e.message || '링크를 등록하지 못했어요.';
     } finally {
+      if (!saved) request.end(false);
       btn.disabled = false;
     }
   });
@@ -6253,6 +6283,7 @@ $('#btnCheckin').addEventListener('click', async () => {
   try {
     const cw = currentQuestWeek();
     const msSlot = (cw && state.questPick && questLinkEligible(cw, state.date)) ? Number(state.questPick) : 0;
+    const ticketBefore = window.HanokStudy?.beforeCheckin?.(state.date);
     const res = await api('checkin', {
       nickname: state.me.nickname, pin: state.pin, mode: 'add',
       date: state.date, types: pickedTypes().join('+'),
@@ -6278,6 +6309,7 @@ $('#btnCheckin').addEventListener('click', async () => {
     $('#postUrl').value = '';
     await loadSummary(false);
     renderAll();
+    window.HanokStudy?.afterCheckin?.(ticketBefore, res);
     const n = (res.day && res.day.total) || 0;
     const mi = res.mission;
     const baseMsg = res.mode === 'deduped' ? '방금 올린 포스팅이에요'

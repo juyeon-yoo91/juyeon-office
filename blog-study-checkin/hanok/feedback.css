@@ -1,0 +1,93 @@
+/* Keep both requests, the participation status and the action on the home screen. */
+.hk #hkFeedbackCard.sf-ready{
+  --sf-pad:10px;--sf-row:35px;--sf-btn:44px;
+  background:#fffefa;border:1px solid #e8dece;border-radius:20px;
+  padding:var(--sf-pad) 16px;box-shadow:0 4px 12px #55391405;color:var(--navy);
+}
+#hkFeedbackCard :is(.sf-head,.sf-person){
+  width:100%;background:none;border:0;padding:0;color:inherit;cursor:pointer;
+  font:inherit;letter-spacing:-.035em;min-width:0;text-align:left;
+}
+#hkFeedbackCard .sf-head{display:flex;align-items:center;gap:6px;height:25px}
+#hkFeedbackCard .sf-head strong{font-size:18px;font-weight:850}
+#hkFeedbackCard .sf-head span:last-child{font-size:20px;color:#927d67}
+#hkFeedbackCard .sf-badge{margin-left:auto;border-radius:16px;background:#ffebdc;color:#964325;font-size:12px;padding:3px 8px;font-weight:750;line-height:1.25}
+#hkFeedbackCard .sf-badge.done{background:#def3e9;color:#22634f}
+#hkFeedbackCard .sf-lead,#hkFeedbackCard .sf-note{margin:2px 0;color:#71655b;font-size:12px;line-height:17px;letter-spacing:-.025em}
+#hkFeedbackCard .sf-note{text-align:center;margin:5px 0 0}
+.sf-rows{display:grid;gap:4px;margin:4px 0 8px}
+#hkFeedbackCard .sf-person{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 7px;
+  grid-template-rows:1fr 6px;align-items:center;height:var(--sf-row);font-size:15px;line-height:1.15;
+}
+.sf-person strong,.sf-nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-face,.sf-face svg{display:block;width:23px;height:23px}
+.sf-face{border-radius:50%;overflow:hidden;background:#f4eee3}
+.sf-count{font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;color:#916341}
+.sf-track,.sf-track i{display:block;border-radius:9px;height:100%}
+.sf-track{grid-column:1/-1;background:#f0ebe1}
+.sf-track i{background:#db896d}
+.sf-person:nth-child(even) .sf-track i{background:#51967e}
+.hk #hkFeedbackCard.sf-ready #btnHeroFb{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  height:var(--sf-btn);min-height:0;margin:0;padding:0 10px;
+  font-size:15px;letter-spacing:-.035em;line-height:1.2;border-radius:13px;
+}
+#hkFeedbackCard #btnHeroFb b{flex:none}
+#hkFeedbackCard .sf-action{display:flex;min-width:0;white-space:nowrap}
+@media(max-height:821px), (display-mode:standalone) and (max-height:900px){
+  .hk #hkFeedbackCard.sf-ready{--sf-pad:8px;--sf-row:33px;--sf-btn:42px}
+  #hkFeedbackCard .sf-note{display:none}
+  #hkFeedbackCard .sf-lead{margin:1px 0}
+  .sf-rows{margin:3px 0 7px;gap:3px}
+}
+@media(max-height:729px){
+  .hk #hkFeedbackCard.sf-ready{--sf-pad:7px;--sf-row:30px;--sf-btn:40px}
+  #hkFeedbackCard .sf-lead:has(+ .sf-rows:not(:empty)){display:none}
+  .sf-face,.sf-face svg{width:21px;height:21px}
+  #hkFeedbackCard .sf-person{grid-template-rows:1fr 5px;font-size:14px}
+}
+@media(max-height:625px){
+  .hk #hkFeedbackCard.sf-ready{--sf-pad:5px;--sf-btn:37px;padding-inline:12px;border-radius:16px}
+  #hkFeedbackCard .sf-head{height:23px}
+  #hkFeedbackCard .sf-head strong{font-size:16px}
+  .sf-rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 6px}
+  #hkFeedbackCard .sf-person{font-size:13px;column-gap:3px}
+  .sf-face,.sf-face svg{width:18px;height:18px}
+  .sf-count{font-size:12px;letter-spacing:-.06em;word-spacing:-1px}
+  .hk #hkFeedbackCard.sf-ready #btnHeroFb{font-size:14px}
+}
+#fbForm{flex-wrap:wrap;align-items:center;gap:8px;scroll-margin-top:16px}
+#sfTopics{flex:1 0 100%;min-width:0;margin:0;padding:0;border:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#sfTopics legend{width:100%;padding:0;margin-bottom:10px;color:var(--navy,#203251);font-size:16px;font-weight:800}
+#sfTopics legend span{float:right;font-size:14px;color:#8d4b2d}
+#sfTopics button,.sf-help{
+  min-height:39px;padding:4px 2px;border:1px solid #e5d9c8;border-radius:11px;
+  color:#594b40;background:#fffefa;font:inherit;font-size:13px;letter-spacing:-.055em;font-weight:700;cursor:pointer;
+}
+#sfTopics [aria-pressed=true]{color:#fff;background:#215f53;border-color:#215f53}
+#sfTopics small,.sf-send small,.sf-help+small{grid-column:1/-1;display:block;font-size:12px;line-height:1.5;color:#796858}
+#fbForm input{flex:1 0 100%;height:42px;font-size:16px}
+#fbForm #btnFbSubmit,#fbForm #btnFbSkip{height:40px;flex:1;font-size:14px}
+#fbDuties .fb-person{scroll-margin-top:10px}
+.sf-tags{display:flex;align-items:center;gap:5px;margin-top:9px;font-size:12px;color:#675546}
+.sf-tags b,.sf-question strong{display:inline-block;border-radius:8px;padding:4px 7px;font-size:12px;color:#246250;background:#e7f4ed}
+.sf-question{display:block;font-size:14px;font-weight:650;line-height:1.6;word-break:keep-all}
+#fbDuties .fb-cmt-input{display:block;width:100%;font:inherit;font-size:16px;font-weight:400;line-height:1.4;min-height:66px;margin-top:5px}
+.sf-send{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:9px}
+#fbDuties .fb-cmt-btn{flex:none;min-height:39px;font-size:14px}
+.fb-cmt-row>div:not(.fb-cmt-meta){white-space:pre-wrap;overflow-wrap:anywhere}
+.sf-envelope{background-position:100% 50%;width:23px;height:23px}
+#tab-feedback .fb-head{flex-wrap:wrap;row-gap:4px}
+#tab-feedback .fb-head h2{font-size:16px;color:var(--navy)}
+#tab-feedback .fb-side,#tab-feedback .fb-badge,#tab-feedback .fbox-desc{font-size:12px}
+#tab-feedback .fb-mini{min-height:34px;display:inline-flex;align-items:center;padding-inline:10px;font-size:13px;align-self:center}
+#tab-feedback .fb-who b,#tab-feedback .fb-cmt-row{font-size:14px}
+#tab-feedback .fb-cmt-meta{font-size:11px}
+#fbBoxList .sf-help,.sf-thanked{display:block;color:#9d3e2a;padding:7px 12px;margin:8px 0 3px;background:#fff1e7;border-radius:12px;width:fit-content;font-weight:700}
+.sf-help:disabled{opacity:.6}
+@media(max-width:360px){
+  #hkFeedbackCard #btnHeroFb .sf-envelope{display:none}
+  #sfTopics{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #fbDuties .fb-row{flex-wrap:wrap}
+}

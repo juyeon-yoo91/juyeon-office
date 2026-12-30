@@ -62,6 +62,7 @@
     const v=before?null:mission();
     wrap.hidden=false;
     wrap.classList.toggle('hk-locked',before);
+    wrap.classList.toggle('hk-started',!!v);
     if(!v){
       wrap.classList.remove('hk-night');
       wrap.innerHTML=before
@@ -482,13 +483,13 @@
   // The public calendar has totals per day, not per-post times or feedback authors.
   const liveBar=document.createElement('div');
   liveBar.className='aj-extras';
-  liveBar.style.margin='0 auto 10px';
-  const extras=document.createElement('div');
-  extras.className='aj-extras';
   liveBar.innerHTML='<button type="button" class="aj-news" aria-label="우리 반 실시간 활동 보기"><span class="aj-live">실시간</span><span id="ajStory"></span><span class="aj-more">›</span></button>';
-  extras.innerHTML='<button type="button" class="aj-ticket" id="ajEvent"></button>';
-  hero.after(extras);
-  const news=liveBar.querySelector('.aj-news'),eventButton=$el('#ajEvent');
+  const feedbackCard=document.createElement('section');
+  feedbackCard.id='hkFeedbackCard';
+  feedbackCard.setAttribute('aria-label','오늘의 피드백');
+  feedbackCard.append($el('#btnHeroFb'));
+  hero.after(feedbackCard);
+  const news=liveBar.querySelector('.aj-news');
   let snapshot=null,feedDay='',previous=new Map(),queue=[],cursor=0,updated=0,failed=false,activity=null,activitySig='';
   // Real activity times from the server. Events are shown newest first (ts descending) when present.
   const ACTIVITY_TYPES=new Set(['first_post','pouch','achievement','ticket_win']);
@@ -596,7 +597,29 @@
   }
   function drawInvitation(){
     const t=ticketStatus();
-    eventButton.innerHTML=icon(5)+'<span><b>세뱃돈 뽑기</b><small>'+t.label+'</small></span><strong>'+t.hint+' ›</strong>';
+    const badge=t.state==='before'?'세뱃돈 1/1':t.state==='ready'&&t.n?'뽑기 '+t.n+'장':
+      t.state==='pending'&&t.n?'발급 예정':t.today===false?'세뱃돈':t.hint;
+    eventButton.querySelector('b').textContent=badge+' ›';
+    eventButton.title='세뱃돈 뽑기 · '+t.label+' · '+t.hint;
+    eventButton.setAttribute('aria-label', eventButton.querySelector('.hk-bag').getAttribute('aria-label')+' · '+eventButton.title);
+  }
+  // Invite only after a successful check-in and a newly issued ticket in the server wallet.
+  function beforeCheckin(date){
+    const t=ticketStatus();
+    if(t.state==='ready'&&!t.today&&date===state.summary.study.today)
+      return {date,who:state.me.nickname,balance:t.n};
+  }
+  function afterCheckin(before,result){
+    if(!before||!result?.ok||result.mode==='deduped'||result.mode==='updated')return;
+    // The check-in handler clears its busy flag in finally before this runs.
+    queueMicrotask(safe(()=>{
+      const t=ticketStatus();
+      if(state.me?.nickname!==before.who||state.summary?.study?.today!==before.date||
+        t.state!=='ready'||!t.today||t.n<=before.balance||!meMember()?.seollal_tickets?.next||
+        state.busy||state.tab!=='checkin'||document.hidden||
+        $el('dialog[open],.ver-modal:not([hidden]),.gacha-modal:not([hidden])'))return;
+      openTickets();
+    }));
   }
   let redeeming=false;
   // Never replay a successful or uncertain draw from a stale wallet.
@@ -633,7 +656,6 @@
       };
     }
   }
-  eventButton.onclick=openTickets;
   async function redeem(draw,who,id){
     const t=ticketStatus(),member=meMember();
     if(redeeming||state.busy)return;
@@ -757,7 +779,11 @@
     '<span class="hk-countdown" role="timer" aria-live="off" aria-label="'+deadlineLabel+'까지 남은 시간" title="'+deadlineLabel+'">'+
     '<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4M12 2v3M19 7l1.5-1.5M12 9v4.5l3 1.5"/></svg>'+
     '<span id="hkTimeLeft"></span></span></div>'+
-    '<div id="hkStamps"></div><p id="hkNudge"></p></div><span class="hk-bag" data-step="0" role="img" aria-label="빈 복주머니">'+icon(1)+icon(1)+'</span></div>');
+    '<div id="hkStamps"></div><p id="hkNudge"></p></div>'+
+    '<button type="button" id="ajEvent" aria-haspopup="dialog"><span class="hk-bag" data-step="0" role="img" aria-label="빈 복주머니">'+
+      icon(1)+icon(1)+'</span><b></b></button></div>');
+  const eventButton=$el('#ajEvent');
+  eventButton.onclick=openTickets;
   const timeLeft=$el('#hkTimeLeft');
   let countdownTimer;
   function updateCountdown(){
@@ -789,7 +815,7 @@
       !count?name+'첫 번째 꽃도장을 찍어 보세요.':
       !cpa && count>=2?name+'CPA 글 한 편이면 완성이에요.':
       count===2?name+'마지막 꽃도장을 찍어 보세요.':
-      !cpa?'CPA 한 편을 포함해 두 편 더 쓰면 완성이에요.':name+'두 편 더 쓰면 완성이에요.';
+      !cpa?'CPA 포함 두 편 더 쓰면 완성이에요.':name+'두 편 더 쓰면 완성이에요.';
     $el('#hkStamps').innerHTML='<span aria-hidden="true">'+[0,1,2].map(i=>i<step?icon(7):'<i class="hk-blank">+</i>').join('')+'</span>'+
       '<b>'+tally+'</b><small class="'+(cpa?'hk-has-cpa':'')+'">'+(cpa?'✓ CPA 완료':'CPA 필요')+'</small>';
     $el('#hkNudge').textContent=note;
@@ -839,7 +865,7 @@
     if(b&&Object.prototype.hasOwnProperty.call(go,b.dataset.hk))go[b.dataset.hk]();
   });
   function safe(fn){
-    return (...args)=>{try{fn(...args);}catch(err){console.warn('한옥마을 표시를 건너뜁니다.',err.name);}};
+    return (...args)=>{try{return fn(...args);}catch(err){console.warn('한옥마을 표시를 건너뜁니다.',err.name);}};
   }
   const refresh=safe(tab=>{
     noteSummary(state.summary);updateJournal();
@@ -857,7 +883,7 @@
     }
   });
   const navigate=safe(tab=>{pageMode(tab);header();if(tab==='awards')drawJournal();if(tab==='home'){drawInvitation();story();}});
-  window.HanokStudy={refresh,navigate,receivedSummary:safe(receivedSummary),signedOut:safe(()=>{
+  window.HanokStudy={refresh,navigate,beforeCheckin:safe(beforeCheckin),afterCheckin:safe(afterCheckin),receivedSummary:safe(receivedSummary),signedOut:safe(()=>{
     shelf.replaceChildren();close();find.value='';wasTasks=false;original.hidden=true;$el('.hk-info').setAttribute('aria-expanded','false');pageMode(state.tab);renderAvatarBits();invalidateTabs();renderTab(state.tab);
   })};
   document.body.classList.add('hk');
