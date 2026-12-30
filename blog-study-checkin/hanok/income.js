@@ -385,7 +385,11 @@
   function breakdown(rows) {
     const sum = total(rows);
     if (!sum) return '';
-    const items = allSourceNames().map(name => ({
+    // 내가 쓰지 않은 다른 사람의 커스텀 이름도 '그외'에 뭉개지 않고 그 이름 그대로 보여 준다.
+    const names = allSourceNames();
+    for (const r of rows) for (const l of r.lines||[])
+      if (l.source && !names.includes(l.source)) names.push(l.source);
+    const items = names.map(name => ({
       name,color:sourceColor(name),won:rows.reduce((n,r)=>n+r.lines.filter(l=>l.source===name).reduce((a,l)=>a+l.won,0),0)
     }));
     const shown = groupedBySource(items.filter(s=>s.won));
