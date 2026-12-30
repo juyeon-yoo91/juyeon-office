@@ -717,7 +717,7 @@
   nav.setAttribute('role','navigation');
   nav.querySelectorAll('.tab').forEach(b=>b.removeAttribute('role'));
   const head=$el('.holiday-head'),hd=head.querySelector('.hd'),coin=$el('#heroCoin');
-  head.querySelector('h1').innerHTML=button('menu',icon(7)+'케넨 으쌰으쌰반 <small>⌄</small>','hk-brand','aria-expanded="false" aria-controls="hkMenu" aria-label="케넨 으쌰으쌰반 메뉴"');
+  head.querySelector('h1').innerHTML=button('menu',icon(7)+'케넨11월x제이 스터디 <small>⌄</small>','hk-brand','aria-expanded="false" aria-controls="hkMenu" aria-label="케넨11월x제이 스터디 메뉴"');
   const menu=document.createElement('div');
   menu.id='hkMenu';menu.hidden=true;
   menu.append($el('#topAuthBtn'),$el('#btnMailbox'),$el('#verBadge'));
