@@ -59,7 +59,7 @@ if(require.main===module){
   const a={action:'income_save',op:uuid(),id:uuid(),rev:0,shared:false,note:'=1+2',status:'예상',date:'2025-11-15',lines:[{source:'애드포스트',won:1000}],photo};
   for(const bad of [{date:'2025-02-30'},{date:'2099-01-01'},{shared:'false'},{status:'무효'},
     {photo:'https://example.invalid/a'},{photo:null,lines:[]},{lines:[{source:'임의',won:1}]},
-    {lines:[...a.lines,...a.lines]},...[1.6,-1,0,'1',1e12].map(won=>({lines:[{source:'기타',won}]}))]){
+    {lines:[...a.lines,...a.lines]},...[1.6,-1,0,'1',1e12].map(won=>({lines:[{source:'그외',won}]}))]){
     assert.equal(send({...a,...bad}).code,'input');
   }
   const first=send({...a,person:'ignored',name:'소담'}).records[0];
@@ -110,9 +110,9 @@ if(require.main===module){
     const other=send2({action:'income_list'},'여울');
     assert.deepEqual(other.records,[]);
     assert.deepEqual(other.classTotals,{'2025-11':{'예상':1200,'확정':0,'입금':0,count:1}});
-    save2('여울',true,'확정','2025-11-10',[{source:'기타',won:300}]);
-    save2('소담',true,'입금','2025-12-01',[{source:'원고료',won:500},{source:'기타',won:500}]);
-    save2('소담',false,'입금','2025-12-02',[{source:'기타',won:100}]);
+    save2('여울',true,'확정','2025-11-10',[{source:'그외',won:300}]);
+    save2('소담',true,'입금','2025-12-01',[{source:'애드포스트',won:500},{source:'그외',won:500}]);
+    save2('소담',false,'입금','2025-12-02',[{source:'그외',won:100}]);
     const all=send2({action:'income_list'},'여울');
     assert.deepEqual(all.records.map(r=>r.name),['여울','소담']);
     assert.deepEqual(all.classTotals,{
@@ -129,6 +129,27 @@ if(require.main===module){
     assert.deepEqual(send2({action:'income_list'},'여울').classTotals,{
       '2025-11':{'예상':1200,'확정':0,'입금':0,count:1}
     });
+  }
+  // v30: 수익 분류는 4종(애드포스트/여행 CPA/브랜드 커넥트/그외)만 허용한다.
+  {
+    const s=server();
+    const send3=(p,nickname='다온')=>s.post({nickname,pin:'0000',...p});
+    const save3=(lines)=>send3({action:'income_save',op:uuid(),id:uuid(),rev:0,shared:true,
+      status:'확정',date:'2025-11-20',note:'',lines});
+    const kinds=['애드포스트','여행 CPA','브랜드 커넥트','그외'];
+    for(const [i,source] of kinds.entries()){
+      const r=save3([{source,won:1000*(i+1)}]);
+      assert.equal(r.ok,true);
+      assert.equal(r.records.filter(x=>x.mine).length,i+1);
+      assert.equal(r.records.find(x=>x.rev===1&&x.lines[0].source===source).lines[0].source,source);
+    }
+    // A single record may hold all four kinds at once, but not five lines or a repeated kind.
+    assert.equal(save3(kinds.map((source,i)=>({source,won:100+i}))).ok,true);
+    assert.equal(save3([...kinds.map((source,i)=>({source,won:100+i})),{source:'그외',won:1}]).code,'input');
+    assert.equal(save3([{source:'애드포스트',won:1},{source:'애드포스트',won:2}]).code,'input');
+    // Old detailed platform names are no longer valid sources.
+    for(const source of ['세시간전 스튜디오','쇼핑 커넥트','마이리얼트립','여행 커넥트','원고료','기타',''])
+      assert.equal(save3([{source,won:1000}]).code,'input');
   }
   console.log('Income server tests passed');
 }

@@ -158,7 +158,7 @@ function incomeLedger_(sheet,subject,names,p) {
 }
 
 function incomeValid_(p) {
-  const sources = ['애드포스트','세시간전 스튜디오','쇼핑 커넥트','마이리얼트립','여행 커넥트','원고료','기타'];
+  const sources = ['애드포스트','여행 CPA','브랜드 커넥트','그외'];
   if (typeof p.date!=='string' || !/^20\d{2}-\d{2}-\d{2}$/.test(p.date) ||
       !Number.isFinite(Date.parse(p.date)) || new Date(p.date).toISOString().slice(0,10)!==p.date ||
       p.date>new Date(Date.now()+9*3600000).toISOString().slice(0,10)) return false;

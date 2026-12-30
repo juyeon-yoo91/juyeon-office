@@ -2,10 +2,8 @@
 (() => {
   'use strict';
   const sources = [
-    ['애드포스트','#ea8572','애드포스트'], ['세시간전 스튜디오','#4096a7','CPA'],
-    ['쇼핑 커넥트','#eba64c','CPA'], ['마이리얼트립','#7d99dc','CPA'],
-    ['여행 커넥트','#ad90ce','CPA'], ['원고료','#67a68a','기타'],
-    ['기타','#a39082','기타']
+    ['애드포스트','#d97b6c'], ['여행 CPA','#3c8d93'],
+    ['브랜드 커넥트','#d49a4c'], ['그외','#8f8498']
   ];
   const types = ['예상','확정','입금'];
   const money = n => n.toLocaleString('ko-KR')+'원';
@@ -70,6 +68,203 @@
     } finally { URL.revokeObjectURL(url); }
   }
 
+  // 스샷 글자 읽기: tesseract.js v5(무료 CDN)를 첨부할 때에만 불러온다. 이미지는 브라우저 안에서만 읽는다.
+  const OCR_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  const OCR_LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0_fast';
+  let ocrLoader = null;
+  function loadOcr() {
+    if (window.Tesseract && typeof window.Tesseract.recognize === 'function') return Promise.resolve(window.Tesseract);
+    if (!ocrLoader) {
+      ocrLoader = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = OCR_CDN; s.async = true;
+        s.onload = () => window.Tesseract && typeof window.Tesseract.recognize === 'function' ? resolve(window.Tesseract) : reject(Error('ocr'));
+        s.onerror = () => { ocrLoader = null; reject(Error('ocr')); };
+        document.head.appendChild(s);
+      });
+    }
+    return ocrLoader;
+  }
+  // OCR용 고해상도 캔버스(최대 1400px). 서버로 보내는 사진은 기존처럼 resize()가 300KB 이하 JPEG로 따로 만든다.
+  async function ocrImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/png');
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function readScreenshot(file, onProgress) {
+    const job = ocrChain.then(() => recognizeShot(file, onProgress), () => recognizeShot(file, onProgress));
+    ocrChain = job.catch(() => {});
+    return job;
+  }
+  let ocrWorker = null, ocrProgress = null, ocrChain = Promise.resolve();
+  async function recognizeShot(file, onProgress) {
+    const T = await loadOcr();
+    const image = await ocrImage(file);
+    if (!ocrWorker) {
+      ocrWorker = T.createWorker('kor+eng', 1, {
+        langPath: OCR_LANG_PATH,
+        logger: m => { if (ocrProgress && m && m.status) ocrProgress(m.status, m.progress || 0); }
+      }).catch(err => { ocrWorker = null; throw err; });
+    }
+    const worker = await ocrWorker;
+    const prev = ocrProgress;
+    ocrProgress = (status, progress) => onProgress?.(status, progress);
+    try {
+      // 단일 컬럼 모드가 라벨·금액 줄을 한 줄씩 안정적으로 읽는다.
+      await worker.setParameters({ tessedit_pageseg_mode: '4' });
+      let text = (await worker.recognize(image))?.data?.text || '';
+      if (!classifyIncomeText(text).items.length) {
+        // 못 찾으면 기본 자동 모드로 한 번 더 시도한다.
+        await worker.setParameters({ tessedit_pageseg_mode: '3' });
+        const again = (await worker.recognize(image))?.data?.text || '';
+        if (classifyIncomeText(again).items.length) text = again;
+      }
+      return text;
+    } catch (err) {
+      ocrWorker = null;
+      worker.terminate().catch(() => {});
+      throw err;
+    } finally {
+      ocrProgress = prev;
+    }
+  }
+
+  // 스샷 텍스트 → 4종(애드포스트/여행 CPA/브랜드 커넥트/그외) 자동 분류.
+  // 규칙: [분류, 표시 이름, 스샷에 보이는 이름들(대소문자·공백 무시)]
+  const classifyRules = [
+    ['애드포스트','애드포스트',['애드포스트','adpost']],
+    ['여행 CPA','세시간전',['세시간전','3hoursahead']],
+    ['여행 CPA','여기어때',['여기어때','yeogi']],
+    ['여행 CPA','마이리얼트립',['마이리얼트립','myrealtrip']],
+    ['여행 CPA','클룩',['클룩','klook']],
+    ['여행 CPA','아고다',['아고다','agoda']],
+    ['여행 CPA','트립닷컴',['트립닷컴','trip.com','tripcom']],
+    ['여행 CPA','여행 커넥트',['여행커넥트']],
+    ['여행 CPA','유심사',['유심사']],
+    ['여행 CPA','부킹닷컴',['부킹닷컴']],
+    ['여행 CPA','익스피디아',['익스피디아']],
+    ['여행 CPA','호텔스닷컴',['호텔스닷컴']],
+    ['여행 CPA','KKday',['kkday','케이케이데이']],
+    ['여행 CPA','야놀자',['야놀자']],
+    ['여행 CPA','NOL',['nol']],
+    ['여행 CPA','여행 CPA',['여행cpa']],
+    ['브랜드 커넥트','브랜드 커넥트',['브랜드커넥트','brandconnect']],
+    ['브랜드 커넥트','쇼핑 커넥트',['쇼핑커넥트','shoppingconnect']],
+    ['그외','원고료',['원고료']],
+    ['그외','체험단',['체험단']],
+    ['그외','쿠팡',['쿠팡']],
+    ['그외','파트너스',['파트너스']],
+    ['그외','기타',['기타']]
+  ];
+  const classifyNeedles = [];
+  for (const [cat,label,names] of classifyRules)
+    for (const name of names) classifyNeedles.push({cat,label,needle:name.toLowerCase().replace(/\s+/g,'')});
+  classifyNeedles.sort((a,b)=>b.needle.length-a.needle.length);
+  const isAlpha = ch => !!ch && /[a-z]/.test(ch);
+
+  function lineKeywords(line) {
+    const lower = line.toLowerCase();
+    let norm = ''; const map = [];
+    for (let i=0;i<lower.length;i++) { if (/\s/.test(lower[i])) continue; norm += lower[i]; map.push(i); }
+    const taken = new Array(norm.length).fill(false);
+    const hits = [];
+    for (const {cat,label,needle} of classifyNeedles) {
+      let from = 0;
+      while (from <= norm.length - needle.length) {
+        const at = norm.indexOf(needle, from);
+        if (at < 0) break;
+        from = at + 1;
+        let blocked = false;
+        for (let k=at;k<at+needle.length;k++) if (taken[k]) { blocked = true; break; }
+        if (blocked) continue;
+        // 영문 키워드는 글자 경계에서만 읽는다 (예: nol이 knowledge 안에서 잡히지 않게).
+        if (isAlpha(needle[0]) && isAlpha(norm[at-1])) continue;
+        if (isAlpha(needle[needle.length-1]) && isAlpha(norm[at+needle.length])) continue;
+        for (let k=at;k<at+needle.length;k++) taken[k] = true;
+        hits.push({cat,label,start:map[at],end:map[at+needle.length-1]+1});
+      }
+    }
+    hits.sort((a,b)=>a.start-b.start);
+    const merged = [];
+    for (const h of hits) {
+      const last = merged[merged.length-1];
+      // '쿠팡파트너스'처럼 붙어 있는 키워드는 한 이름으로 묶는다.
+      if (last && h.start <= last.end) last.end = Math.max(last.end,h.end);
+      else merged.push({...h});
+    }
+    return merged;
+  }
+
+  function amountIn(segment) {
+    if (!segment) return null;
+    const re = /(?:([₩￦])\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{2,})(\s*원)?/g;
+    let m, best = null;
+    while ((m = re.exec(segment))) {
+      const [, cur, num, won] = m;
+      const after = segment.slice(m.index + m[0].length, m.index + m[0].length + 2);
+      const grouped = /[.,]/.test(num);
+      const digits = num.replace(/\D/g,'');
+      const value = Number(digits);
+      if (grouped) {
+        if (/^\d/.test(after)) continue;
+      } else {
+        // 날짜·기간·비율(9.28~12.27, 12.30, 2026년, 50.8%)은 금액이 아니다.
+        if (/^[.,~\-:/\d]/.test(after)) continue;
+        if (!(cur || won || digits.length >= 4)) continue;
+        if (!(cur || won) && value < 1000) continue;
+        if (/^[년월일회개명층호차번%％]/.test(after)) continue;
+      }
+      if (!Number.isFinite(value) || value < 1 || value > 99999999999) continue;
+      if (best === null || value > best) best = value;
+    }
+    return best;
+  }
+
+  function classifyIncomeText(text) {
+    const normalized = String(text || '').replace(/\r/g,'').replace(/，/g,',').replace(/．/g,'.').replace(/[￦¥]/g,'₩');
+    const lines = normalized.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+    // 총계·합계·비율 줄은 요약이라 합산에서 뺀다.
+    const skip = line => /(총|합계|집계|잔액|총계|소계|비율|퍼센트|기준|포함|[%％])/.test(line) || /약\s*[\d₩]/.test(line);
+    const found = new Map();
+    for (let i=0;i<lines.length;i++) {
+      const line = lines[i];
+      if (skip(line)) continue;
+      const hits = lineKeywords(line);
+      if (!hits.length) continue;
+      for (let k=0;k<hits.length;k++) {
+        const h = hits[k];
+        const until = k+1<hits.length ? hits[k+1].start : line.length;
+        let won = amountIn(line.slice(h.end, until));
+        if (won === null && k === 0) won = amountIn(line.slice(0, h.start));
+        if (won === null) {
+          // 라벨과 금액이 다른 줄에 있는 스샷: 바로 아래 1~2줄까지 본다.
+          for (let j=i+1;j<lines.length && j<=i+2;j++) {
+            const next = lines[j];
+            if (skip(next) || lineKeywords(next).length) break;
+            const a = amountIn(next);
+            if (a !== null) { won = a; break; }
+          }
+        }
+        if (won === null) continue;
+        const entry = found.get(h.cat) || {source:h.cat, won:0, labels:[]};
+        entry.won += won;
+        if (!entry.labels.includes(h.label)) entry.labels.push(h.label);
+        found.set(h.cat, entry);
+      }
+    }
+    const items = sources.map(([name])=>found.get(name)).filter(Boolean);
+    return {items, total:items.reduce((n,x)=>n+x.won,0)};
+  }
+
   // Group by member, not by receipt. Identical totals share the same place.
   function ranks(rows) {
     const map = new Map();
@@ -88,13 +283,14 @@
   function breakdown(rows) {
     const sum = total(rows);
     if (!sum) return '';
-    const items = sources.map(([name,color,group]) => ({
-      name,color,group,won:rows.reduce((n,r)=>n+r.lines.filter(l=>l.source===name).reduce((a,l)=>a+l.won,0),0)
-    })).filter(s=>s.won).sort((a,b)=>b.won-a.won);
-    const groups = ['CPA','애드포스트','기타'].map(g=>[g,items.filter(s=>s.group===g).reduce((n,x)=>n+x.won,0)]).filter(g=>g[1]);
-    return `<div class="ib-list">${items.map(s=>`<div><i style="background:${s.color}"></i><span>${s.name}</span><b>${money(s.won)}</b></div>`).join('')}</div>
-      <div class="ib-bar" aria-hidden="true">${items.map(s=>`<i style="background:${s.color};flex:${s.won}"></i>`).join('')}</div>
-      <div class="ib-split">${groups.map(([g,n])=>`<span data-group="${g}">${g} <b>${(n*100/sum).toFixed(1)}%</b>${g==='CPA'?' · '+money(n):''}</span>`).join('')}</div>`;
+    const items = sources.map(([name,color]) => ({
+      name,color,won:rows.reduce((n,r)=>n+r.lines.filter(l=>l.source===name).reduce((a,l)=>a+l.won,0),0)
+    }));
+    const groups = items.map(s=>[s.name,s.won]).filter(g=>g[1]);
+    const shown = items.filter(s=>s.won).sort((a,b)=>b.won-a.won);
+    return `<div class="ib-list">${shown.map(s=>`<div><i style="background:${s.color}"></i><span>${s.name}</span><b>${money(s.won)}</b></div>`).join('')}</div>
+      <div class="ib-bar" aria-hidden="true">${shown.map(s=>`<i style="background:${s.color};flex:${s.won}"></i>`).join('')}</div>
+      <div class="ib-split">${groups.map(([g,n])=>`<span data-group="${g}">${g} <b>${(n*100/sum).toFixed(1)}%</b>${g==='여행 CPA'?' · '+money(n):''}</span>`).join('')}</div>`;
   }
 
   function mount({root,strip,viewer,request,open,login,face,demo=false}) {
@@ -207,7 +403,7 @@
         const source = r.lines[0]?.source || '금액 미입력';
         const title = escape(source)+(r.lines.length>1?' 외 '+(r.lines.length-1)+'곳':'');
         const who = escape(r.name)+(r.mine?' · 나':'');
-        const color = sources.find(s=>s[0]===source)?.[1]||'#a39082';
+        const color = sources.find(s=>s[0]===source)?.[1]||'#8f8498';
         const visibility = r.shared?'반 공유':'나만 보기';
         return btn('entry',`<span class="ib-row">
           ${feed?faceFor(r.name):`<i class="ib-mark" style="background:${color}"></i>`}
@@ -326,7 +522,7 @@
     }
     function edit(r) {
       if (r&&!r.mine) return;
-      let photo, resizing=false, fileSeq=0;
+      let photo, resizing=false, ocrBusy=false, fileSeq=0;
       const id=r?.id||uid(), op=uid();
       const lines=r?.lines?.length?r.lines:[{}];
       const initialDate=r?.date || (period==='all'||start()+steps[period]>month()?today():
@@ -345,7 +541,8 @@
           ${btn('clearPhoto','사진 삭제','ib-danger',r?.hasPhoto?'':'hidden')}
           <div class="ib-preview" aria-live="polite">${r?.hasPhoto?'기존 사진 1장 유지':''}</div>
         </div>
-        <p class="ib-guide">사진만 올려도 돼요. 금액은 직접 입력해야 합산돼요. 이름과 계좌번호는 미리 가려 주세요.</p>
+        <div class="ib-ocr" aria-live="polite" hidden></div>
+        <p class="ib-guide">스샷만 올려도 바로 인증돼요. 숫자가 있는 스샷은 자동으로 읽어 4종 칸에 채워 줘요. 이름과 계좌번호는 미리 가려 주세요.</p>
         <label>한마디 <span>(선택)</span><textarea name="note" rows="2" maxlength="160" placeholder="이번 달 첫 수익이 났어요!">${escape(r?.note||'')}</textarea></label>
         <label class="ib-consent"><input type="checkbox" name="shared" ${r?.shared?'checked':''}><span><b>우리 반에 공유하기</b>
           <small>체크하면 반 친구들이 닉네임, 금액, 사진과 한마디를 볼 수 있고 랭킹에 올라가요.</small></span></label>
@@ -356,19 +553,43 @@
       const form=dialog.querySelector('form');
       const field=q=>form.querySelector(q);
       const file=field('[type=file]'), preview=field('.ib-preview'), add=field('[data-ib=more]');
-      const removePhoto=field('[data-ib=clearPhoto]'), submit=field('[type=submit]');
+      const removePhoto=field('[data-ib=clearPhoto]'), submit=field('[type=submit]'), ocrBox=field('.ib-ocr');
       const items=()=>Array.from(form.querySelectorAll('.ib-line')).map(el=>{
         const input=el.querySelector('input').value.replaceAll(',','').trim();
         return {source:el.querySelector('select').value,won:/^\d*$/.test(input)?Number(input):NaN};
       });
+      function ocrSay(title,detail='') {
+        ocrBox.hidden=!title;
+        ocrBox.innerHTML=title?`<p class="ib-ocr-title${detail?'':' ib-ocr-busy'}">${title}</p>${detail?`<small>${detail}</small>`:''}`:'';
+      }
+      function applyOcr(found) {
+        const list=found.items;
+        if (!list.length) {
+          ocrSay('스샷에서 금액을 찾지 못했어요','스샷만으로도 인증 저장돼요. 필요하면 금액을 직접 입력해 주세요.');
+          return;
+        }
+        const untouched=items().every(l=>!l.won);
+        const chips=list.map(it=>{
+          const color=sources.find(s=>s[0]===it.source)?.[1]||'#8f8498';
+          const from=it.labels.length>1?`<small>(${it.labels.map(escape).join('·')})</small>`:'';
+          return `<span class="ib-ocr-chip"><span class="ib-ocr-main"><i style="background:${color}"></i>${escape(it.source)} <b>${money(it.won)}</b></span>${from}</span>`;
+        }).join('');
+        ocrBox.hidden=false;
+        ocrBox.innerHTML=`<p class="ib-ocr-title">스샷에서 읽었어요 <small>맞는지 확인 후 저장해 주세요</small></p>
+          <div class="ib-ocr-chips">${chips}</div>
+          <small>${untouched?'4종 칸에 자동으로 채웠어요. ':''}필요하면 금액을 직접 고칠 수 있어요.</small>`;
+        if (!untouched) return;
+        field('.ib-lines').innerHTML=list.map(it=>line({source:it.source,won:it.won})).join('');
+        change();
+      }
       function change() {
         const data=items();
         const sum=data.reduce((n,x)=>n+x.won,0);
         field('output').value=Number.isSafeInteger(sum)?money(sum):'금액 확인';
         add.disabled=data.length>=sources.length;
         form.querySelectorAll('[data-ib=minus]').forEach(b=>b.disabled=data.length===1);
-        submit.textContent=resizing?'사진 준비 중…':form.elements.shared.checked?'저장하고 반에 공유':'나만 보기로 저장';
-        submit.disabled=resizing;
+        submit.textContent=resizing?'사진 준비 중…':ocrBusy?'스샷 읽는 중…':form.elements.shared.checked?'저장하고 반에 공유':'나만 보기로 저장';
+        submit.disabled=resizing||ocrBusy;
       }
       change();
       form.oninput=e=>{
@@ -391,18 +612,26 @@
           case 'minus': b.closest('.ib-line').remove(); break;
           case 'file': file.click(); break;
           case 'clearPhoto':
-            fileSeq++; photo=null; resizing=false; file.value='';
-            preview.replaceChildren(); removePhoto.hidden=true;
+            fileSeq++; photo=null; resizing=false; ocrBusy=false; file.value='';
+            preview.replaceChildren(); removePhoto.hidden=true; ocrSay('');
             field('[data-ib=file]').innerHTML=cam+'인증 사진 첨부'; break;
         }
         change();
       };
       file.onchange=async()=>{
         if (!file.files.length) return;
+        const chosen=file.files[0];
         const seq=++fileSeq;
-        resizing=true; change(); warning('');
+        resizing=true; ocrBusy=true; change(); warning('');
+        ocrSay('스샷에서 금액을 읽고 있어요…');
+        // 1) OCR은 원본 화질로 병렬 실행 (서버 전송과 무관, 브라우저 안에서만)
+        const ocrRun=readScreenshot(chosen,(status,progress)=>{
+          if(seq!==fileSeq||!form.isConnected) return;
+          ocrSay(/recogniz/i.test(status)?`스샷에서 금액을 읽고 있어요… ${Math.round(progress*100)}%`:'스샷을 준비하고 있어요…');
+        }).then(text=>({text}),()=>({failed:true}));
+        // 2) 서버로 보내는 사진은 기존처럼 300KB 이하 JPEG로 리사이즈
         try{
-          const jpeg=await resize(file.files[0]);
+          const jpeg=await resize(chosen);
           if(seq!==fileSeq||!form.isConnected) return;
           photo=jpeg;
           const img=new Image();
@@ -412,12 +641,19 @@
         }catch{
           if(seq===fileSeq&&form.isConnected) warning('사진을 읽지 못했어요. 20MB 이하의 JPG나 PNG로 다시 첨부해 주세요.');
         }finally{
-          if(seq===fileSeq){resizing=false; file.value=''; change();}
+          if(seq===fileSeq){resizing=false; change();}
         }
+        // 3) OCR 결과를 4종 칸에 자동 반영 (실패·시간초과여도 저장은 그대로 가능)
+        const ocr=await Promise.race([ocrRun,new Promise(ok=>setTimeout(()=>ok({timeout:true}),45000))]);
+        if(seq!==fileSeq||!form.isConnected) return;
+        ocrBusy=false;
+        if(ocr.failed||ocr.timeout) ocrSay('스샷 글자를 읽지 못했어요','스샷만으로도 인증 저장돼요. 필요하면 금액을 직접 수정해 주세요.');
+        else applyOcr(classifyIncomeText(ocr.text));
+        file.value=''; change();
       };
       form.onsubmit=e=>{
         e.preventDefault();
-        if(pending||resizing) return;
+        if(pending||resizing||ocrBusy) return;
         const data=items(), f=form.elements;
         if(!f.date.validity.valid) return warning('오늘까지의 날짜를 선택해 주세요.');
         if(data.length===1&&!field('.ib-line input').value.trim()&&(photo||photo===undefined&&r?.hasPhoto)) data.pop();
@@ -587,17 +823,17 @@
       store.push({name,person:'sample-'+name,id:uid(),created:Date.parse(offset(n,day))+store.length,
         date:offset(n,day),status,lines,shared,rev:1,note,photo:photo?slip(lines):null});
     }
-    seed('다온',0,7,'입금',[0,0,137000,0,42200]);
-    seed('다온',0,19,'예상',[0,0,0,98600],'여행 글에서 예약이 들어왔어요.',false,false);
-    seed('다온',0,27,'확정',[368500,218000],'꾸준히 쓴 글이 차곡차곡 쌓였어요.',true);
-    seed('다온',-1,27,'확정',[226000,182000,62400,88600,23300]);
+    seed('다온',0,7,'입금',[137000,42200,0,0]);
+    seed('다온',0,19,'예상',[0,98600,0,0],'여행 글에서 예약이 들어왔어요.',false,false);
+    seed('다온',0,27,'확정',[368500,218000,0,0],'꾸준히 쓴 글이 차곡차곡 쌓였어요.',true);
+    seed('다온',-1,27,'확정',[226000,182000,62400,23300]);
     seed('다온',-2,29,'입금',[193810,126400,58400,13200]);
     seed('소담',0,22,'입금',[425800,267000,279600,130000],'이번 달은 여행 글이 잘됐어요!',true);
-    seed('소담',-1,12,'입금',[243000,211000]);
-    seed('여울',0,29,'확정',[350100,0,138000,0,55000],'첫 쇼핑 커넥트 수익 인증해요.',true);
-    seed('초록',0,18,'확정',[112500,113000]);
-    seed('모나',0,28,'예상',[0,149000,0,0,0,250000],'첫 원고료도 같이 기록해 봐요.');
-    seed('하루',0,20,'입금',[120000,64000]);
+    seed('소담',-1,12,'입금',[243000,211000,0,0]);
+    seed('여울',0,29,'확정',[350100,0,138000,55000],'첫 브랜드 커넥트 수익 인증해요.',true);
+    seed('초록',0,18,'확정',[112500,113000,0,0]);
+    seed('모나',0,28,'예상',[0,149000,0,250000],'첫 원고료도 같이 기록해 봐요.');
+    seed('하루',0,20,'입금',[120000,64000,0,0]);
     return async (name,p) => {
       const visible=r=>r.name===name||r.shared;
       const classTotalsOf=()=>{
@@ -630,5 +866,5 @@
       return {ok:true,income:1,records:store.filter(visible).map(({photo,...r})=>({...r,hasPhoto:!!photo,mine:r.name===name})),classTotals:classTotalsOf()};
     };
   }
-  window.IncomeBook=Object.freeze({mount,sample,coin});
+  window.IncomeBook=Object.freeze({mount,sample,coin,classify:classifyIncomeText});
 })();
