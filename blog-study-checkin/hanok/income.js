@@ -558,9 +558,9 @@
         const input=el.querySelector('input').value.replaceAll(',','').trim();
         return {source:el.querySelector('select').value,won:/^\d*$/.test(input)?Number(input):NaN};
       });
-      function ocrSay(title,detail='') {
+      function ocrSay(title,detail='',spin=false) {
         ocrBox.hidden=!title;
-        ocrBox.innerHTML=title?`<p class="ib-ocr-title${detail?'':' ib-ocr-busy'}">${title}</p>${detail?`<small>${detail}</small>`:''}`:'';
+        ocrBox.innerHTML=title?`<p class="ib-ocr-title${spin?' ib-ocr-busy':''}">${title}</p>${detail?`<small>${detail}</small>`:''}`:'';
       }
       function applyOcr(found) {
         const list=found.items;
@@ -623,12 +623,22 @@
         const chosen=file.files[0];
         const seq=++fileSeq;
         resizing=true; ocrBusy=true; change(); warning('');
-        ocrSay('스샷에서 금액을 읽고 있어요…');
+        ocrSay('스샷에서 금액을 읽고 있어요…','',true);
         // 1) OCR은 원본 화질로 병렬 실행 (서버 전송과 무관, 브라우저 안에서만)
         const ocrRun=readScreenshot(chosen,(status,progress)=>{
           if(seq!==fileSeq||!form.isConnected) return;
-          ocrSay(/recogniz/i.test(status)?`스샷에서 금액을 읽고 있어요… ${Math.round(progress*100)}%`:'스샷을 준비하고 있어요…');
+          ocrSay(/recogniz/i.test(status)?`스샷에서 금액을 읽고 있어요… ${Math.round(progress*100)}%`:'스샷을 준비하고 있어요…','',true);
         }).then(text=>({text}),()=>({failed:true}));
+        let ocrDone=false;
+        // 3) OCR 결과를 4종 칸에 자동 반영 (실패해도 저장은 그대로 가능)
+        const showOcr=ocr=>{
+          if(ocrDone||seq!==fileSeq||!form.isConnected) return;
+          ocrDone=true; ocrBusy=false;
+          if(ocr.failed) ocrSay('스샷 글자를 읽지 못했어요','스샷만으로도 인증 저장돼요. 필요하면 금액을 직접 수정해 주세요.');
+          else applyOcr(classifyIncomeText(ocr.text));
+          file.value=''; change();
+        };
+        ocrRun.then(showOcr);
         // 2) 서버로 보내는 사진은 기존처럼 300KB 이하 JPEG로 리사이즈
         try{
           const jpeg=await resize(chosen);
@@ -643,13 +653,12 @@
         }finally{
           if(seq===fileSeq){resizing=false; change();}
         }
-        // 3) OCR 결과를 4종 칸에 자동 반영 (실패·시간초과여도 저장은 그대로 가능)
-        const ocr=await Promise.race([ocrRun,new Promise(ok=>setTimeout(()=>ok({timeout:true}),45000))]);
-        if(seq!==fileSeq||!form.isConnected) return;
-        ocrBusy=false;
-        if(ocr.failed||ocr.timeout) ocrSay('스샷 글자를 읽지 못했어요','스샷만으로도 인증 저장돼요. 필요하면 금액을 직접 수정해 주세요.');
-        else applyOcr(classifyIncomeText(ocr.text));
-        file.value=''; change();
+        // 첫 사용·느린 인터넷에서는 오래 걸릴 수 있다: 45초 뒤엔 저장 잠금을 풀고, 결과는 늦게 오면 그때 칸에 채운다.
+        setTimeout(()=>{
+          if(ocrDone||seq!==fileSeq||!form.isConnected) return;
+          ocrBusy=false; change();
+          ocrSay('스샷에서 금액을 읽고 있어요…','인터넷이 느려 조금 더 걸려요. 결과가 나오면 칸에 채워 드릴게요.',true);
+        },45000);
       };
       form.onsubmit=e=>{
         e.preventDefault();
