@@ -599,41 +599,71 @@
     eventButton.innerHTML=icon(5)+'<span><b>세뱃돈 뽑기</b><small>'+t.label+'</small></span><strong>'+t.hint+' ›</strong>';
   }
   let redeeming=false;
+  // Never replay a successful or uncertain draw from a stale wallet.
+  const sentTickets=new Set();
+  const ticketKey=(who,id)=>JSON.stringify([who,id]);
   function openTickets(){
     const t=ticketStatus(),canDraw=t.state==='ready'&&t.n>0;
+    const id=meMember()?.seollal_tickets?.next,who=state.me?.nickname;
+    const stale=canDraw&&sentTickets.has(ticketKey(who,id));
     const msg=t.state==='before'?'1월 1일부터 시작해요.':t.state==='sync'?'새해 출석 기록을 확인하고 있어요.':
-      t.state==='login'?'로그인하고 오늘의 글을 체크하세요.':t.state==='pending'?'이번 달 발급 대상 '+t.n+'장 · 무료 사용 준비 중':'남은 뽑기권 '+t.n+'장';
+      t.state==='login'?'로그인하고 오늘의 글을 체크하세요.':t.state==='pending'?'이번 달 발급 대상 '+t.n+'장 · 무료 사용 준비 중':
+      stale?'뽑기권 사용 내역을 확인하고 있어요.':'남은 뽑기권 '+t.n+'장';
     show('세뱃돈 뽑기','<div class="aj-gift">'+icon(5)+'<h3>'+msg+'</h3><p>1월 1일부터 글을 한 편 이상 체크한 날마다<br>뽑기권 한 장을 받아요. 글 종류는 상관없어요.</p>'+
       '<small>기존 상점의 3코인 뽑기와 별개예요.</small></div>'+
       (canDraw?'<button type="button" id="ajRedeem" class="hk-button hk-wide hk-accent">뽑기권 1장 사용 · 0코인</button>':
        t.state==='login'||(['ready','pending'].includes(t.state)&&!t.today)?'<button type="button" id="ajPost" class="hk-button hk-wide hk-accent">'+(t.state==='login'?'로그인하기':'오늘 글 체크하기')+'</button>':''));
     const post=$el('#ajPost'),draw=$el('#ajRedeem');
     if(post)post.onclick=()=>{close();gotoCheck();};
-    if(draw){draw.disabled=redeeming||state.busy;draw.onclick=()=>redeem(draw);}
+    if(draw){
+      draw.disabled=redeeming||state.busy;
+      if(redeeming)draw.textContent='복주머니를 열고 있어요…';
+      else if(stale)draw.textContent='남은 뽑기권 다시 확인';
+      draw.onclick=async()=>{
+        if(!stale)return redeem(draw,who,id);
+        draw.disabled=true;
+        draw.textContent='사용 내역을 확인하고 있어요…';
+        await loadSummary();
+        if(state.me?.nickname===who&&modal.open&&modal.contains(draw)){
+          openTickets();
+          if(meMember()?.seollal_tickets?.next===id){
+            modal.querySelector('.aj-gift p').textContent='아직 사용 기록이 바뀌지 않았어요. 잠시 후 화면을 새로고침해 주세요.';
+          }
+        }
+      };
+    }
   }
   eventButton.onclick=openTickets;
-  async function redeem(draw){
+  async function redeem(draw,who,id){
     const t=ticketStatus(),member=meMember();
-    if(redeeming||state.busy||!member||t.state!=='ready'||t.n<=0)return;
-    const id=member.seollal_tickets.next;
+    if(redeeming||state.busy)return;
+    if(!member||t.state!=='ready'||t.n<=0)return openTickets();
+    const key=ticketKey(who,id);
+    if(state.me.nickname!==who||member.seollal_tickets.next!==id||sentTickets.has(key))return openTickets();
     if(!id){toast('뽑기권을 확인한 후 다시 시도해 주세요.');return;}
+    sentTickets.add(key);
     redeeming=true;state.busy=true;draw.disabled=true;draw.textContent='복주머니를 열고 있어요…';
-    const who=state.me.nickname;
+    const waiting=setTimeout(()=>{
+      if(modal.open&&modal.contains(draw))draw.textContent='결과 대기 중 · 창을 닫아도 돼요';
+    },10000);
     let r;
     try{
-      r=await api('play_ticket_gacha',{nickname:who,pin:state.pin,ticket_id:id});
+      r=await api('play_ticket_gacha',{nickname:who,pin:state.pin,ticket_id:id,compact:true});
+      if(r?.ok===false)sentTickets.delete(key);
     }catch{}
-    try{
-      await loadSummary(false);
-      if(state.me?.nickname!==who)return;
-      renderAll();
-      const ok=r?.ok===true&&r.cost===0&&r.ticket_id===id;
-      const title=ok?(r.label||'선물을 확인해 보세요!'):'사용 기록을 확인해 주세요';
-      const contents='<div class="aj-gift">'+icon(ok?3:5)+'<h3>'+esc(title)+'</h3><p>'+
-        (ok?'뽑기권 1장 사용 · 0코인 차감':'처리 결과를 확인하지 못했어요. 새로고침 후 남은 뽑기권을 확인하세요.')+'</p></div>';
-      if(modal.open&&modal.contains(draw))show('세뱃돈 뽑기',contents);
-      else toast(title);
-    }finally{redeeming=false;state.busy=false;}
+    finally{clearTimeout(waiting);redeeming=false;state.busy=false;}
+    if(state.me?.nickname!==who){
+      if(modal.open&&modal.querySelector('#ajRedeem'))openTickets();
+      return;
+    }
+    // The result comes directly from the draw. A slow summary must not delay it.
+    const ok=r?.ok===true&&r.cost===0&&r.ticket_id===id;
+    const title=ok?(r.label||'선물을 확인해 보세요!'):'사용 기록을 확인해 주세요';
+    const contents='<div class="aj-gift">'+icon(ok?3:5)+'<h3>'+esc(title)+'</h3><p>'+
+      (ok?'뽑기권 1장 사용 · 0코인 차감':'처리 결과를 확인하지 못했어요. 잠시 후 세뱃돈 뽑기에서 남은 뽑기권을 확인하세요.')+'</p></div>';
+    if(modal.open&&modal.querySelector('#ajRedeem'))show('세뱃돈 뽑기',contents);
+    else toast(title);
+    void loadSummary();
   }
 
   const taskIcon='<svg class="hk-task-icon" viewBox="0 0 42 42" aria-hidden="true"><g transform="rotate(-9 20 20)" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="27" height="33" rx="4" fill="#448073" stroke="#295747" stroke-width=".9"/><rect x="9" y="7" width="21.5" height="28.5" rx="2" fill="#ffebc6" stroke="#d69e54"/><path d="M12 14h16M12 20h14M12 26h14M12 31h10" stroke="#cfb18d" stroke-width="1.4"/><path d="M13 13l2 2 3-4m-5 8 2 2 3-4" stroke="#cb422b" stroke-width="2" fill="none"/><rect x="14" y="3" width="11" height="5" rx="2" fill="#ffb937" stroke="#b8702c"/></g><g transform="rotate(32 30 24)"><path d="M27 8h6v22l-3 6-3-6Z" fill="#f6ae36" stroke="#af6129"/><path fill="#fbe1ae" d="M27 30h6l-3 6Z"/><path d="M28.5 33h3L30 36Z" fill="#342219"/><rect x="27" y="7" width="6" height="6" fill="#dc5435" rx="1"/><path d="M28 14h4" stroke="#fff3d5" stroke-width="2"/></g></svg>';

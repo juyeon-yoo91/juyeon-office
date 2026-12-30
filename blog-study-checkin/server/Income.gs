@@ -25,7 +25,7 @@ function incomeRequest_(e, existingPost) {
     .setMimeType(ContentService.MimeType.JSON);
   const error = code => reply({ ok:false, code });
   try {
-    if (!['income_list','income_photo','income_save','income_delete'].includes(p.action) ||
+    if (!['income_list','income_photo','income_save','income_delete','income_goal'].includes(p.action) ||
         e.postData.contents.length > 315000) return error('input');
     if (typeof p.nickname !== 'string' || !p.nickname.trim() || p.nickname.length > 64 ||
         typeof p.pin !== 'string' || !/^\d{4}$/.test(p.pin)) return error('auth');
@@ -67,9 +67,19 @@ function incomeRequest_(e, existingPost) {
         members.getRange(index+2,2).setValue(subject);
         names.set(subject,verified.nickname);
       }
+      if (p.action==='income_goal') return reply(incomeGoals_(db,subject,p));
       const sheet = db.getSheetByName('Income');
       if (!sheet || sheet.getRange(1,1).getValue()!=='record') return error('setup');
-      return reply(incomeLedger_(sheet,subject,names,p));
+      const result=incomeLedger_(sheet,subject,names,p);
+      // A missing or damaged optional goals tab must not hide the journal.
+      if (p.action==='income_list' && result.ok) {
+        try {
+          const personal=incomeGoals_(db,subject);
+          if (personal.ok) result.goals=personal.goals;
+          else result.goalsUnavailable=true;
+        } catch (_) { result.goalsUnavailable=true; }
+      }
+      return reply(result);
     } finally {
       try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
     }
@@ -179,4 +189,44 @@ function incomeValid_(p) {
     if (bytes.length<100 || (bytes[bytes.length-2]&255)!==255 || (bytes[bytes.length-1]&255)!==217) return false;
   }
   return true;
+}
+
+// Called under the existing script lock. No goal is included in class totals or public records.
+function incomeGoals_(db,subject,change) {
+  const header=['person','month','won','revision'];
+  const validMonth=ym=>typeof ym==='string' && /^20\d\d-(0[1-9]|1[0-2])$/.test(ym);
+  const validWon=n=>Number.isSafeInteger(n) && n>=0 && n<=99999999999;
+  const invalid={ok:false,code:'setup'};
+  if(change && (!validMonth(change.month) || !validWon(change.won) ||
+      !Number.isSafeInteger(change.rev) || change.rev<0)) return {ok:false,code:'input'};
+  const goals={};
+  const result={ok:true,income:1,goals};
+  let sheet=db.getSheetByName('IncomeGoals');
+  if(!sheet) {
+    if(!change) return result;
+    if(change.rev!==0) return {ok:false,code:'conflict'};
+    sheet=db.insertSheet('IncomeGoals');
+    sheet.appendRow(header);
+  }
+  if(!sheet.getLastRow() || sheet.getRange(1,1,1,4).getValues()[0].join('|')!==header.join('|')) return invalid;
+  const count=sheet.getLastRow()-1;
+  const rows=count?sheet.getRange(2,1,count,4).getValues():[];
+  let target=0;
+  for(const [i,[who,key,won,rev]] of rows.entries()) {
+    if(who!==subject) continue;
+    const ym=String(key).slice(1);
+    if(!validMonth(ym) || key!=='m'+ym || goals[ym] || !validWon(won) ||
+        !Number.isSafeInteger(rev) || rev<1) return invalid;
+    goals[ym]={won,rev};
+    if(change && ym===change.month) target=i+2;
+  }
+  if(!change) return result;
+  const {month,won,rev}=change;
+  if((goals[month]?.rev||0)!==rev) return {ok:false,code:'conflict'};
+  // Prefix the key to prevent Sheets from interpreting a year-month as a date.
+  // A cleared goal retains its revision so that a stale device cannot restore it.
+  if(target) sheet.getRange(target,3,1,2).setValues([[won,rev+1]]);
+  else sheet.appendRow([subject,'m'+month,won,rev+1]);
+  goals[month]={won,rev:rev+1};
+  return result;
 }

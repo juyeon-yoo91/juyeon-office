@@ -1321,9 +1321,9 @@
   }
 </style>
 <link rel="stylesheet" href="hanok/season.css?v=8">
-<script src="hanok/season.js?v=8" defer></script>
-<link rel="stylesheet" href="hanok/income.css?v=4">
-<script src="hanok/income.js?v=8" defer></script>
+<script src="hanok/season.js?v=9" defer></script>
+<link rel="stylesheet" href="hanok/income.css?v=5">
+<script src="hanok/income.js?v=9" defer></script>
 <script src="hanok/income-app.js?v=1" defer></script>
 </head>
 <body>
@@ -2853,7 +2853,7 @@ function api(action, params = {}, opts = {}) {
   const payload = Object.assign({action}, params);
   const post = () => new Promise((resolve, reject) => {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const timer = setTimeout(() => ctrl.abort(), action === 'play_ticket_gacha' ? 60000 : 15000);
     fetch(SCRIPT_URL, {
       method: 'POST',
       body: JSON.stringify(payload),

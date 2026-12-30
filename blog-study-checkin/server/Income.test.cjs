@@ -24,11 +24,16 @@ class Sheet {
 function server() {
   const members=new Sheet([['nickname','key'],['다온',''],['여울',''],['소담','']]);
   const ledger=new Sheet([['record']]);
+  const sheets = new Map([['Members',members],['Income',ledger]]);
+  const db={
+    getSheetByName:n=>sheets.get(n)||null,
+    insertSheet:n=>{assert(!sheets.has(n));const sheet=new Sheet([]);sheets.set(n,sheet);return sheet;}
+  };
   let held=false;
   const env=vm.createContext({
     PropertiesService:{getScriptProperties:()=>({getProperty:()=> 'TEST'})},
     SpreadsheetApp:{
-      openById:id=>{assert.equal(id,'TEST');return {getSheetByName:n=>n==='Members'?members:ledger};},
+      openById:id=>{assert.equal(id,'TEST');return db;},
       flush:()=>{}
     },
     LockService:{getScriptLock:()=>({tryLock:()=>{assert(!held);held=true;return true;},releaseLock:()=>{held=false;}})},
@@ -45,9 +50,40 @@ function server() {
     return {getContent:()=>JSON.stringify({ok:p.pin==='0000',nickname:p.nickname})};
   }
   const post=payload=>dispatch({postData:{contents:JSON.stringify(payload)}});
-  return {ledger,members,post};
+  return {ledger,members,post,db};
 }
 if(require.main===module){
+  {
+    const s=server();
+    const read=(nickname='다온')=>s.post({nickname,pin:'0000',action:'income_list'});
+    const goal=(p={},nickname='다온')=>s.post({nickname,pin:'0000',action:'income_goal',
+      month:'2026-12',won:1000000,rev:0,...p});
+    assert.deepEqual(read().goals,{});
+    assert.equal(s.db.getSheetByName('IncomeGoals'),null);
+    assert.equal(goal({pin:'0001'}).code,'auth');
+    assert.equal(goal({},'미승인').code,'member');
+    for(const bad of [{month:'2026-00'},{month:'2026-1'},{month:'=A1'},{month:'2026-13'},
+      {won:-1},{won:1.1},{won:'1'},{won:1e11},{rev:-1},{rev:null}]) {
+      assert.equal(goal(bad).code,'input');
+    }
+    assert.equal(s.db.getSheetByName('IncomeGoals'),null);
+    const first=goal({person:'ignored'});
+    assert.deepEqual(first.goals,{'2026-12':{won:1000000,rev:1}});
+    assert.equal(goal({won:1}).code,'conflict');
+    assert.equal(goal({month:'2027-01',won:500000}).goals['2026-12'].won,1000000);
+    assert.deepEqual(read('여울').goals,{});
+    assert.deepEqual(read().classTotals,{});
+    assert.equal(goal({won:13},'여울').ok,true);
+    assert.equal(goal({won:0,rev:1}).goals['2026-12'].rev,2);
+    assert.equal(goal({rev:1}).code,'conflict');
+    assert.equal(read().goals['2026-12'].won,0);
+    assert.equal(read('여울').goals['2026-12'].won,13);
+    assert.equal(read().goals['2027-01'].won,500000);
+    s.db.getSheetByName('IncomeGoals').rows[0][0]='wrong';
+    assert.equal(goal().code,'setup');
+    assert.equal(read().goalsUnavailable,true);
+    assert.deepEqual(read().records,[]);
+  }
   const {ledger,members,post}=server();
   const send=(p,nickname='다온')=>post({nickname,pin:'0000',...p});
   const list={action:'income_list'};
