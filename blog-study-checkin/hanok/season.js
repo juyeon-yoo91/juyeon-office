@@ -498,7 +498,7 @@
     if(e.type==='first_post')return label||'오늘 첫 글을 썼어요!';
     if(e.type==='pouch')return label||'복주머니 완성!';
     if(e.type==='achievement')return '업적 달성'+(label?' · '+label:'');
-    if(e.type==='ticket_win')return e.prize_code==='miss'?'세뱃돈 뽑기'+(label?' · '+label:' · 꽝'):'세뱃돈 뽑기 당첨'+(label?' · '+label:'');
+    if(e.type==='ticket_win')return e.prize_code==='miss'?'세뱃돈 뽑기'+(label?' · '+label:' · 꽝'):'세뱃돈 뽑기 · '+(label||'당첨');
     return '';
   }
   function activityItems(s,act){
@@ -578,7 +578,7 @@
   function receivedSummary(s){
     failed=!s;
     if(s){updated=Date.now();noteSummary(s);}
-    story(); newsList();
+    story(); newsList(); drawInvitation();
   }
   // The server is authoritative for ticket redemption. Never fall back to the paid endpoint.
   const cutover='2027-01-01';
@@ -602,6 +602,13 @@
     eventButton.querySelector('b').textContent=badge+' ›';
     eventButton.title='세뱃돈 뽑기 · '+t.label+' · '+t.hint;
     eventButton.setAttribute('aria-label', eventButton.querySelector('.hk-bag').getAttribute('aria-label')+' · '+eventButton.title);
+    drawBoostBadge();
+  }
+  function drawBoostBadge(){
+    const el=$el('#hkBoostBadge'); if(!el) return;
+    const n=Number(meMember()?.booster_active)||0;
+    el.hidden=!(state.me&&n>0);
+    el.textContent='⚡ 2배 부스터 ON'+(n>1?' ×'+n:'');
   }
   // Invite only after a successful check-in and a newly issued ticket in the server wallet.
   function beforeCheckin(date){
@@ -632,8 +639,11 @@
     const msg=t.state==='before'?'1월 1일부터 시작해요.':t.state==='sync'?'새해 출석 기록을 확인하고 있어요.':
       t.state==='login'?'로그인하고 오늘의 글을 체크하세요.':t.state==='pending'?'이번 달 발급 대상 '+t.n+'장 · 무료 사용 준비 중':
       stale?'뽑기권 사용 내역을 확인하고 있어요.':'남은 뽑기권 '+t.n+'장';
+    const boostN=Number(meMember()?.booster_active)||0;
     show('세뱃돈 뽑기','<div class="aj-gift">'+icon(5)+'<h3>'+msg+'</h3><p>1월 1일부터 글을 한 편 이상 체크한 날마다<br>뽑기권 한 장을 받아요. 글 종류는 상관없어요.</p>'+
-      '<small>기존 상점의 3코인 뽑기와 별개예요.</small></div>'+
+      '<small>기존 상점의 3코인 뽑기와 별개예요 · 새해 덕담 뽑기 확률은 아래와 같아요.</small></div>'+
+      (boostN>0?'<div class="d41-boost-line">⚡ 2배 부스터 ON'+(boostN>1?' ×'+boostN:'')+' · 다음 글 1편 2배 적립 대기 중</div>':'')+
+      '<div class="d41-odds"><span class="d41-odd gold">✨ 한정판 5%</span><span class="d41-odd team">🎉 조 전원 +2 5%</span><span class="d41-odd boost">⚡ 2배 부스터 5%</span><span class="d41-odd">🛡️ 방어권 3%</span><span class="d41-odd">🪙 +5·+10 12%</span><span class="d41-odd">🥠 덕담 70%</span></div>'+
       (canDraw?'<button type="button" id="ajRedeem" class="hk-button hk-wide hk-accent">뽑기권 1장 사용 · 0코인</button>':
        t.state==='login'||(['ready','pending'].includes(t.state)&&!t.today)?'<button type="button" id="ajPost" class="hk-button hk-wide hk-accent">'+(t.state==='login'?'로그인하기':'오늘 글 체크하기')+'</button>':''));
     const post=$el('#ajPost'),draw=$el('#ajRedeem');
@@ -655,6 +665,80 @@
         }
       };
     }
+  }
+  // v41 — 세뱃돈 뽑기 결과 카드 (한정판 황금 · 조 전원 쏘기 팀 배너 · 2배 부스터 ON · 덕담 쪽지)
+  function drawResult(r){
+    const reward=Number(r.reward)||0;
+    const cat=r.category||'';
+    const foot='<p class="d41-foot">뽑기권 1장 사용 · 0코인 차감'+(reward>0?' · <b>🪙 +'+reward+'코인</b>':'')+'</p>';
+    if(cat==='limited'||r.item){
+      const it=r.item||{code:r.item_code,name:r.item_name,slot:r.item_slot,duplicate:r.item_duplicate,refund:r.item_refund};
+      const dup=!!it.duplicate;
+      const nm=it.name||r.item_name||'한정판';
+      return '<div class="d41-card d41-gold">'+
+        '<div class="d41-kicker">'+(dup?'✨ 한정판 중복 환급!':'✨ 한정판 획득!')+'</div>'+
+        '<div class="d41-medal d41-item'+(dup?' d41-dim':'')+'">'+avItemSvg(it.code)+'</div>'+
+        '<div class="d41-tagrow"><span class="d41-pill gold">✨ 뽑기 전용 한정판</span><span class="d41-pill">'+esc(nm)+'</span></div>'+
+        '<h3 class="d41-title">'+esc(dup?nm+' 이미 보유 중':nm+' GET!')+'</h3>'+
+        (dup?'<div class="d41-refund">🪙 +'+(Number(r.item_refund)||15)+'코인 환급!</div>':'')+
+        '<p class="d41-desc">'+esc(r.message||'')+'</p>'+
+        (dup?'':'<button type="button" class="hk-button hk-accent hk-wide" data-hk="closet">👗 옷장에서 보기</button>')+
+        foot+'</div>';
+    }
+    if(cat==='team_treat'){
+      const t=r.team||{};
+      if(t.fallback){
+        return '<div class="d41-card d41-team">'+
+          '<div class="d41-kicker">🎉 세뱃돈 쏘기권</div>'+
+          '<div class="d41-medal">🎉</div>'+
+          '<h3 class="d41-title">아직 조 배정 전!</h3>'+
+          '<div class="d41-refund">🪙 내 몫 +'+(Number(t.gift_each)||6)+'코인</div>'+
+          '<p class="d41-desc">'+esc(r.message||'')+'</p>'+foot+'</div>';
+      }
+      const mates=(t.members||[]).map(n=>{
+        const mm=(state.summary?.members||[]).find(x=>x.nickname===n);
+        return '<span class="d41-mate">'+(mm?avFaceHtml(mm):'')+'<b>'+esc(n)+'</b><small>+'+esc(String(Number(t.gift_each)||2))+'</small></span>';
+      }).join('');
+      return '<div class="d41-card d41-team">'+
+        '<div class="d41-kicker">🎉 우리 조 전원 세뱃돈!</div>'+
+        '<div class="d41-medal">🎉</div>'+
+        '<div class="d41-banner">'+esc(r.label||'')+'</div>'+
+        '<h3 class="d41-title">'+(Number(t.member_count)||6)+'명 모두 +'+(Number(t.gift_each)||2)+'코인!</h3>'+
+        '<div class="d41-mates">'+mates+'</div>'+
+        '<p class="d41-desc">'+esc(r.message||'')+'</p>'+foot+'</div>';
+    }
+    if(cat==='booster'){
+      return '<div class="d41-card d41-boost">'+
+        '<div class="d41-kicker">⚡ 코인 2배 부스터</div>'+
+        '<div class="d41-medal d41-pulse">⚡</div>'+
+        '<div class="d41-boost-on">⚡ 2배 부스터 ON</div>'+
+        '<h3 class="d41-title">다음 글 1편이 2배!</h3>'+
+        '<p class="d41-desc">'+esc(r.message||'')+'</p>'+foot+'</div>';
+    }
+    if(cat==='shield'){
+      return '<div class="d41-card d41-shield">'+
+        '<div class="d41-kicker">🛡️ 방어권 당첨!</div>'+
+        '<div class="d41-medal">🛡️</div>'+
+        '<h3 class="d41-title">방어권 1장</h3>'+
+        '<p class="d41-desc">'+esc(r.message||'')+'</p>'+foot+'</div>';
+    }
+    if(cat==='coin'){
+      return '<div class="d41-card d41-coin">'+
+        '<div class="d41-kicker">🪙 중박!</div>'+
+        '<div class="d41-medal">🪙</div>'+
+        '<h3 class="d41-title">+'+reward+'코인!</h3>'+
+        '<p class="d41-desc">'+esc(r.message||'')+'</p>'+foot+'</div>';
+    }
+    if(cat==='fortune'){
+      const f=r.fortune||{text:r.message||'',coin:reward};
+      return '<div class="d41-card d41-note">'+
+        '<div class="d41-kicker">🥠 덕담 쪽지</div>'+
+        '<div class="d41-paper"><span class="d41-quote" aria-hidden="true">🥠</span>'+
+        '<p class="d41-fortune">'+esc(String(f.text||'').replace(/^🥠\s*/,''))+'</p>'+
+        '<div class="d41-coinchip">🪙 +'+(Number(f.coin)||reward)+'코인</div></div>'+
+        '<p class="d41-desc">새해 덕담 한 장이 뽑기권에서 나왔어요.</p>'+foot+'</div>';
+    }
+    return '<div class="aj-gift">'+icon(3)+'<h3>'+esc(r.label||'선물을 확인해 보세요!')+'</h3><p>뽑기권 1장 사용 · 0코인 차감</p></div>';
   }
   async function redeem(draw,who,id){
     const t=ticketStatus(),member=meMember();
@@ -681,8 +765,8 @@
     // The result comes directly from the draw. A slow summary must not delay it.
     const ok=r?.ok===true&&r.cost===0&&r.ticket_id===id;
     const title=ok?(r.label||'선물을 확인해 보세요!'):'사용 기록을 확인해 주세요';
-    const contents='<div class="aj-gift">'+icon(ok?3:5)+'<h3>'+esc(title)+'</h3><p>'+
-      (ok?'뽑기권 1장 사용 · 0코인 차감':'처리 결과를 확인하지 못했어요. 잠시 후 세뱃돈 뽑기에서 남은 뽑기권을 확인하세요.')+'</p></div>';
+    const contents=ok?drawResult(r):'<div class="aj-gift">'+icon(5)+'<h3>사용 기록을 확인해 주세요</h3><p>'+
+      '처리 결과를 확인하지 못했어요. 잠시 후 세뱃돈 뽑기에서 남은 뽑기권을 확인하세요.'+'</p></div>';
     if(modal.open&&modal.querySelector('#ajRedeem'))show('세뱃돈 뽑기',contents);
     else toast(title);
     void loadSummary();
@@ -778,7 +862,8 @@
     button('info','오늘의 복주머니 <span aria-hidden="true">ⓘ</span>','hk-info','aria-label="오늘의 복주머니 상세" aria-expanded="false" aria-controls="hkExtra"')+
     '<span class="hk-countdown" role="timer" aria-live="off" aria-label="'+deadlineLabel+'까지 남은 시간" title="'+deadlineLabel+'">'+
     '<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4M12 2v3M19 7l1.5-1.5M12 9v4.5l3 1.5"/></svg>'+
-    '<span id="hkTimeLeft"></span></span></div>'+
+    '<span id="hkTimeLeft"></span></span>'+
+    '<span class="hk-boost" id="hkBoostBadge" hidden>⚡ 2배 부스터 ON</span></div>'+
     '<div id="hkStamps"></div><p id="hkNudge"></p></div>'+
     '<button type="button" id="ajEvent" aria-haspopup="dialog"><span class="hk-bag" data-step="0" role="img" aria-label="빈 복주머니">'+
       icon(1)+icon(1)+'</span><b></b></button></div>');

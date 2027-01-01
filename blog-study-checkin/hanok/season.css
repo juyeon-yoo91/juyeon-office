@@ -554,3 +554,41 @@ body.hk[data-hk-page="home"].hk-finale{
 .aj-preview .aj-paper .aj-art{filter:none;opacity:1}
 .aj-preview .aj-paper{background-color:#fffdf5}
 .aj-preview .aj-paper:before{background:repeating-linear-gradient(0deg,#fff6 0 4px,transparent 4px 8px),repeating-linear-gradient(90deg,#fff6 0 4px,transparent 4px 8px),var(--tape)}
+
+/* ── v41 (2027-01-02) 세뱃돈 뽑기 도파민 개편 — 결과 카드·확률 칩·2배 부스터 배지 ── */
+.hk .hk-boost{display:inline-flex;align-items:center;gap:3px;padding:4px 8px;border-radius:99px;background:linear-gradient(90deg,#fff3b8,#ffd75e);color:#6b4405;font-size:11px;font-weight:800;letter-spacing:-.02em;border:1px solid #e0b23c;white-space:nowrap;line-height:1.2}
+.hk-dialog .d41-card{text-align:center;padding:6px 0 12px}
+.hk-dialog .d41-kicker{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.02em;color:#8a5a10;background:#fdf0c9;border:1px solid #ecd49b;border-radius:99px;padding:4px 11px;margin-top:6px}
+.hk-dialog .d41-medal{width:92px;height:92px;margin:11px auto 6px;border-radius:50%;display:grid;place-items:center;font-size:46px;line-height:1;background:radial-gradient(circle at 32% 26%, #fff7d6, #ffe08a 58%, #f1b93a);border:2px solid #e0b23c;box-shadow:0 6px 16px rgba(177,120,20,.25)}
+.hk-dialog .d41-medal.d41-item{background:radial-gradient(circle at 32% 26%, #fffbe8, #ffe9a4 62%, #f2c14e);padding:8px}
+.hk-dialog .d41-medal.d41-item svg{width:100%;height:100%;display:block}
+.hk-dialog .d41-medal.d41-dim{filter:grayscale(.35) opacity(.8)}
+.hk-dialog .d41-pulse{animation:d41pulse 1.1s ease-in-out infinite alternate}
+@keyframes d41pulse{from{box-shadow:0 0 0 0 rgba(247,183,60,.55),0 6px 16px rgba(177,120,20,.25)}to{box-shadow:0 0 0 10px rgba(247,183,60,0),0 6px 16px rgba(177,120,20,.25)}}
+.hk-dialog .d41-title{margin:6px 0 4px;font-size:20px;font-weight:800;letter-spacing:-.045em;color:var(--navy,#23324d);line-height:1.25}
+.hk-dialog .d41-desc{margin:5px 0 9px;font-size:13px;line-height:1.6;color:#705f50}
+.hk-dialog .d41-tagrow{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:2px}
+.hk-dialog .d41-pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:#f6edde;color:#6d5a47;border:1px solid #e4d4bd}
+.hk-dialog .d41-pill.gold{background:linear-gradient(90deg,#fff0b8,#ffd75e);color:#5a3c05;border-color:#c99a2a}
+.hk-dialog .d41-refund{display:inline-block;margin:2px 0 6px;padding:7px 14px;border-radius:99px;background:#e7f2e9;color:#1f5d3c;font-size:16px;font-weight:800;border:1px solid #b9d6bf}
+.hk-dialog .d41-banner{margin:6px auto 4px;padding:9px 10px;border-radius:12px;background:linear-gradient(90deg,#ffe1e4,#fff3cf 55%,#dff1e4);border:1px solid #f0c98c;color:#9a3524;font-size:13.5px;font-weight:800;letter-spacing:-.03em;line-height:1.4;word-break:keep-all}
+.hk-dialog .d41-boost-on{display:inline-flex;align-items:center;gap:4px;padding:6px 13px;border-radius:99px;background:linear-gradient(90deg,#fff3b8,#ffd75e);color:#6b4405;font-size:14px;font-weight:800;border:1px solid #e0b23c;margin:2px 0 4px}
+.hk-dialog .d41-boost-line{margin:2px 0 9px;padding:8px 10px;border-radius:12px;background:#fff6d6;border:1px solid #ecd49b;color:#7c4e05;font-size:12.5px;font-weight:800;text-align:center;word-break:keep-all}
+.hk-dialog .d41-mates{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px 0 4px}
+.hk-dialog .d41-mate{display:inline-flex;align-items:center;gap:3px;padding:3px 8px 3px 4px;border-radius:99px;background:#fff7e3;border:1px solid #ecd9b1;font-size:11.5px;color:#5b4632;font-weight:700}
+.hk-dialog .d41-mate .avface{width:22px;height:22px;flex:none}
+.hk-dialog .d41-mate small{color:#b04a2a;font-weight:800}
+.hk-dialog .d41-paper{position:relative;margin:10px 2px 6px;padding:16px 20px 13px;border-radius:16px;background:linear-gradient(180deg,#fff7df,#fff1c4);border:1px solid #e6cc8e;box-shadow:0 4px 12px rgba(150,105,30,.14)}
+.hk-dialog .d41-paper:before,.hk-dialog .d41-paper:after{content:"";position:absolute;top:8px;bottom:8px;width:5px;border-radius:3px;background:repeating-linear-gradient(180deg,#d96a5a 0 5px,#f5d27a 5px 10px)}
+.hk-dialog .d41-paper:before{left:7px}.hk-dialog .d41-paper:after{right:7px}
+.hk-dialog .d41-quote{display:block;font-size:24px;line-height:1}
+.hk-dialog .d41-fortune{margin:6px 2px 9px;font-size:15px;font-weight:800;line-height:1.55;letter-spacing:-.03em;color:#5a3d17;word-break:keep-all}
+.hk-dialog .d41-coinchip{display:inline-block;padding:5px 12px;border-radius:99px;background:#fff;border:1px solid #e0b23c;color:#7c4e05;font-size:13px;font-weight:800}
+.hk-dialog .d41-odds{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 5px;margin:2px 0 10px}
+.hk-dialog .d41-odd{display:inline-block;padding:3px 8px;border-radius:99px;background:#f6edde;border:1px solid #e4d4bd;color:#6d5a47;font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.hk-dialog .d41-odd.gold{background:linear-gradient(90deg,#fff0b8,#ffd75e);color:#5a3c05;border-color:#c99a2a}
+.hk-dialog .d41-odd.team{background:#ffe1e4;color:#9a3524;border-color:#f0b9be}
+.hk-dialog .d41-odd.boost{background:#fff3c2;color:#7c4e05;border-color:#e6c96e}
+.hk-dialog .d41-foot{margin:8px 0 0;font-size:11.5px;font-weight:700;color:#8a7565}
+.hk-dialog .d41-card .hk-wide{margin-top:6px}
+@media (max-width:365px){.hk-dialog .d41-title{font-size:18px}.hk-dialog .d41-medal{width:80px;height:80px;font-size:40px}}
