@@ -119,6 +119,7 @@
       const atHome = tab === 'home';
       const entering = atHome && page !== 'home';
       page = atHome ? 'home' : '';
+      taskHost.classList.remove('cy-enabled','cy-old-open');
       root.hidden = true; clearTimeout(timer);
       // The home card always shows the round in progress, not a round picked on the board.
       if (entering && cycle !== activeDay() && !busy) {
@@ -504,13 +505,24 @@
         <p>어느 조든 이번 회차에 서로 다른 반원 5명에게 댓글을 쓰면 참여율이 100%예요. 같은 사람에게는 한 번만 집계해요.</p>
         <p>월 누적은 시작한 회차들의 평균이에요. 이 화면을 열어 두면 1분마다 갱신돼요.</p></section>`;
   }
+  // Lightweight cream skeleton while the January cycle data is on its way.
+  function loading(){
+    const what = isBoard() ? '피드백' : '과제';
+    return `<section class="cy-paper cy-loading" role="status" aria-live="polite">
+      <div class="cy-skel" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="cy-loadmsg">${what} 불러오는 중…</p></section>`;
+  }
   function paint(){
     if (!page || page === 'home') return;
-    const body = !data ? (failure?'':'<div class="cy-paper cy-empty" role="status">회차를 불러오고 있어요…</div>') :
-      rankMode ? ranks() : isBoard() ? (scope==='chat' ? chat() : posts()) : tasks();
+    const body = data
+      ? (rankMode ? ranks() : isBoard() ? (scope==='chat' ? chat() : posts()) : tasks())
+      : failure ? '' : loading();
     root.innerHTML = head()+body+(page==='tasks' && data && !rankMode ? oldToggle() : '');
-    taskHost.classList.toggle('cy-enabled',!!data && page==='tasks');
-    taskHost.classList.toggle('cy-old-open',taskHost.classList.contains('cy-enabled') && oldOpen);
+    // The January screen owns the tasks tab from the first frame, so the legacy December card
+    // never flashes while cycle_view is still pending. It comes back only via the 지난 과제 toggle.
+    const onTasks = page === 'tasks';
+    taskHost.classList.toggle('cy-enabled', onTasks);
+    taskHost.classList.toggle('cy-old-open', onTasks && !!data && oldOpen);
   }
   // The old weekly quest card stays folded under the January cycle view; it is one tap away.
   function oldToggle(){

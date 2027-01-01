@@ -105,6 +105,16 @@
 :is(#cycles,#cyHomeCard) .cy-task .cy-copy{flex:1;font-weight:700}
 :is(#cycles,#cyHomeCard) .cy-task .cy-copy span{color:var(--brown);font-weight:500}
 :is(#cycles,#cyHomeCard) .cy-empty{text-align:center;padding:21px 4px;color:var(--brown);font-size:14px}
+/* Tasks/feedback loading card — cream skeleton, no legacy December card underneath. */
+:is(#cycles,#cyHomeCard) .cy-loading{padding:16px 16px 13px}
+:is(#cycles,#cyHomeCard) .cy-skel{display:flex;flex-direction:column;gap:8px}
+:is(#cycles,#cyHomeCard) .cy-skel i{display:block;height:12px;border-radius:7px;background:linear-gradient(90deg,#f1e6d5 20%,#faf3e6 50%,#f1e6d5 80%);background-size:200% 100%;animation:cyShimmer 1.15s ease-in-out infinite}
+:is(#cycles,#cyHomeCard) .cy-skel i:nth-child(1){width:42%}
+:is(#cycles,#cyHomeCard) .cy-skel i:nth-child(2){width:92%}
+:is(#cycles,#cyHomeCard) .cy-skel i:nth-child(3){width:66%}
+:is(#cycles,#cyHomeCard) .cy-loading .cy-loadmsg{margin:10px 0 0;text-align:center;color:var(--brown);font-size:13px;line-height:1.4}
+@keyframes cyShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){:is(#cycles,#cyHomeCard) .cy-skel i{animation:none}}
 :is(#cycles,#cyHomeCard) .cy-form{margin-top:9px}
 :is(#cycles,#cyHomeCard) .cy-form label,:is(#cycles,#cyHomeCard) .cy-form .cy-row{display:block;font-size:14px;font-weight:750;margin:12px 0 5px}
 :is(#cycles,#cyHomeCard) .cy-form small{font-size:13px;display:block;color:var(--brown);font-weight:500}
