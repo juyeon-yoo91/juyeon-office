@@ -1887,14 +1887,14 @@
   </div>
 </div>
 
-<!-- 💌 2일마다 새벽 2시 이후 아침 피드백 데이 팝업 -->
+<!-- 💌 2일마다 새벽 4시 이후 아침 피드백 데이 팝업 -->
 <div class="ver-modal" id="fbModal" hidden>
   <div class="ver-backdrop" data-fb-close></div>
   <div class="ver-card" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
     <button type="button" class="ver-x" data-fb-close aria-label="닫기">×</button>
     <div class="ver-top" id="fbModalBadge">💌 오늘의 피드백 데이 · 이틀 + 1명당 20개</div>
     <h2 id="fbModalTitle">오늘 피드백 대상자가 열렸어요!</h2>
-    <p class="ver-sub" id="fbModalPeriod">새벽 2시 기준 새 피드백 라운드가 시작됐어요.</p>
+    <p class="ver-sub" id="fbModalPeriod">새벽 4시 기준 새 피드백 라운드가 시작됐어요.</p>
     <div class="fb-pop-targets" id="fbModalTargets"></div>
     <ul class="ver-list">
       <li><span class="vi">🔗</span><span><b>대상자분들</b>은 오늘 피드백 받을 블로그 글 <b>링크를 업데이트</b>해 주세요!</span></li>
@@ -2674,9 +2674,9 @@ const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate(
 function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
 function addDays(s, n){ const d = parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); }
 function dowOf(s){ return parseYmd(s).getDay(); }
-/* 스터디의 '오늘'은 기기 시간대와 상관없이 한국 시간(KST) 새벽 2시에 바뀝니다.
-   00:00~01:59 에는 전날 날짜가 오늘로 유지되고, 02:00 정각부터 다음 날이 됩니다. */
-const STUDY_ROLLOVER_HOUR = 2;
+/* 스터디의 '오늘'은 기기 시간대와 상관없이 한국 시간(KST) 새벽 4시에 바뀝니다.
+   00:00~03:59 에는 전날 날짜가 오늘로 유지되고, 04:00 정각부터 다음 날이 됩니다. */
+const STUDY_ROLLOVER_HOUR = 4;
 function kstToday(){
   return new Date(Date.now() + (9 - STUDY_ROLLOVER_HOUR) * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -4273,7 +4273,7 @@ function renderCheckin(){
 
   $('#todayLbl').innerHTML = before
     ? `${fmtMD(start)} 시작 · 오늘 ${fmtMDW(today)}`
-    : `오늘 ${fmtMDW(today)} <b class="rb">~새벽 2시</b>`;
+    : `오늘 ${fmtMDW(today)} <b class="rb">~새벽 4시</b>`;
 
   // 이번 주 칩
   const chips = $('#chipRow');
@@ -4924,7 +4924,7 @@ function renderFeedback(unavailable = false){
 
   if (dateEl && fb && fb.date) {
     const endLbl = fb.end_date && fb.end_date !== fb.date ? `~${fmtMDW(fb.end_date)}` : '';
-    dateEl.textContent = `${fmtMDW(fb.date)}${endLbl} · ~새벽 2시`;
+    dateEl.textContent = `${fmtMDW(fb.date)}${endLbl} · ~새벽 4시`;
   }
 
   // 아직 피드백 라운드가 열리기 전
@@ -6513,11 +6513,11 @@ if ($('#btnVerWardrobe')) $('#btnVerWardrobe').addEventListener('click', () => {
 });
 if ($('#verBadge')) $('#verBadge').addEventListener('click', openVersionModal);
 
-/* ───────────── 💌 2일마다 새벽 2시 이후 피드백 데이 팝업 ───────────── */
+/* ───────────── 💌 2일마다 새벽 4시 이후 피드백 데이 팝업 ───────────── */
 const FB_POPUP_KEY = 'study_fb_popup_date';
 let fbModalShownThisLoad = false;
 
-/* 피드백 라운드도 같은 KST 새벽 2시 기준을 쓴다 */
+/* 피드백 라운드도 같은 KST 새벽 4시 기준을 쓴다 */
 function feedbackDateKST(){ return kstToday(); }
 function openFeedbackModal(fb){
   const m = $('#fbModal');
@@ -6528,7 +6528,7 @@ function openFeedbackModal(fb){
   if (badge) badge.textContent = `💌 ${fb.round ? fb.round+'바퀴' : '오늘의'} 피드백 데이 · 이틀 + 1명당 ${FEEDBACK_GOAL}개`;
   if (period && fb.date) {
     const endLbl = fb.end_date && fb.end_date !== fb.date ? ` ~ ${fmtMDW(fb.end_date)}` : '';
-    period.textContent = `${fmtMDW(fb.date)}${endLbl} (새벽 2시 오픈)`;
+    period.textContent = `${fmtMDW(fb.date)}${endLbl} (새벽 4시 오픈)`;
   }
   if (targets) {
     const seen = new Set();
