@@ -1,0 +1,199 @@
+/* Shared monthly views, isolated from the daily check-in and legacy feedback UI. */
+:root{--cycles-loaded:1}
+#cyDaily{float:right;margin:0 4px 9px;border:0;background:transparent;color:#206551;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+
+:is(#cycles,#cyHomeCard){
+  --green:#206551;--light:#e8f3eb;--brown:#78634e;--ink:#203451;--rule:#ede3d4;
+  margin:0 0 24px;color:var(--ink);font-size:15px;line-height:1.45;
+  letter-spacing:-.035em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+:is(#cycles,#cyHomeCard) *{box-sizing:border-box;min-width:0}
+:is(#cycles,#cyHomeCard) :is(h2,h3,p){margin:0}
+:is(#cycles,#cyHomeCard) h2{font-size:24px;line-height:1.3;letter-spacing:-.06em}
+:is(#cycles,#cyHomeCard) h3{font-size:18px;font-weight:800;letter-spacing:-.05em}
+:is(#cycles,#cyHomeCard) p{font-size:13px;color:#6a5b4c;margin-top:8px;line-height:1.55}
+:is(#cycles,#cyHomeCard) :is(button,a){
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:0 9px;margin:0;background:transparent;border:0;border-radius:11px;min-height:36px;
+  color:inherit;text-decoration:none;font:inherit;letter-spacing:inherit;
+  font-size:14px;font-weight:750;white-space:nowrap;cursor:pointer
+}
+:is(#cycles,#cyHomeCard) :is(button,a):focus-visible{outline:3px solid #c77324;outline-offset:2px}
+:is(#cycles,#cyHomeCard) :is(button,a):active{transform:translateY(1px)}
+:is(#cycles,#cyHomeCard) .cy-row,:is(#cycles,#cyHomeCard) .cy-head,:is(#cycles,#cyHomeCard) .cy-meta,:is(#cycles,#cyHomeCard) .cy-total{
+  display:flex;align-items:center;gap:7px
+}
+:is(#cycles,#cyHomeCard) .cy-head{justify-content:space-between;margin:4px 1px 12px}
+:is(#cycles,#cyHomeCard) :is(.cy-row,.cy-head)>:is(button,small):last-child{margin-left:auto}
+:is(#cycles,#cyHomeCard) .cy-row small,:is(#cycles,#cyHomeCard) .cy-meta,:is(#cycles,#cyHomeCard) .cy-reply small{font-size:12px;color:var(--brown)}
+:is(#cycles,#cyHomeCard) .cy-meta{min-height:39px;padding:0 3px;justify-content:space-between;font-size:13px}
+:is(#cycles,#cyHomeCard) .cy-meta b{font-size:14px;color:var(--ink)}
+:is(#cycles,#cyHomeCard) .cy-quiet{padding:0 1px;font-size:13px;color:var(--brown)}
+:is(#cycles,#cyHomeCard) .cy-link{border:1px solid #e6d8c2;background:#fffcf6;color:#74471e}
+:is(#cycles,#cyHomeCard) .cy-done,:is(#cycles,#cyHomeCard) .cy-text{color:var(--green);padding:0;font-size:14px}
+:is(#cycles,#cyHomeCard) .cy-main{min-height:44px;background:var(--ink);color:white;font-size:15px;width:100%}
+:is(#cycles,#cyHomeCard) .cy-wide{width:100%;min-height:44px}
+:is(#cycles,#cyHomeCard) button:disabled{background:#e8e5df;color:#6f665c;cursor:default}
+:is(#cycles,#cyHomeCard) .cy-seg,:is(#cycles,#cyHomeCard) .cy-picker,:is(#cycles,#cyHomeCard) .cy-topics,:is(#cycles,#cyHomeCard) .cy-actions{
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px
+}
+:is(#cycles,#cyHomeCard) .cy-seg{background:#f1e8db;border-radius:14px;padding:4px}
+:is(#cycles,#cyHomeCard) .cy-seg button{color:#735d47;font-size:15px}
+:is(#cycles,#cyHomeCard) .cy-seg [aria-pressed=true]{background:#fffdf8;color:var(--ink);box-shadow:0 1px 4px #77582c22}
+:is(#cycles,#cyHomeCard) .cy-seg i{width:6px;height:6px;background:#349472;border-radius:50%}
+:is(#cycles,#cyHomeCard) .cy-paper{
+  background:#fffefa;border:1px solid #e9dece;border-radius:20px;padding:16px;
+  box-shadow:0 3px 10px #674c2505;margin-bottom:10px
+}
+:is(#cycles,#cyHomeCard) .cy-alert{padding:12px;color:#9e3524;background:#ffebe4;border-radius:12px;margin:0 0 10px}
+:is(#cycles,#cyHomeCard) .cy-status{font-size:12px;color:#865232}
+:is(#cycles,#cyHomeCard) .cy-tag{
+  display:inline-block;flex:none;border-radius:10px;padding:3px 8px;
+  color:#745632;background:#f5ecdd;font-weight:750;font-size:12px
+}
+:is(#cycles,#cyHomeCard) .cy-ok{color:var(--green);background:var(--light)}
+:is(#cycles,#cyHomeCard) .cy-star{color:#a03f24;background:#ffeadb}
+:is(#cycles,#cyHomeCard) .cy-goals{
+  background:radial-gradient(ellipse at right top,#e0f2e7,transparent 70%),#fffefa;
+  border-color:#d7e2d2;padding-bottom:6px
+}
+:is(#cycles,#cyHomeCard) .cy-total{align-items:baseline;font-size:17px;color:#475c56;margin:5px 0 7px;font-weight:700}
+:is(#cycles,#cyHomeCard) .cy-total strong{font-size:34px;color:var(--green);line-height:1.12}
+:is(#cycles,#cyHomeCard) .cy-total span{font-size:15px;margin-left:auto;color:var(--green)}
+:is(#cycles,#cyHomeCard) .cy-track,:is(#cycles,#cyHomeCard) .cy-track i{background:#eee9de;border-radius:30px;display:block;height:9px}
+:is(#cycles,#cyHomeCard) .cy-track i{background:#419477}
+:is(#cycles,#cyHomeCard) .cy-picker{margin:13px 0 10px}
+:is(#cycles,#cyHomeCard) :is(.cy-picker,.cy-topics) button{
+  background:#fffdf9;border:1px solid #e5d9c6;color:#635143;padding:0 2px;min-height:40px
+}
+:is(#cycles,#cyHomeCard) :is(.cy-picker,.cy-topics) button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+:is(#cycles,#cyHomeCard) .cy-next{display:flex;justify-content:flex-end;margin-top:10px;border-top:1px solid var(--rule)}
+:is(#cycles,#cyHomeCard) .cy-next span{font-size:19px}
+:is(#cycles,#cyHomeCard) .cy-task{margin-top:12px;border-top:1px solid var(--rule);padding-top:12px}
+:is(#cycles,#cyHomeCard) .cy-copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+:is(#cycles,#cyHomeCard) .cy-task .cy-copy{flex:1;font-weight:700}
+:is(#cycles,#cyHomeCard) .cy-task .cy-copy span{color:var(--brown);font-weight:500}
+:is(#cycles,#cyHomeCard) .cy-empty{text-align:center;padding:21px 4px;color:var(--brown);font-size:14px}
+:is(#cycles,#cyHomeCard) .cy-form{margin-top:9px}
+:is(#cycles,#cyHomeCard) .cy-form label,:is(#cycles,#cyHomeCard) .cy-form .cy-row{display:block;font-size:14px;font-weight:750;margin:12px 0 5px}
+:is(#cycles,#cyHomeCard) .cy-form small{font-size:13px;display:block;color:var(--brown);font-weight:500}
+:is(#cycles,#cyHomeCard) .cy-form :is(textarea,input){
+  display:block;width:100%;background:white;color:var(--ink);border:1px solid #dccfbf;
+  border-radius:12px;font:inherit;font-weight:400;font-size:16px;padding:10px;margin:6px 0;resize:vertical
+}
+:is(#cycles,#cyHomeCard) .cy-topics{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);margin:8px 0}
+:is(#cycles,#cyHomeCard) .cy-topics button{font-size:13px}
+:is(#cycles,#cyHomeCard) .cy-form .cy-count{margin-left:8px;color:var(--green)}
+:is(#cycles,#cyHomeCard) .cy-form .cy-main{margin-top:12px}
+:is(#cycles,#cyHomeCard) .cy-current{scroll-margin:12px 0 calc(95px + env(safe-area-inset-bottom))}
+:is(#cycles,#cyHomeCard) .cy-members{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
+:is(#cycles,#cyHomeCard) .cy-member{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  border:1px solid #f3ede4;background:#fcf9f3;border-radius:13px;padding:9px 5px;
+  font-size:14px;text-align:center
+}
+:is(#cycles,#cyHomeCard) .cy-self{background:#f0f8f0;border-color:#a7cdb6;color:var(--green)}
+:is(#cycles,#cyHomeCard) .cy-member>div{margin-top:auto;font-size:12px;letter-spacing:-.035em}
+:is(#cycles,#cyHomeCard) .cy-member em,:is(#cycles,#cyHomeCard) .cy-title em{font-weight:750;font-style:normal;font-size:12px;color:var(--green)}
+:is(#cycles,#cyHomeCard) .cy-member .cy-track,:is(#cycles,#cyHomeCard) .cy-member .cy-track i{height:5px}
+:is(#cycles,#cyHomeCard) .cy-member .cy-track{width:86%;margin-top:4px}
+:is(#cycles,#cyHomeCard) .cy-face,:is(#cycles,#cyHomeCard) .cy-face svg{display:block;width:32px;height:32px;flex:none}
+:is(#cycles,#cyHomeCard) .cy-face{background:#f5eddf;border-radius:50%;overflow:hidden}
+:is(#cycles,#cyHomeCard) .cy-team{padding-bottom:6px}
+:is(#cycles,#cyHomeCard) .cy-personal{margin-top:8px;justify-content:space-between;font-size:13px}
+:is(#cycles,#cyHomeCard) .cy-personal b{color:var(--green)}
+:is(#cycles,#cyHomeCard) .cy-board{margin-top:14px}
+:is(#cycles,#cyHomeCard) .cy-post .cy-title{font-weight:700;margin:10px 0 5px}
+:is(#cycles,#cyHomeCard) .cy-post .cy-title em{color:#a14931;margin-right:5px}
+:is(#cycles,#cyHomeCard) .cy-actions{gap:8px;margin-top:14px}
+:is(#cycles,#cyHomeCard) .cy-actions a{font-size:15px}
+:is(#cycles,#cyHomeCard) .cy-reply{border-top:1px solid var(--rule);padding:10px 0;margin-top:10px}
+:is(#cycles,#cyHomeCard) .cy-reply .cy-copy{font-size:14px;margin-top:4px}
+:is(#cycles,#cyHomeCard) .cy-ranks{margin-top:12px;padding:8px 10px 13px}
+:is(#cycles,#cyHomeCard) .cy-rank{
+  display:grid;grid-template-columns:1fr .9fr 1.4fr 1.65fr 1.1fr;
+  padding:12px 5px;align-items:center;text-align:center;font-size:14px;border-bottom:1px solid var(--rule)
+}
+:is(#cycles,#cyHomeCard) .cy-rank small{font-size:12px;color:var(--brown)}
+:is(#cycles,#cyHomeCard) .cy-rank strong{color:var(--green);font-size:16px}
+:is(#cycles,#cyHomeCard) .cy-rank.cy-mine{background:var(--light);border-radius:10px}
+:is(#cycles,#cyHomeCard) .cy-medal{
+  justify-self:center;min-width:32px;line-height:23px;border-radius:12px;
+  box-shadow:inset 0 0 0 1px #75311519;font-size:13px
+}
+:is(#cycles,#cyHomeCard) .cy-place-1{color:#70420a;background:linear-gradient(135deg,#ffe9a1,#f9c152)}
+:is(#cycles,#cyHomeCard) .cy-place-2{color:#32445a;background:linear-gradient(135deg,#eef2f7,#c5d1de)}
+:is(#cycles,#cyHomeCard) .cy-place-3{color:#742f14;background:linear-gradient(135deg,#ffe1c8,#e9aa80)}
+:is(#cycles,#cyHomeCard) .cy-method p{font-size:14px}
+/* Team chat — same-team room on the cream paper tone, green bubbles for my own lines. */
+:is(#cycles,#cyHomeCard) .cy-chat{margin-top:12px;padding:12px 12px 11px}
+:is(#cycles,#cyHomeCard) .cy-chathead{display:flex;align-items:center;gap:6px}
+:is(#cycles,#cyHomeCard) .cy-chathead p{margin:0;flex:1;font-size:12.5px;line-height:1.4;color:var(--brown);letter-spacing:-.04em}
+:is(#cycles,#cyHomeCard) .cy-chathead .cy-quiet{flex:none;min-height:32px;padding:0 2px;font-size:12.5px;color:var(--green)}
+:is(#cycles,#cyHomeCard) .cy-chatlist{display:flex;flex-direction:column;gap:11px;margin:10px 0;padding:12px 10px;background:#faf4e9;border:1px solid #efe4d2;border-radius:16px;min-height:196px;max-height:min(48vh,380px);overflow-y:auto}
+:is(#cycles,#cyHomeCard) .cy-chatempty{text-align:center;padding:62px 6px;font-size:13.5px;line-height:1.6;color:var(--brown)}
+:is(#cycles,#cyHomeCard) .cy-msg{display:flex;gap:6px;align-items:flex-start}
+:is(#cycles,#cyHomeCard) .cy-mine{justify-content:flex-end;align-items:flex-end}
+:is(#cycles,#cyHomeCard) .cy-msg .cy-face,:is(#cycles,#cyHomeCard) .cy-msg .cy-face svg{width:28px;height:28px}
+:is(#cycles,#cyHomeCard) .cy-msgbody{display:flex;flex-direction:column;gap:2px;max-width:75%}
+:is(#cycles,#cyHomeCard) .cy-msghead{display:flex;align-items:baseline;gap:5px;padding:0 3px}
+:is(#cycles,#cyHomeCard) .cy-msghead b{font-size:12.5px;font-weight:750;color:#5d4a36}
+:is(#cycles,#cyHomeCard) .cy-time{flex:none;font-size:11px;color:#8f7c66;letter-spacing:-.03em}
+:is(#cycles,#cyHomeCard) .cy-mine .cy-time{padding:0 2px 2px 0}
+:is(#cycles,#cyHomeCard) .cy-bubble{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.5;padding:8px 12px;border-radius:16px;background:#fffdf8;border:1px solid #eadfcd;border-bottom-left-radius:5px;color:var(--ink)}
+:is(#cycles,#cyHomeCard) .cy-mine .cy-bubble{background:var(--light);border-color:#b9d9c4;border-bottom-left-radius:16px;border-bottom-right-radius:5px;color:#1c4a3c}
+:is(#cycles,#cyHomeCard) .cy-chatform{display:flex;align-items:flex-end;gap:6px;margin:0}
+:is(#cycles,#cyHomeCard) .cy-chatform textarea{flex:1;min-width:0;height:42px;min-height:42px;max-height:84px;resize:none;background:#fff;color:var(--ink);border:1px solid #dccfbf;border-radius:14px;font:inherit;font-size:16px;line-height:1.4;padding:8px 12px;margin:0;display:block}
+:is(#cycles,#cyHomeCard) .cy-chatcount{flex:none;font-size:11px;color:var(--brown);padding-bottom:13px;min-width:34px;text-align:right}
+:is(#cycles,#cyHomeCard) .cy-chatsend{flex:none;min-height:42px;padding:0 14px;border-radius:14px;background:var(--green);color:#fff;font-size:14px;font-weight:750}
+:is(#cycles,#cyHomeCard) .cy-chatsend:disabled{background:#e8e5df;color:#6f665c;cursor:default}
+@media(max-width:360px){
+  :is(#cycles,#cyHomeCard) .cy-chathead p{font-size:11.5px}
+  :is(#cycles,#cyHomeCard) .cy-chatlist{padding:10px 8px}
+  :is(#cycles,#cyHomeCard) .cy-chatcount{display:none}
+}
+#tab-tasks.cy-enabled .hk-page-title h2{font-size:19px}
+#tab-tasks.cy-enabled .hk-page-title h2:before{content:'기존 '}
+@media(max-width:360px){
+  :is(#cycles,#cyHomeCard) .cy-paper{padding:12px}
+  :is(#cycles,#cyHomeCard) .cy-members{gap:5px}
+  :is(#cycles,#cyHomeCard) .cy-member{font-size:13px;padding-inline:2px}
+  :is(#cycles,#cyHomeCard) .cy-personal,:is(#cycles,#cyHomeCard) .cy-row small,:is(#cycles,#cyHomeCard) .cy-personal button{font-size:12px}
+  :is(#cycles,#cyHomeCard) .cy-ranks{padding-inline:4px}
+  :is(#cycles,#cyHomeCard) .cy-rank{padding-inline:0;font-size:13px}
+  :is(#cycles,#cyHomeCard) .cy-topics{grid-template-columns:repeat(3,1fr)}
+  :is(#cycles,#cyHomeCard) .cy-picker{gap:3px}
+  :is(#cycles,#cyHomeCard) .cy-tag{padding-inline:6px}
+}
+/* The home team card stands exactly where the daily feedback card was. */
+#hkFeedbackCard.cy-home{position:relative}
+.hk #hkFeedbackCard.cy-home.sf-ready{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+#hkFeedbackCard.cy-home>:not(#cyHomeCard){display:none!important}
+/* Slim home team card: header row, six members across, one footer line. */
+#cyHomeCard{margin:0;padding:6px 11px 3px;background:#fffefa;border:1px solid #e9dece;border-radius:18px;box-shadow:0 3px 10px #674c2505;cursor:pointer}
+#cyHomeCard[hidden]{display:none}
+#cyHomeCard .cy-row{gap:5px}
+#cyHomeCard .cy-row>h3{font-size:15.5px;line-height:1.25;letter-spacing:-.055em;white-space:nowrap}
+#cyHomeCard .cy-tag{padding:1px 6px;font-size:11px;line-height:1.45;border-radius:8px}
+#cyHomeCard .cy-more{min-height:24px;margin-left:auto;padding:0 2px 0 6px;font-size:12.5px;color:var(--green)}
+#cyHomeCard .cy-more span{margin-left:-2px;font-size:15px;line-height:1}
+#cyHomeCard .cy-members{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:3px}
+#cyHomeCard .cy-member{gap:0;padding:2px 1px 2px;border-radius:10px;font-size:10.5px;line-height:1.2}
+#cyHomeCard .cy-ava{position:relative;display:block;width:28px;height:28px;flex:none}
+#cyHomeCard .cy-face,#cyHomeCard .cy-face svg{width:28px;height:28px}
+#cyHomeCard .cy-fin .cy-face{box-shadow:0 0 0 2px #2f8a68}
+#cyHomeCard .cy-check{position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;background:#2f8a68;color:#fff;font:800 8px/1 sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #fcf9f3}
+#cyHomeCard .cy-member b{display:block;max-width:100%;margin-top:0;font-size:10.5px;line-height:1.2;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:750}
+#cyHomeCard .cy-member>div{margin-top:0;font-size:10px;line-height:1.2;color:var(--brown);font-weight:600}
+#cyHomeCard .cy-me{margin-right:3px;font-style:normal;font-weight:800;color:var(--green)}
+#cyHomeCard .cy-fin>div{color:var(--green);font-weight:750}
+#cyHomeCard .cy-member .cy-track{width:100%;margin-top:1px}
+#cyHomeCard .cy-member .cy-track,#cyHomeCard .cy-member .cy-track i{height:3px}
+#cyHomeCard .cy-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;font-size:0}
+#cyHomeCard .cy-foot{margin-top:1px;padding:0 1px;font-size:11.5px;line-height:1.3;color:var(--brown);white-space:nowrap}
+#cyHomeCard .cy-foot b{margin-left:2px;color:var(--green);font-weight:750}
+#cyHomeCard .cy-empty{padding:12px 4px;font-size:13px}
+/* With the slim team card on the home tab, the village takes the freed height up to the bottom nav. */
+@media(max-width:659px){
+  .hk #tab-home:has(#hkFeedbackCard.cy-home) #hkHome{max-height:min(90vw,360px)}
+}
