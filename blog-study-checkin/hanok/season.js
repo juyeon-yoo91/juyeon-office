@@ -242,7 +242,7 @@
       '<div class="hk-profile">'+avatarSvg(avOfMember(m).equip,{})+'<div><strong>'+esc(n)+'</strong> '+badge+
       '<p>이번 달 최고 '+computeTreeStreak(m,s).best+'일 연속 완성</p></div></div>'+
       '<div class="hk-stats">'+metric((Number(m.total)||0)+'편','쓴 글')+
-      metric((Number(m.feedback_count)||0)+'건','피드백')+metric(questWeeksCompletedOf(n)+'주','과제 완주')+'</div>'+
+      metric(questWeeksCompletedOf(n)+'주','과제 완주')+'</div>'+
       '<div id="hkDetail" aria-live="polite"></div><div class="hk-days"></div>'+
       (own(m) ? button('closet','내 캐릭터와 옷장 열기','hk-accent hk-wide') : ''));
     const dayState=x=>x>t?'아직 오지 않은 날':shields.has(x)?'방어권 사용':isTreeDay(m,x)?
