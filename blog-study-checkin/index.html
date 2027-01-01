@@ -2111,9 +2111,11 @@ const AVATAR_ITEMS = {
   penguin:      { name: '뽀송뽀송 아기펭귄', emoji: '🐧', cost: 10, slot: 'char', cat: 'char', desc: '뽀송뽀송 회청색 솜털 · 살구 부리 · 통통 아기 날개' },
   baekho:       { name: '아기 백호',    emoji: '🐯', cost: 12, slot: 'char',   cat: 'char', desc: '크림 백호 · 미니 이마 줄무늬 · 핑크 코' },
   fox:          { name: '복숭아 아기 여우', emoji: '🦊', cost: 10, slot: 'char', cat: 'char', desc: '복숭아 파스텔 여우 · 까만 귀끝 포인트' },
-  /* 🧧 설날 신상 (2027-01-02) — '설날 신상' 탭 상단: 새해 시즌 신상 4종 → 신규 4종 */
+  /* 🧧 설날 신상 (2027-01-02) — '설날 신상' 탭 상단 10종: 새해 시즌 4종 + 신규 4종 + 복주머니 3종(다홍·파스텔·쪽빛) */
   outfit_hanbok: { name: '2027 새해 실크 한복', emoji: '🎎', cost: 28, slot: 'outfit', cat: 'xmas', tier: 'season', desc: '새해 첫날 실크 한복' },
-  prop_bok:      { name: '복주머니', emoji: '🌸', cost: 18, slot: 'prop', cat: 'xmas', tier: 'season', desc: '새해 복 가득 복주머니' },
+  prop_bok:      { name: '복주머니', emoji: '🌸', cost: 18, slot: 'prop', cat: 'xmas', tier: 'season', desc: '다홍 조개 복주머니 · 금박 연꽃 · 쪽빛 허리 끈' },
+  prop_bok_pink: { name: '파스텔 복주머니', emoji: '🌸', cost: 18, slot: 'prop', cat: 'xmas', tier: 'season', desc: '연분홍 비단 · 비취색 하단 배색 · 금박 매화 문양' },
+  prop_bok_navy: { name: '쪽빛 복주머니', emoji: '🌙', cost: 18, slot: 'prop', cat: 'xmas', tier: 'season', desc: '쪽빛 남색 비단 · 금박 연꽃 · 다홍 매듭 끈' },
   bg_sunrise:    { name: '해돋이 바다', emoji: '🌅', cost: 22, slot: 'bg', cat: 'xmas', tier: 'season', desc: '새해 해돋이 바다' },
   hat_dawn:      { name: '해돋이 골드 배지', emoji: '☀️', cost: 0, slot: 'hat', cat: 'xmas', tier: 'limit', limited: true, desc: '주간 과제 3/3 완주 전용 한정 배지' },
   hat_jokduri:   { name: '족두리', emoji: '👒', cost: 12, slot: 'hat', cat: 'xmas', tier: 'season', desc: '검은 비단 6각 관모 · 옥판·산호·진주·밀화 떨잠·양옆 댕기' },
@@ -2645,6 +2647,139 @@ function avHat(hat) {
   }
   return '';
 }
+/* 🧧 한국식 조개 복주머니(두루주머니) 3종 — v40 (2027-01-02)
+   베지어 좌표·비율은 output/draw_korean_durujumeoni_v2.py 시안 그대로 이식. 무대 좌표(80×90) 안에서
+   translate(52 64.6) scale(.5) 로 옛 prop_bok 자리(오른손 옆)에 놓는다. */
+const AV_BOK_SVG = {
+  red: [
+    '<path d="M-4.8 -6.8 C-6.8 -10.8 -6.6 -13.2 -4.4 -12.8 C-3.2 -14.6 -1.5 -14.6 -0.9 -13.1 C-0.2 -14.9 0.2 -14.9 0.9 -13.1 C1.5 -14.6 3.2 -14.6 4.4 -12.8 C6.6 -13.2 6.8 -10.8 4.8 -6.8Z" fill="#ea616b"/>',
+    '<path d="M-4.8 -6.8 C-6.8 -10.8 -6.6 -13.2 -4.4 -12.8 C-3.2 -14.6 -1.5 -14.6 -0.9 -13.1 C-0.2 -14.9 0.2 -14.9 0.9 -13.1 C1.5 -14.6 3.2 -14.6 4.4 -12.8 C6.6 -13.2 6.8 -10.8 4.8 -6.8" fill="none" stroke="#f4cb54" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round"/>',
+    '<path d="M-4.2 -12.8 C-3.57 -10.5 -2.86 -8.5 -2.6 -6.8" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-2.2 -12.8 C-1.87 -10.5 -1.43 -8.5 -1.3 -6.8" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M0 -12.8 C0 -10.5 0 -8.5 0 -6.8" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M2.2 -12.8 C1.87 -10.5 1.43 -8.5 1.3 -6.8" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M4.2 -12.8 C3.57 -10.5 2.86 -8.5 2.6 -6.8" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-5 -6.8 C-12.2 -4.4 -14.2 3.8 -8.4 9.6 C-4.2 12.6 4.2 12.6 8.4 9.6 C14.2 3.8 12.2 -4.4 5 -6.8Z" fill="#d63f4b"/>',
+    '<path d="M-5 -6.8 C-11.4 -3.5 -12.8 3.6 -7.8 9.1 C-7.2 4.5 -6.2 -1.5 -3.2 -6.5Z" fill="#c43340"/>',
+    '<path d="M5 -6.8 C11.4 -3.5 12.8 3.6 7.8 9.1 C7.2 4.5 6.2 -1.5 3.2 -6.5Z" fill="#c43340"/>',
+    '<path d="M-3.4 -6.5 C-6.8 -2.5 -8.8 2.8 -6.8 8.8" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-1.8 -6.3 C-3.8 -1.5 -4.6 4.5 -3.4 10.6" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M0 -6.2 C0 -1 0 5 0 11.4" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M1.8 -6.3 C3.8 -1.5 4.6 4.5 3.4 10.6" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M3.4 -6.5 C6.8 -2.5 8.8 2.8 6.8 8.8" fill="none" stroke="#a82734" stroke-width=".55" stroke-linecap="round"/>',
+    '<ellipse cx="3.8" cy="-.3" rx="2.4" ry="3.3" fill="#ea616b"/>',
+    '<path d="M1.8 -6.3 C3.8 -1.5 4.6 4.5 3.4 10.6" fill="none" stroke="#c43340" stroke-width=".45" stroke-linecap="round"/>',
+    '<path d="M-5 -6.8 C-12.2 -4.4 -14.2 3.8 -8.4 9.6 C-4.2 12.6 4.2 12.6 8.4 9.6 C14.2 3.8 12.2 -4.4 5 -6.8Z" fill="none" stroke="#a82734" stroke-width=".95" stroke-linejoin="round"/>',
+    '<circle cx="0" cy="2" r="4.4" fill="#a82734" stroke="#f4cb54" stroke-width=".85"/>',
+    '<circle cx="0" cy="2" r="3.5" fill="none" stroke="#fae396" stroke-width=".45"/>',
+    '<circle cx="0" cy="0.15" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="1.76" cy="1.43" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="1.09" cy="3.5" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="-1.09" cy="3.5" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="-1.76" cy="1.43" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="0" cy="2" r=".92" fill="#2e5684" stroke="#fae396" stroke-width=".35"/>',
+    '<path d="M-5.3 -6.8 C-1.8 -5.6 1.8 -5.6 5.3 -6.8" fill="none" stroke="#2e5684" stroke-width="2.2" stroke-linecap="round"/>',
+    '<path d="M-5.3 -6.8 C-1.8 -5.6 1.8 -5.6 5.3 -6.8" fill="none" stroke="#f4cb54" stroke-width=".85" stroke-linecap="round"/>',
+    '<path d="M-.4 -6.4 C-4.4 -9.8 -5.6 -5 -0.5 -6" fill="none" stroke="#f4cb54" stroke-width=".95" stroke-linecap="round"/>',
+    '<path d="M.4 -6.4 C4.4 -9.8 5.6 -5 0.5 -6" fill="none" stroke="#f4cb54" stroke-width=".95" stroke-linecap="round"/>',
+    '<path d="M-.9 -6 C-5.8 -4.6 -8.4 -1.8 -8.8 1.4" fill="none" stroke="#f4cb54" stroke-width=".85" stroke-linecap="round"/>',
+    '<path d="M.9 -6 C5.8 -4.6 8.4 -1.8 8.8 1.4" fill="none" stroke="#f4cb54" stroke-width=".85" stroke-linecap="round"/>',
+    '<circle cx="0" cy="-6.2" r="1.55" fill="#f4cb54" stroke="#be8d1c" stroke-width=".55"/>',
+    '<circle cx="-8.8" cy="1.4" r="1.05" fill="#f4cb54" stroke="#be8d1c" stroke-width=".45"/>',
+    '<path d="M-9.7 2.3 L-7.9 2.3 L-7.25 6.4 L-10.35 6.4Z" fill="#2e5684"/>',
+    '<path d="M-9.25 2.7 L-9.5 6.2 M-8.35 2.7 L-8.1 6.2" fill="none" stroke="#faecc6" stroke-width=".35" stroke-linecap="round"/>',
+    '<circle cx="8.8" cy="1.4" r="1.05" fill="#f4cb54" stroke="#be8d1c" stroke-width=".45"/>',
+    '<path d="M7.9 2.3 L9.7 2.3 L10.35 6.4 L7.25 6.4Z" fill="#e66074"/>',
+    '<path d="M8.35 2.7 L8.1 6.2 M9.25 2.7 L9.5 6.2" fill="none" stroke="#faecc6" stroke-width=".35" stroke-linecap="round"/>',
+  ].join(''),
+  pink: [
+    '<path d="M-4.8 -6.8 C-6.8 -10.8 -6.6 -13.2 -4.4 -12.8 C-3.2 -14.6 -1.5 -14.6 -0.9 -13.1 C-0.2 -14.9 0.2 -14.9 0.9 -13.1 C1.5 -14.6 3.2 -14.6 4.4 -12.8 C6.6 -13.2 6.8 -10.8 4.8 -6.8Z" fill="#f9c2cf"/>',
+    '<path d="M-4.8 -6.8 C-6.8 -10.8 -6.6 -13.2 -4.4 -12.8 C-3.2 -14.6 -1.5 -14.6 -0.9 -13.1 C-0.2 -14.9 0.2 -14.9 0.9 -13.1 C1.5 -14.6 3.2 -14.6 4.4 -12.8 C6.6 -13.2 6.8 -10.8 4.8 -6.8" fill="none" stroke="#f5d26a" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round"/>',
+    '<path d="M-4.2 -12.8 C-3.57 -10.5 -2.86 -8.5 -2.6 -6.8" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-2.2 -12.8 C-1.87 -10.5 -1.43 -8.5 -1.3 -6.8" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M0 -12.8 C0 -10.5 0 -8.5 0 -6.8" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M2.2 -12.8 C1.87 -10.5 1.43 -8.5 1.3 -6.8" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M4.2 -12.8 C3.57 -10.5 2.86 -8.5 2.6 -6.8" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-5 -6.8 C-12.2 -4.4 -14.2 3.8 -8.4 9.6 C-4.2 12.6 4.2 12.6 8.4 9.6 C14.2 3.8 12.2 -4.4 5 -6.8Z" fill="#f39eb2"/>',
+    '<path d="M-5 -6.8 C-11.4 -3.5 -12.8 3.6 -7.8 9.1 C-7.2 4.5 -6.2 -1.5 -3.2 -6.5Z" fill="#e4879d"/>',
+    '<path d="M5 -6.8 C11.4 -3.5 12.8 3.6 7.8 9.1 C7.2 4.5 6.2 -1.5 3.2 -6.5Z" fill="#e4879d"/>',
+    '<path d="M-9.2 8.6 C-4.5 12.4 4.5 12.4 9.2 8.6 C4 7.6 -4 7.6 -9.2 8.6Z" fill="#7eb49c"/>',
+    '<path d="M-9.8 7.8 C-4.2 6.8 4.2 6.8 9.8 7.8" fill="none" stroke="#f5d26a" stroke-width=".65" stroke-linecap="round"/>',
+    '<path d="M-3.4 -6.5 C-6.8 -2.5 -8.8 2.8 -6.8 8.8" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-1.8 -6.3 C-3.8 -1.5 -4.6 4.5 -3.4 10.6" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M0 -6.2 C0 -1 0 5 0 11.4" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M1.8 -6.3 C3.8 -1.5 4.6 4.5 3.4 10.6" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M3.4 -6.5 C6.8 -2.5 8.8 2.8 6.8 8.8" fill="none" stroke="#ce6f86" stroke-width=".55" stroke-linecap="round"/>',
+    '<ellipse cx="3.8" cy="-.3" rx="2.4" ry="3.3" fill="#f9c2cf"/>',
+    '<path d="M1.8 -6.3 C3.8 -1.5 4.6 4.5 3.4 10.6" fill="none" stroke="#e4879d" stroke-width=".45" stroke-linecap="round"/>',
+    '<path d="M-5 -6.8 C-12.2 -4.4 -14.2 3.8 -8.4 9.6 C-4.2 12.6 4.2 12.6 8.4 9.6 C14.2 3.8 12.2 -4.4 5 -6.8Z" fill="none" stroke="#ce6f86" stroke-width=".95" stroke-linejoin="round"/>',
+    '<circle cx="0" cy="2" r="4.4" fill="#3b6e8c" stroke="#f5d26a" stroke-width=".85"/>',
+    '<circle cx="0" cy="2" r="3.5" fill="none" stroke="#fae396" stroke-width=".45"/>',
+    '<circle cx="0" cy="0.15" r="1.15" fill="#fff0be"/>',
+    '<circle cx="1.76" cy="1.43" r="1.15" fill="#fff0be"/>',
+    '<circle cx="1.09" cy="3.5" r="1.15" fill="#fff0be"/>',
+    '<circle cx="-1.09" cy="3.5" r="1.15" fill="#fff0be"/>',
+    '<circle cx="-1.76" cy="1.43" r="1.15" fill="#fff0be"/>',
+    '<circle cx="0" cy="2" r=".92" fill="#e86f86" stroke="#fae396" stroke-width=".35"/>',
+    '<path d="M-5.3 -6.8 C-1.8 -5.6 1.8 -5.6 5.3 -6.8" fill="none" stroke="#3b6e8c" stroke-width="2.2" stroke-linecap="round"/>',
+    '<path d="M-5.3 -6.8 C-1.8 -5.6 1.8 -5.6 5.3 -6.8" fill="none" stroke="#f5d26a" stroke-width=".85" stroke-linecap="round"/>',
+    '<path d="M-.4 -6.4 C-4.4 -9.8 -5.6 -5 -0.5 -6" fill="none" stroke="#f5d26a" stroke-width=".95" stroke-linecap="round"/>',
+    '<path d="M.4 -6.4 C4.4 -9.8 5.6 -5 0.5 -6" fill="none" stroke="#f5d26a" stroke-width=".95" stroke-linecap="round"/>',
+    '<path d="M-.9 -6 C-5.8 -4.6 -8.4 -1.8 -8.8 1.4" fill="none" stroke="#f5d26a" stroke-width=".85" stroke-linecap="round"/>',
+    '<path d="M.9 -6 C5.8 -4.6 8.4 -1.8 8.8 1.4" fill="none" stroke="#f5d26a" stroke-width=".85" stroke-linecap="round"/>',
+    '<circle cx="0" cy="-6.2" r="1.55" fill="#f5d26a" stroke="#be8d1c" stroke-width=".55"/>',
+    '<circle cx="-8.8" cy="1.4" r="1.05" fill="#f5d26a" stroke="#be8d1c" stroke-width=".45"/>',
+    '<path d="M-9.7 2.3 L-7.9 2.3 L-7.25 6.4 L-10.35 6.4Z" fill="#3b6e8c"/>',
+    '<path d="M-9.25 2.7 L-9.5 6.2 M-8.35 2.7 L-8.1 6.2" fill="none" stroke="#faecc6" stroke-width=".35" stroke-linecap="round"/>',
+    '<circle cx="8.8" cy="1.4" r="1.05" fill="#f5d26a" stroke="#be8d1c" stroke-width=".45"/>',
+    '<path d="M7.9 2.3 L9.7 2.3 L10.35 6.4 L7.25 6.4Z" fill="#e86f86"/>',
+    '<path d="M8.35 2.7 L8.1 6.2 M9.25 2.7 L9.5 6.2" fill="none" stroke="#faecc6" stroke-width=".35" stroke-linecap="round"/>',
+  ].join(''),
+  navy: [
+    '<path d="M-4.8 -6.8 C-6.8 -10.8 -6.6 -13.2 -4.4 -12.8 C-3.2 -14.6 -1.5 -14.6 -0.9 -13.1 C-0.2 -14.9 0.2 -14.9 0.9 -13.1 C1.5 -14.6 3.2 -14.6 4.4 -12.8 C6.6 -13.2 6.8 -10.8 4.8 -6.8Z" fill="#3b5d8c"/>',
+    '<path d="M-4.8 -6.8 C-6.8 -10.8 -6.6 -13.2 -4.4 -12.8 C-3.2 -14.6 -1.5 -14.6 -0.9 -13.1 C-0.2 -14.9 0.2 -14.9 0.9 -13.1 C1.5 -14.6 3.2 -14.6 4.4 -12.8 C6.6 -13.2 6.8 -10.8 4.8 -6.8" fill="none" stroke="#f4cb54" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round"/>',
+    '<path d="M-4.2 -12.8 C-3.57 -10.5 -2.86 -8.5 -2.6 -6.8" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-2.2 -12.8 C-1.87 -10.5 -1.43 -8.5 -1.3 -6.8" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M0 -12.8 C0 -10.5 0 -8.5 0 -6.8" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M2.2 -12.8 C1.87 -10.5 1.43 -8.5 1.3 -6.8" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M4.2 -12.8 C3.57 -10.5 2.86 -8.5 2.6 -6.8" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-5 -6.8 C-12.2 -4.4 -14.2 3.8 -8.4 9.6 C-4.2 12.6 4.2 12.6 8.4 9.6 C14.2 3.8 12.2 -4.4 5 -6.8Z" fill="#274268"/>',
+    '<path d="M-5 -6.8 C-11.4 -3.5 -12.8 3.6 -7.8 9.1 C-7.2 4.5 -6.2 -1.5 -3.2 -6.5Z" fill="#203657"/>',
+    '<path d="M5 -6.8 C11.4 -3.5 12.8 3.6 7.8 9.1 C7.2 4.5 6.2 -1.5 3.2 -6.5Z" fill="#203657"/>',
+    '<path d="M-3.4 -6.5 C-6.8 -2.5 -8.8 2.8 -6.8 8.8" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M-1.8 -6.3 C-3.8 -1.5 -4.6 4.5 -3.4 10.6" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M0 -6.2 C0 -1 0 5 0 11.4" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M1.8 -6.3 C3.8 -1.5 4.6 4.5 3.4 10.6" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<path d="M3.4 -6.5 C6.8 -2.5 8.8 2.8 6.8 8.8" fill="none" stroke="#1a2d4a" stroke-width=".55" stroke-linecap="round"/>',
+    '<ellipse cx="3.8" cy="-.3" rx="2.4" ry="3.3" fill="#3b5d8c"/>',
+    '<path d="M1.8 -6.3 C3.8 -1.5 4.6 4.5 3.4 10.6" fill="none" stroke="#203657" stroke-width=".45" stroke-linecap="round"/>',
+    '<path d="M-5 -6.8 C-12.2 -4.4 -14.2 3.8 -8.4 9.6 C-4.2 12.6 4.2 12.6 8.4 9.6 C14.2 3.8 12.2 -4.4 5 -6.8Z" fill="none" stroke="#1a2d4a" stroke-width=".95" stroke-linejoin="round"/>',
+    '<circle cx="0" cy="2" r="4.4" fill="#1a2d4a" stroke="#f4cb54" stroke-width=".85"/>',
+    '<circle cx="0" cy="2" r="3.5" fill="none" stroke="#fae396" stroke-width=".45"/>',
+    '<circle cx="0" cy="0.15" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="1.76" cy="1.43" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="1.09" cy="3.5" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="-1.09" cy="3.5" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="-1.76" cy="1.43" r="1.15" fill="#f9d96e"/>',
+    '<circle cx="0" cy="2" r=".92" fill="#c83b48" stroke="#fae396" stroke-width=".35"/>',
+    '<path d="M-5.3 -6.8 C-1.8 -5.6 1.8 -5.6 5.3 -6.8" fill="none" stroke="#c83b48" stroke-width="2.2" stroke-linecap="round"/>',
+    '<path d="M-5.3 -6.8 C-1.8 -5.6 1.8 -5.6 5.3 -6.8" fill="none" stroke="#f4cb54" stroke-width=".85" stroke-linecap="round"/>',
+    '<path d="M-.4 -6.4 C-4.4 -9.8 -5.6 -5 -0.5 -6" fill="none" stroke="#c83b48" stroke-width=".95" stroke-linecap="round"/>',
+    '<path d="M.4 -6.4 C4.4 -9.8 5.6 -5 0.5 -6" fill="none" stroke="#c83b48" stroke-width=".95" stroke-linecap="round"/>',
+    '<path d="M-.9 -6 C-5.8 -4.6 -8.4 -1.8 -8.8 1.4" fill="none" stroke="#c83b48" stroke-width=".85" stroke-linecap="round"/>',
+    '<path d="M.9 -6 C5.8 -4.6 8.4 -1.8 8.8 1.4" fill="none" stroke="#c83b48" stroke-width=".85" stroke-linecap="round"/>',
+    '<circle cx="0" cy="-6.2" r="1.55" fill="#f4cb54" stroke="#be8d1c" stroke-width=".55"/>',
+    '<circle cx="-8.8" cy="1.4" r="1.05" fill="#f4cb54" stroke="#be8d1c" stroke-width=".45"/>',
+    '<path d="M-9.7 2.3 L-7.9 2.3 L-7.25 6.4 L-10.35 6.4Z" fill="#c83b48"/>',
+    '<path d="M-9.25 2.7 L-9.5 6.2 M-8.35 2.7 L-8.1 6.2" fill="none" stroke="#faecc6" stroke-width=".35" stroke-linecap="round"/>',
+    '<circle cx="8.8" cy="1.4" r="1.05" fill="#f4cb54" stroke="#be8d1c" stroke-width=".45"/>',
+    '<path d="M7.9 2.3 L9.7 2.3 L10.35 6.4 L7.25 6.4Z" fill="#d9a63a"/>',
+    '<path d="M8.35 2.7 L8.1 6.2 M9.25 2.7 L9.5 6.2" fill="none" stroke="#faecc6" stroke-width=".35" stroke-linecap="round"/>',
+  ].join(''),
+};
+function avBokSvg(kind) {
+  return `<g transform="translate(52 64.6) scale(.5)">${AV_BOK_SVG[kind] || AV_BOK_SVG.red}</g>`;
+}
 function avProp(prop) {
   if (prop === 'prop_latte') {
     return `<rect x="46.4" y="60.4" width="11.2" height="13.4" rx="2.2" fill="#f6ead8" stroke="#d9c3a6" stroke-width=".8"/>` +
@@ -2674,13 +2809,9 @@ function avProp(prop) {
       `<rect x="50.2" y="63.4" width="3.6" height="2.8" rx=".7" fill="#fff3c4" stroke="#b88a2c" stroke-width=".5"/>` +
       `<circle cx="44.4" cy="72.4" r="1.1" fill="#6b5220"/><circle cx="58.8" cy="72.4" r="1.1" fill="#6b5220"/>`;
   }
-  if (prop === 'prop_bok') {
-    return `<path d="M45.6 60 q6.4 -3.4 12.8 0 l1.4 12.4 q-7.8 3 -15.6 0 Z" fill="#d94638" stroke="#b33a2e" stroke-width=".9"/>` +
-      `<path d="M45.6 60 q6.4 2.4 12.8 0" stroke="#f1c84b" stroke-width="1.5" fill="none"/>` +
-      `<path d="M49 60 l1.2 -3.6 l1.8 3.6 M54.6 60 l-1.2 -3.6 l-1.8 3.6" fill="#e7b93c" stroke="#c99a2a" stroke-width=".5"/>` +
-      `<circle cx="52" cy="56" r="1.5" fill="#f1c84b"/>` +
-      `<path d="M52 63 v3 M52 66 l-1.4 5 M52 66 l1.4 5" stroke="#f1c84b" stroke-width="1.1" stroke-linecap="round" fill="none"/>`;
-  }
+  if (prop === 'prop_bok') return avBokSvg('red');
+  if (prop === 'prop_bok_pink') return avBokSvg('pink');
+  if (prop === 'prop_bok_navy') return avBokSvg('navy');
   if (prop === 'prop_tteokguk') {
     let steam = '';
     for (const sx of [48.2, 52.4, 56.2]) steam += `<path d="M${(sx - 0.51).toFixed(2)} 55.79 A1.5 3.5 0 0 1 ${sx} 49" stroke="#fff" stroke-width="1" stroke-linecap="round" fill="none" opacity=".8"/>`;
