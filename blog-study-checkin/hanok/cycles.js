@@ -54,13 +54,19 @@
   const segs = current => `<div class="cy-seg cy-board" role="group" aria-label="게시판 선택">
     ${toggle('team','우리 조',current==='team')}${toggle('chat','조 채팅',current==='chat')}${toggle('all','전체 게시판',current==='all')}</div>`;
   const tag = (label,cls='') => `<span class="cy-tag ${cls}">${label}</span>`;
-  const label = t => t.required ? '필수' : '선택 '+(Number(t.task_id)-1);
+  // A task is shown as required when the slot says so or its title is prefixed with [필수].
+  const reqPrefix = /^\[필수\]\s*/;
+  const isReq = t => !!(t.required || reqPrefix.test(String(t.content || '')));
+  const taskTitle = t => String(t.content || '').replace(reqPrefix, '');
+  const optionalTasks = () => data.tasks.filter(t => t.content && !isReq(t));
+  const label = t => isReq(t) ? '필수' : '선택 '+(optionalTasks().indexOf(t)+1);
   const bar = (p,cls='') => `<span class="cy-track ${cls}" aria-hidden="true"><i style="width:${pct(p)}%"></i></span>`;
   const face = name => '<span class="cy-face" aria-hidden="true">'+avatarSvg(avEquipOfNick(name),{crop:'face'})+'</span>';
   const trophy = '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5c0 9-12 9-12 0zM6 5H2c0 4 2 6 5 6m11-6h4c0 4-2 6-5 6M12 15v5m-5 1h10"/></svg>';
   let owner, month, page, cycle, day, data, failure, pending, busy, timer;
   let scope, openPost, rankMode, limit, goalEdit, picked, target, rev = 0;
   let chatMsgs = null, chatError = '', chatSending = false, chatDraft = '';
+  let oldOpen = false;
   const drafts = new Map();
   function clearView(){
     scope = 'team'; rankMode = ''; openPost = ''; limit = 10; target = ''; goalEdit = false; picked = 0;
@@ -69,7 +75,8 @@
     ++rev;
     clearTimeout(timer);
     busy = pending = root.inert = false;
-    taskHost.classList.remove('cy-enabled');
+    taskHost.classList.remove('cy-enabled','cy-old-open');
+    oldOpen = false;
     root.removeAttribute('aria-busy');
     data = owner = month = page = failure = null;
     chatMsgs = null; chatError = ''; chatSending = false; chatDraft = '';
@@ -271,20 +278,22 @@
   }
   function tasks(){
     const self = data.posts.filter(p=>p.nickname===owner);
-    const rows = data.tasks.filter(t=>t.content || t.required || self.some(p=>p.task_id===t.task_id));
+    const rows = data.tasks.filter(t=>t.content || isReq(t) || self.some(p=>p.task_id===t.task_id));
     const cards = rows.map(t=>{
       const sent = self.find(p=>p.task_id===t.task_id);
       const selected = t.task_id === target;
+      const req = isReq(t);
       const action = sent ? button('jump-'+esc(sent.post_id),'제출 완료 ›','cy-done') :
         t.content && active() ? button('task-'+t.task_id,selected?'닫기':'제출','cy-link') : '';
-      return `<div class="cy-task${selected?' cy-current':''}">
-        <div class="cy-row">${tag(label(t),t.required?'cy-star':'')}
-          <div class="cy-copy">${esc(t.content) || '<span>등록 전</span>'}</div>${action}</div>
+      return `<div class="cy-task${selected?' cy-current':''}${req?' cy-reqtask':''}">
+        <div class="cy-row">${tag(label(t),req?'cy-star cy-req':'')}
+          <div class="cy-copy">${esc(taskTitle(t)) || '<span>등록 전</span>'}</div>${action}</div>
         ${selected && !sent && t.content && active()?editor():''}</div>`;
     }).join('');
-    const available = data.tasks.filter(t=>t.content && !t.required).length;
+    const available = optionalTasks().length;
+    const requiredCount = data.tasks.filter(t=>t.content && isReq(t)).length;
     return topRanks()+goals()+`<section class="cy-paper">
-      <div class="cy-row"><h3>과제 목록</h3><small>선택 과제 ${available} / 10개 등록</small></div>
+      <div class="cy-row"><h3>과제 목록</h3><small class="cy-taskcount">총 ${requiredCount+available}개 (필수 ${requiredCount} · 선택 ${available})</small></div>
       ${cards}${!available?'<p class="cy-empty">선택 과제가 등록되면 여기에 보여요.</p>':''}
       <p>회차 과제와 매일 글 체크는 따로 기록돼요.</p>
     </section>`;
@@ -363,7 +372,7 @@
       return `<article class="cy-paper cy-post${expanded?' cy-current':''}">
         <div class="cy-row">${face(p.nickname)}<b>${esc(p.nickname)}${self?' (나)':''}</b>
           ${tag(p.team_id+'조')}<small>${esc(String(p.created_at).slice(5,16).replace('T',' '))}</small></div>
-        <div class="cy-copy cy-title"><em>${label(t)}</em> ${esc(t.content)}</div>
+        <div class="cy-copy cy-title"><em>${label(t)}</em> ${esc(taskTitle(t))}</div>
         ${p.focus.length?'<p class="cy-prompts">여기를 봐 주세요 '+p.focus.map(k=>tag(topics[k][0],'cy-ok')).join(' ')+'</p>':''}
         <div class="cy-actions">
           ${url?`<a class="cy-link" target="_blank" rel="noopener noreferrer" href="${url}">글 바로가기 ↗</a>`:''}
@@ -479,8 +488,13 @@
     if (!page || page === 'home') return;
     const body = !data ? (failure?'':'<div class="cy-paper cy-empty" role="status">회차를 불러오고 있어요…</div>') :
       rankMode ? ranks() : isBoard() ? (scope==='chat' ? chat() : posts()) : tasks();
-    root.innerHTML = head()+body;
+    root.innerHTML = head()+body+(page==='tasks' && data && !rankMode ? oldToggle() : '');
     taskHost.classList.toggle('cy-enabled',!!data && page==='tasks');
+    taskHost.classList.toggle('cy-old-open',taskHost.classList.contains('cy-enabled') && oldOpen);
+  }
+  // The old weekly quest card stays folded under the January cycle view; it is one tap away.
+  function oldToggle(){
+    return `<div class="cy-oldrow"><button type="button" class="cy-oldbtn" data-cy="toggle-old" aria-expanded="${oldOpen}">지난 과제(12월) ${oldOpen?'닫기':'보기 ›'}</button></div>`;
   }
   function reveal(){
     el('.cy-current')?.scrollIntoView({block:'nearest'});
@@ -489,6 +503,7 @@
     const b = e.target.closest('[data-cy]');
     if (!b || busy) return;
     const a = b.dataset.cy;
+    if (a==='toggle-old') { oldOpen = !oldOpen; paint(); return; }
     if (['tasks','feedback'].includes(a)) return go(a);
     if (a==='reload') {
       if (isBoard() && scope === 'chat') return chatRequest('cycle_chat_list');

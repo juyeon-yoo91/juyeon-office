@@ -53,7 +53,7 @@
   color:#745632;background:#f5ecdd;font-weight:750;font-size:12px
 }
 :is(#cycles,#cyHomeCard) .cy-ok{color:var(--green);background:var(--light)}
-:is(#cycles,#cyHomeCard) .cy-star{color:#a03f24;background:#ffeadb}
+:is(#cycles,#cyHomeCard) .cy-star,:is(#cycles,#cyHomeCard) .cy-req{color:#a03f24;background:#ffeadb}
 :is(#cycles,#cyHomeCard) .cy-goals{
   background:radial-gradient(ellipse at right top,#e0f2e7,transparent 70%),#fffefa;
   border-color:#d7e2d2;padding:10px 14px 2px
@@ -183,6 +183,9 @@
 }
 #tab-tasks.cy-enabled .hk-page-title h2{font-size:19px}
 #tab-tasks.cy-enabled .hk-page-title h2:before{content:'기존 '}
+#tab-tasks.cy-enabled:not(.cy-old-open)>:is(.hk-page-title,.hk-intro,#hkEmpty,#questCard){display:none}
+#cycles .cy-oldrow{display:flex;justify-content:center;margin:2px 0 14px}
+#cycles .cy-oldbtn{border:1px solid #e3d6c2;background:#fffefa;color:#8a755d;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px}
 @media(max-width:360px){
   :is(#cycles,#cyHomeCard) .cy-paper{padding:12px}
   :is(#cycles,#cyHomeCard) .cy-goals{padding:9px 12px 1px}
