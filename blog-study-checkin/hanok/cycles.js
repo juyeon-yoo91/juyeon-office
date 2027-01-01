@@ -27,6 +27,7 @@
   homeCard.addEventListener('click',e=>{
     if (!homeCard.hidden && !data) return;
     const b = e.target.closest('[data-cy]');
+    if (b && b.dataset.cy === 'home-chat') return goChat();
     if (!b || b.dataset.cy === 'home-feedback') go('feedback');
   });
   const daily = document.createElement('button');
@@ -91,6 +92,14 @@
     clearView();
     switchTab(tab);
     window.scrollTo(0,0);
+  }
+  // 홈 '이번 달 우리 조' 카드의 조 채팅 버튼: 게시판으로 이동하자마자 같은 조 채팅방을 연다.
+  function goChat(){
+    go('feedback');
+    scope = 'chat';
+    paint();
+    if (chatMsgs === null) chatRequest();
+    else chatScroll();
   }
   function sync(tab){
     const m = sessionKey();
@@ -160,6 +169,7 @@
     if (busy || (!write && pending)) return;
     if (write && !active()) { toast('진행 중인 회차만 등록할 수 있어요.'); return; }
     const seq = ++rev, formKey = draftId();
+    const goalBefore = action === 'cycle_goal' && data ? {goal: mine().goal, changes: Number(mine().goal_changes) || 0} : null;
     const anchor = write && openPost ? el('.cy-current') : null;
     const y = anchor?.getBoundingClientRect().top;
     pending = true; busy = write;
@@ -185,7 +195,11 @@
         ok = true;
         if (write) {
           drafts.delete(formKey);
-          if (action === 'cycle_goal') { goalEdit = false; picked = 0; toast('이번 회차 목표를 저장했어요.'); }
+          if (action === 'cycle_goal') {
+            goalEdit = false; picked = 0;
+            toast(goalBefore && goalBefore.goal && (Number(mine().goal_changes) || 0) > goalBefore.changes
+              ? '목표를 변경했어요. 회차당 변경은 1번까지예요.' : '이번 회차 목표를 저장했어요.');
+          }
           if (action === 'cycle_post') { target = ''; toast('과제를 제출했어요. 피드백 게시판에서 볼 수 있어요.'); }
           if (action === 'cycle_comment') toast('익명으로 댓글을 남겼어요.');
         }
@@ -224,15 +238,20 @@
       ${failure?`<p class="cy-alert" role="alert">${esc(failure)}</p>`:''}`;
   }
   function goals(){
-    const me = mine(), goal = me.goal, editing = (!goal || goalEdit) && active();
+    const me = mine(), goal = me.goal, changes = Number(me.goal_changes) || 0;
+    // 최초 설정은 그대로, 중간 변경은 회차당 딱 1번만.
+    const canChange = active() && (!goal || changes < 1);
+    const editing = canChange && goalEdit;
+    const control = canChange ? button('edit',editing?'취소':goal?'목표 변경 (1회 남음)':'목표 설정','cy-quiet')
+      : goal ? '<span class="cy-goalused">변경 완료 (1/1)</span>' : '';
     const pick = editing ? `<div class="cy-picker" role="group" aria-label="목표 개수">${range(6).map(i=>
       toggle('pick-'+(i+1),i+1+'개',picked===i+1)).join('')}</div>
+      ${goal ? '<p class="cy-goalhint">목표 변경은 회차당 1번만 가능해요.</p>' : ''}
       ${button('save-goal',picked ? picked+'개로 목표 저장' : '목표를 골라 주세요','cy-main',picked?'':'disabled')}` : '';
     const note = me.complete ? '필수 과제와 목표 개수를 모두 채웠어요.' :
       goal && me.done>=goal ? '목표 개수를 채웠어요. 필수 과제까지 제출하면 완주해요.' : '';
     return `<section class="cy-paper cy-goals">
-      <div class="cy-row cy-goalhead"><h3>나의 목표</h3>${me.complete?tag('✓ 완주','cy-ok'):''}
-      ${active() && goal ? button('edit',editing?'취소':'목표 변경','cy-quiet'):''}</div>
+      <div class="cy-row cy-goalhead"><h3>나의 목표</h3>${me.complete?tag('✓ 완주','cy-ok'):''}${control}</div>
       <div class="cy-goalprog"><span class="cy-total"><strong>${me.done}</strong> / ${goal||'미설정'}${goal?'개':''}</span>
         ${bar(goal ? me.done/goal*100 : 0)}
         <span class="cy-pct">${goal?Math.floor(pct(me.done/goal*100))+'%':'목표 2~7개'}</span></div>
@@ -330,7 +349,7 @@
       ? `<div class="cy-row"><h3>이번 달 우리 조</h3></div>
         <div class="cy-empty" role="status">우리 조 불러오는 중…</div>`
       : `<div class="cy-row"><h3>이번 달 우리 조</h3>${tag(data.team_id+'조','cy-ok')}
-        ${button('home-feedback','우리 조 피드백 <span aria-hidden="true">›</span>','cy-more')}</div>
+        <span class="cy-homelinks">${button('home-chat','<i class="cy-emoji" aria-hidden="true">💬</i> 조 채팅 <span aria-hidden="true">›</span>','cy-more')}${button('home-feedback','우리 조 피드백 <span aria-hidden="true">›</span>','cy-more')}</span></div>
         <div class="cy-members">${slimMembers()}</div>
         <div class="cy-row cy-foot"><span>${data.cycle}회차 · 댓글 남긴 반원 <b>${mine().participation}/5명</b></span></div>`;
   }
@@ -453,6 +472,7 @@
     } finally {
       chatSending = false;
       if (seq === rev) {
+        pending = false;
         root.setAttribute('aria-busy','false');
         if (page && page !== 'home' && !root.hidden) {
           paint();
