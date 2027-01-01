@@ -1162,11 +1162,8 @@
   .bp-head{display:flex; align-items:center; justify-content:space-between; gap:7px; margin:0 1px 8px}
   .bp-head h2{margin:0; font-size:14.5px; font-weight:800; letter-spacing:-.04em; color:var(--ink);
     white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis}
-  .bp-head .basis,.bp-sub .basis{flex:0 0 auto; gap:3px; padding:3px; border-radius:10px}
-  .bp-head .basis button,.bp-sub .basis button{font-size:11px; font-weight:800; padding:5px 8px; border-radius:8px; letter-spacing:-.03em}
-  .bp-head .bp-main button{font-size:12px; padding:6px 11px; letter-spacing:-.04em}
-  .bp-sub{display:flex; justify-content:flex-end; margin:0 1px 7px}
-  #boardPersonPane[hidden],#cyTeamRank[hidden]{display:none}
+  .bp-head .basis{flex:0 0 auto; gap:3px; padding:3px; border-radius:10px}
+  .bp-head .basis button{font-size:11px; font-weight:800; padding:5px 8px; border-radius:8px; letter-spacing:-.03em}
   #boardPodium{margin:0}
   /* 시상대 위 컴팩트 바 — 내 순위(기준 토글 연동) + 🏅 연말 결산 카드 버튼 */
   .bp-now{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 9px; min-width:0}
@@ -1343,14 +1340,14 @@
   }
 </style>
 <link rel="stylesheet" href="hanok/season.css?v=11">
-<script src="hanok/season.js?v=13" defer></script>
+<script src="hanok/season.js?v=14" defer></script>
 <link rel="stylesheet" href="hanok/income.css?v=6">
 <script src="hanok/income.js?v=10" defer></script>
 <script src="hanok/income-app.js?v=1" defer></script>
 <link rel="stylesheet" href="hanok/feedback.css?v=1">
 <script src="hanok/feedback.js?v=2" defer></script>
-<link rel="stylesheet" href="hanok/cycles.css?v=2">
-<script src="hanok/cycles.js?v=2" defer></script>
+<link rel="stylesheet" href="hanok/cycles.css?v=3">
+<script src="hanok/cycles.js?v=3" defer></script>
 </head>
 <body>
 <!-- 🌸 설날 복주머니 우체통 일러스트 (버튼·건의함 모달에서 같이 씀) -->
@@ -1411,7 +1408,7 @@
       <div class="hero-copy">
         <p class="study-name">블로그 포스팅 체크</p>
         <h1>케넨11월x제이 <span>스터디</span></h1>
-        <p class="sub">순위·피드백 · 포스팅 체크 · 출석부</p>
+        <p class="sub">순위·피드백 · 포스팅 체크 · 복주머니</p>
       </div>
       <button type="button" class="hd-mail" id="btnMailbox" aria-label="건의함 열기" title="복주머니 건의함">
         <span class="hd-mail-art"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><use href="#santaMailbox"></use></svg></span>
@@ -1595,7 +1592,7 @@
           <div id="rgBookPane" hidden>
             <label for="rgBookPage">오늘까지 읽은 페이지 (0 ~ 528p)</label>
             <input id="rgBookPage" type="number" inputmode="numeric" min="0" max="528" placeholder="예: 120">
-            <p class="hint">진도는 <b>🗓️ 전체 출석부</b> 맨 아래 ‘독서 상황판’에 게이지로 보여요.</p>
+            <p class="hint">진도는 <b>🗓️ 전체 복주머니</b> 맨 아래 ‘독서 상황판’에 게이지로 보여요.</p>
           </div>
         </div>
         <button class="btn gold full" id="btnJoin">가입하고 시작하기</button>
@@ -1711,7 +1708,7 @@
           <p class="msg" id="bookMsg"></p>
         </div>
         <div id="bookOff" hidden>
-          <p class="bookoff">케넨 책(528p)도 같이 읽고 있다면 진도를 켜 두세요. <b>🗓️ 전체 출석부</b> 맨 아래 ‘독서 상황판’에 게이지로 나와요.</p>
+          <p class="bookoff">케넨 책(528p)도 같이 읽고 있다면 진도를 켜 두세요. <b>🗓️ 전체 복주머니</b> 맨 아래 ‘독서 상황판’에 게이지로 나와요.</p>
           <button class="btn ghost full" id="btnBookOn">📚 책 있음으로 설정하기</button>
           <p class="msg" id="bookOffMsg"></p>
         </div>
@@ -1730,28 +1727,19 @@
       <div class="bpcard" id="boardPodiumCard">
         <div class="bp-head">
           <h2>🏆 이번 달 순위</h2>
-          <div class="basis bp-main" role="group" aria-label="이번 달 순위 개인·조 보기">
-            <button type="button" data-brk="person" class="on" aria-pressed="true">개인</button>
-            <button type="button" data-brk="team" aria-pressed="false">조</button>
+          <div class="basis" data-scope="board" role="group" aria-label="이번 달 순위 기준">
+            <button type="button" data-abasis="total" class="on" aria-pressed="true">전체글 기준</button>
+            <button type="button" data-abasis="cpa" aria-pressed="false">CPA 기준</button>
           </div>
         </div>
-        <div id="boardPersonPane">
-          <div class="bp-sub">
-            <div class="basis" data-scope="board" role="group" aria-label="이번 달 순위 기준">
-              <button type="button" data-abasis="total" class="on" aria-pressed="true">전체글 기준</button>
-              <button type="button" data-abasis="cpa" aria-pressed="false">CPA 기준</button>
-            </div>
-          </div>
-          <div class="bp-now" id="boardNowBar">
-            <div class="bp-now-me" id="boardMyRank" aria-live="polite"><span class="bp-me-txt">내 순위 집계 중…</span></div>
-            <button type="button" class="btn gold bp-recap-btn" id="btnBoardRecap">🏅 연말 결산 카드</button>
-          </div>
-          <div class="tpodium" id="boardPodium" aria-live="polite"></div>
+        <div class="bp-now" id="boardNowBar">
+          <div class="bp-now-me" id="boardMyRank" aria-live="polite"><span class="bp-me-txt">내 순위 집계 중…</span></div>
+          <button type="button" class="btn gold bp-recap-btn" id="btnBoardRecap">🏅 연말 결산 카드</button>
         </div>
-        <div id="cyTeamRank" hidden></div>
+        <div class="tpodium" id="boardPodium" aria-live="polite"></div>
       </div>
       <div class="sectTitle">
-        <h2>전체 출석부</h2>
+        <h2>전체 복주머니</h2>
         <span class="side" id="boardSide"></span>
       </div>
       <div class="gridwrap">
@@ -2023,7 +2011,7 @@
       <button type="button" class="mb-cat" data-cat="오류/불편">🛠️ 오류/불편</button>
       <button type="button" class="mb-cat" data-cat="기타">💌 기타</button>
     </div>
-    <textarea id="mbContent" maxlength="1000" placeholder="예: 출석부에 내 이름이 항상 맨 위에 있으면 좋겠어요!"></textarea>
+    <textarea id="mbContent" maxlength="1000" placeholder="예: 복주머니에 내 이름이 항상 맨 위에 있으면 좋겠어요!"></textarea>
     <div class="mb-count" id="mbCount">0 / 1,000자</div>
     <label class="mb-anon" id="mbAnonWrap" for="mbAnon">
       <input type="checkbox" id="mbAnon" checked> <span id="mbAnonLbl">익명으로 보내기</span>
@@ -4722,7 +4710,7 @@ function renderBoardPodium(unavailable = false){
   const pod = $('#boardPodium');
   if (!pod) return;
   const basis = state.allBasis === 'cpa' ? 'cpa' : 'total';
-  $$('#boardPersonPane .basis button').forEach(b => {
+  $$('#boardPodiumCard .basis button').forEach(b => {
     const on = (b.dataset.abasis || 'total') === basis;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -6135,24 +6123,11 @@ $$('#rkPane-all .basis button').forEach(b => b.addEventListener('click', () => {
   renderOverallRanks();
 }));
 /* 트리만들기 탭 · 이번 달 순위 기준 토글 — 내 대시보드와 같은 기준(state.allBasis)을 함께 바꾼다 */
-$$('#boardPersonPane .basis button').forEach(b => b.addEventListener('click', () => {
+$$('#boardPodiumCard .basis button').forEach(b => b.addEventListener('click', () => {
   state.allBasis = (b.dataset.abasis === 'cpa') ? 'cpa' : 'total';
   renderOverallRanks();
   renderBoardPodium();
 }));
-/* 🏆 출석부 '이번 달 순위' 개인 / 조 보기 — 조는 cycles.js가 같은 회차 데이터로 이 자리에 그린다 */
-function setBoardRankView(view){
-  const team = view === 'team';
-  $$('#boardPodiumCard .bp-main button').forEach(b => {
-    const on = (b.dataset.brk === 'team') === team;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  const person = $('#boardPersonPane');
-  if (person) person.hidden = team;
-  window.StudyCycles?.boardTeam(team);
-}
-$$('#boardPodiumCard .bp-main button').forEach(b => b.addEventListener('click', () => setBoardRankView(b.dataset.brk)));
 if ($('#btnAllMore')) {
   $('#btnAllMore').addEventListener('click', () => {
     state.allExpanded = !state.allExpanded;

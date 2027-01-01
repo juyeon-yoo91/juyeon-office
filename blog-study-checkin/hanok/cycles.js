@@ -3,8 +3,6 @@
   'use strict';
   const taskHost = document.querySelector('#tab-tasks');
   const boardHost = document.querySelector('#tab-feedback');
-  // 출석부 '이번 달 순위'의 조 탭이 같은 회차 데이터를 이 자리에 그린다.
-  const rankHost = document.querySelector('#cyTeamRank');
   if (!taskHost || !boardHost || state.demo ||
       !getComputedStyle(document.documentElement).getPropertyValue('--cycles-loaded').trim()) return;
 
@@ -63,7 +61,6 @@
   let owner, month, page, cycle, day, data, failure, pending, busy, timer;
   let scope, openPost, rankMode, limit, goalEdit, picked, target, rev = 0;
   let chatMsgs = null, chatError = '', chatSending = false, chatDraft = '';
-  let teamOn = false, teamMode = 'round';   // 출석부 이번 달 순위: 조 탭 선택 · 회차/월 누적
   const drafts = new Map();
   function clearView(){
     scope = 'team'; rankMode = ''; openPost = ''; limit = 10; target = ''; goalEdit = false; picked = 0;
@@ -82,7 +79,6 @@
     drafts.clear();
     clearView();
     homeState();
-    boardPaint();
   }
   function go(tab){
     clearView();
@@ -103,9 +99,7 @@
     if (activeDay() !== day && !busy) {
       day = activeDay(); cycle = day; data = null; pending = false; ++rev; clearView();
     }
-    // 출석부 '이번 달 순위'의 조 탭은 같은 cycle_view 데이터를 그 자리에서 보여 준다.
-    const inTeamRank = tab === 'board' && teamOn;
-    if (tab !== 'feedback' && tab !== 'tasks' && !inTeamRank) {
+    if (tab !== 'feedback' && tab !== 'tasks') {
       const atHome = tab === 'home';
       const entering = atHome && page !== 'home';
       page = atHome ? 'home' : '';
@@ -115,23 +109,7 @@
         cycle = activeDay(); data = null; failure = ''; pending = false; ++rev; clearView();
       }
       homeState();
-      boardPaint();
       if (atHome && !pending && !busy && (entering || (!data && !failure))) request();
-      return;
-    }
-    if (inTeamRank) {
-      const entering = page !== 'board';
-      page = 'board';
-      root.hidden = true; clearTimeout(timer);
-      clearView();
-      // The board rank always shows the round in progress, not a round picked on the board.
-      if (entering && cycle !== activeDay() && !busy) {
-        cycle = activeDay(); data = null; failure = ''; pending = false; ++rev;
-      }
-      boardPaint();
-      if (!pending && !data && !failure) request();
-      else schedule();
-      homeState();
       return;
     }
     if (page !== tab) {
@@ -159,7 +137,7 @@
   }
   function schedule(){
     clearTimeout(timer);
-    if (page && page !== 'home' && (page === 'board' || !root.hidden) && data && !document.hidden) timer = setTimeout(()=>{
+    if (page && page !== 'home' && !root.hidden && data && !document.hidden) timer = setTimeout(()=>{
       // The chat room refreshes only with its own button so typing is never interrupted.
       if (isBoard() && scope === 'chat') return schedule();
       if (!pending && !target && !openPost && !goalEdit) request();
@@ -227,11 +205,13 @@
   }
   function head(){
     const name = rankMode ? '조별 순위' : isBoard() ? '조별 피드백' : '회차 과제';
+    // 과제제출 화면은 상단 조별 순위 카드가 전체 보기를 맡으므로 헤더의 조별 순위 버튼을 거둔다.
+    const submit = page === 'tasks' && !rankMode;
     const links = rankMode ? button('close-ranks','‹ 돌아가기','cy-link') :
-      button('ranks',trophy+' 조별 순위','cy-link');
+      submit ? '' : button('ranks',trophy+' 조별 순위','cy-link');
     return `<div class="cy-head"><h2>${monthLabel()} ${name}</h2>${links}</div>
-      <div class="cy-seg" role="group" aria-label="회차 선택">${range(3).map(i=>
-        toggle('cycle-'+i,i+'회차'+(i===day?'<i aria-label="진행 중"></i>':''),i===cycle)).join('')}</div>
+      <div class="cy-seg${submit?' cy-submit':''}" role="group" aria-label="회차 선택">${range(3).map(i=>
+        toggle('cycle-'+i,i+'회차'+(submit?' 제출':'')+(i===day?'<i aria-label="진행 중"></i>':''),i===cycle)).join('')}</div>
       <div class="cy-meta"><span>${data?fmtMD(data.start)+' ~ '+fmtMD(data.end):cycle+'회차'} · ${cycle===day?'진행 중':cycle<day?'종료':'예정'}</span>
       <span class="cy-status" role="status"></span>${button('reload','↻ 새로고침','cy-quiet')}</div>
       ${failure?`<p class="cy-alert" role="alert">${esc(failure)}</p>`:''}`;
@@ -241,16 +221,36 @@
     const pick = editing ? `<div class="cy-picker" role="group" aria-label="목표 개수">${range(6).map(i=>
       toggle('pick-'+(i+1),i+1+'개',picked===i+1)).join('')}</div>
       ${button('save-goal',picked ? picked+'개로 목표 저장' : '목표를 골라 주세요','cy-main',picked?'':'disabled')}` : '';
+    const note = me.complete ? '필수 과제와 목표 개수를 모두 채웠어요.' :
+      goal && me.done>=goal ? '목표 개수를 채웠어요. 필수 과제까지 제출하면 완주해요.' : '';
     return `<section class="cy-paper cy-goals">
-      <div class="cy-row"><h3>나의 목표</h3>${me.complete?tag('✓ 완주','cy-ok'):''}
+      <div class="cy-row cy-goalhead"><h3>나의 목표</h3>${me.complete?tag('✓ 완주','cy-ok'):''}
       ${active() && goal ? button('edit',editing?'취소':'목표 변경','cy-quiet'):''}</div>
-      <div class="cy-total"><strong>${me.done}</strong> / ${goal||'미설정'}${goal?'개':''}
-        <span>${goal?Math.floor(pct(me.done/goal*100))+'%':'목표 2~7개'}</span></div>
-      ${bar(goal ? me.done/goal*100 : 0)}
-      <p>${me.complete?'필수 과제와 목표 개수를 모두 채웠어요.':
-        goal && me.done>=goal?'목표 개수를 채웠어요. 필수 과제까지 제출하면 완주해요.':
-        '필수 1개를 포함해 목표를 채우면 완주해요.'}</p>${pick}
+      <div class="cy-goalprog"><span class="cy-total"><strong>${me.done}</strong> / ${goal||'미설정'}${goal?'개':''}</span>
+        ${bar(goal ? me.done/goal*100 : 0)}
+        <span class="cy-pct">${goal?Math.floor(pct(me.done/goal*100))+'%':'목표 2~7개'}</span></div>
+      ${note?`<p class="cy-goalnote">${note}</p>`:''}${pick}
       <div class="cy-next">${button('feedback','우리 조 피드백 <span>›</span>','cy-text')}</div>
+    </section>`;
+  }
+  // 과제제출 상단의 슬림 조별 순위 — 상위 3개 조와 3위 밖이면 우리 조만 덧붙이고, 전체 보기는 순위 표로 연다.
+  function topRanks(){
+    const rows = data.ranks, started = rows.some(r=>r.score>0);
+    const top = started ? rows.slice(0,3) : [];
+    const ours = rows.find(r=>r.team_id === data.team_id);
+    const row = r => {
+      const our = r.team_id === data.team_id, ranked = started && r.score > 0;
+      return `<div class="cy-trrow${our?' cy-ourrow':''}">
+        <b class="cy-trbadge${ranked&&r.rank<=3?' cy-medal cy-place-'+r.rank:''}" aria-label="${ranked?r.rank+'위':'집계 전'}">${ranked?r.rank+'위':'–'}</b>
+        <b>${r.team_id}조</b>${our?'<em>우리 조</em>':''}<strong>${score(r.score)}점</strong></div>`;
+    };
+    const extra = ours && !top.includes(ours);
+    return `<section class="cy-paper cy-topranks" aria-label="조별 순위">
+      <div class="cy-row cy-trhead"><h3>🏆 조별 순위</h3><small>${started?cycle+'회차 점수':'집계 전'}</small>
+        ${button('ranks','전체 보기 ›','cy-text cy-trall')}</div>
+      ${rows.length?top.map(row).join('')+(extra?'<div class="cy-trmore">'+row(ours)+'</div>':'')
+        :'<p>조별 순위가 준비되면 여기에 보여요.</p>'}
+      ${rows.length&&!started?'<p class="cy-trnote">첫 점수가 나오면 상위 3개 조가 여기에 보여요.</p>':''}
     </section>`;
   }
   const draftId = () => [cycle,target?'task':'post',target||openPost].join('/');
@@ -283,7 +283,7 @@
         ${selected && !sent && t.content && active()?editor():''}</div>`;
     }).join('');
     const available = data.tasks.filter(t=>t.content && !t.required).length;
-    return goals()+`<section class="cy-paper">
+    return topRanks()+goals()+`<section class="cy-paper">
       <div class="cy-row"><h3>과제 목록</h3><small>선택 과제 ${available} / 10개 등록</small></div>
       ${cards}${!available?'<p class="cy-empty">선택 과제가 등록되면 여기에 보여요.</p>':''}
       <p>회차 과제와 매일 글 체크는 따로 기록돼요.</p>
@@ -455,8 +455,8 @@
       }
     }
   }
-  function ranks(mode = rankMode){
-    const monthly = mode === 'month';
+  function ranks(){
+    const monthly = rankMode==='month';
     const rows = monthly?data.monthly:data.ranks;
     const started = rows.some(r=>r.score>0);
     return `<div class="cy-seg cy-board" role="group" aria-label="순위 기준">
@@ -475,39 +475,8 @@
         <p>어느 조든 이번 회차에 서로 다른 반원 5명에게 댓글을 쓰면 참여율이 100%예요. 같은 사람에게는 한 번만 집계해요.</p>
         <p>월 누적은 시작한 회차들의 평균이에요. 이 화면을 열어 두면 1분마다 갱신돼요.</p></section>`;
   }
-  // 출석부 '이번 달 순위'의 조 탭 — 같은 사이클 데이터와 스타일로 그 자리에 그린다.
-  function boardPaint(){
-    if (!rankHost) return;
-    rankHost.hidden = !teamOn;
-    if (!teamOn) { if (rankHost.childNodes.length) rankHost.replaceChildren(); return; }
-    if (!owner) {
-      const waiting = !!(state.me && state.pin && !state.summary);
-      rankHost.innerHTML = `<div class="cy-paper cy-empty" role="status">${waiting
-        ? '회차 정보를 불러오고 있어요…' : '로그인하면 조별 순위를 볼 수 있어요.'}</div>`;
-      return;
-    }
-    if (!data) {
-      rankHost.innerHTML = failure
-        ? `<div class="cy-paper cy-empty" role="alert">${esc(failure)} ${button('reload','↻ 다시 불러오기','cy-link')}</div>`
-        : '<div class="cy-paper cy-empty" role="status">회차 정보를 불러오고 있어요…</div>';
-      return;
-    }
-    rankHost.innerHTML = ranks(teamMode);
-  }
-  rankHost?.addEventListener('click',e=>{
-    const b = e.target.closest('[data-cy]');
-    if (!b || busy) return;
-    const a = b.dataset.cy;
-    if (a === 'round' || a === 'month') {
-      teamMode = a === 'month' ? 'month' : 'round';
-      boardPaint();
-    } else if (a === 'reload') {
-      failure = ''; boardPaint(); request();
-    }
-  });
   function paint(){
     if (!page || page === 'home') return;
-    if (page === 'board') { root.hidden = true; boardPaint(); return; }
     const body = !data ? (failure?'':'<div class="cy-paper cy-empty" role="status">회차를 불러오고 있어요…</div>') :
       rankMode ? ranks() : isBoard() ? (scope==='chat' ? chat() : posts()) : tasks();
     root.innerHTML = head()+body;
@@ -594,7 +563,6 @@
       request('cycle_comment',{post_id:openPost,comment});
     }
   });
-  window.StudyCycles = {sync,signOut,
-    boardTeam(on){ teamOn = !!on; sync(state.tab || ''); }};
+  window.StudyCycles = {sync,signOut};
   sync(state.tab);
 })();

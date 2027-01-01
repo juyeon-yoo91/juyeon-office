@@ -145,9 +145,9 @@
   const sub=$el('#boardSide').parentElement;
   const tools=document.createElement('div');
   tools.id='hkTools';
-  tools.innerHTML='<div class="hk-row"><h2>우리 반 출석부</h2>'+button('write','✎ 글 체크','hk-accent')+'</div>'+
+  tools.innerHTML='<div class="hk-row"><h2>우리 반 복주머니</h2>'+button('write','✎ 글 체크','hk-accent')+'</div>'+
     '<div class="hk-social" id="hkToday"></div>'+
-    '<div class="hk-tabs">'+button('rows','전체 출석부')+button('ranks','이번 달 순위')+button('mine','내 기록')+'</div>'+
+    '<div class="hk-tabs">'+button('rows','전체 복주머니')+button('ranks','이번 달 순위')+button('mine','내 기록')+'</div>'+
     '<div id="hkFilter"><div class="hk-row"><label><input id="hkFind" type="search" placeholder="이름 찾기" aria-label="스터디원 이름 찾기"></label>'+
     button('today','오늘로')+button('legend','배지 안내')+'</div><p id="hkHint">이름이나 날짜 칸을 눌러 기록을 확인해 보세요.</p></div>';
   board.prepend(tools);
@@ -238,7 +238,7 @@
     const days=Array.from({length:7},(_,i)=>addDays(start,i)).filter(x=>x>=s.start&&x<=s.end);
     const badge=heartBadgeNick(n)+fireBadge(m)+questMedalBadge(n);
     const metric=(v,k)=>'<div><strong>'+v+'</strong><small>'+k+'</small></div>';
-    show(own(m)?'내 기록':'친구의 출석부',
+    show(own(m)?'내 기록':'친구의 복주머니',
       '<div class="hk-profile">'+avatarSvg(avOfMember(m).equip,{})+'<div><strong>'+esc(n)+'</strong> '+badge+
       '<p>이번 달 최고 '+computeTreeStreak(m,s).best+'일 연속 완성</p></div></div>'+
       '<div class="hk-stats">'+metric((Number(m.total)||0)+'편','쓴 글')+
@@ -280,7 +280,7 @@
     }
   });
   function legend(){
-    show('출석부 읽는 법','<div class="hk-explain">'+
+    show('복주머니 읽는 법','<div class="hk-explain">'+
       '<b>💖 피드백 왕</b><p>피드백을 한 번 이상 쓴 친구 중 누적 횟수 상위 3명이에요. 동점이면 피드백 코인, 이름순으로 정해요.</p>'+
       '<b>🔥 연속 완성</b><p>이번 달에 5일 이상 연속으로 완성한 적이 있으면 불꽃이 남아요. 방어권으로 채운 날도 포함돼요.</p>'+
       '<b>🏅 과제 완주</b><p>메달 옆 숫자는 주간 과제를 모두 마친 주의 수예요.</p>'+
@@ -551,7 +551,7 @@
     news.classList.toggle('is-live',live);
     const item=queue[cursor%queue.length];
     $el('#ajStory').innerHTML=item?(avFaceHtml(item.m)+'<strong>'+esc(item.m.nickname)+'</strong><span>'+item.text+'</span>'):
-      ('<span>'+(!snapshot?'출석부를 불러오고 있어요.':'오늘 첫 글의 주인공을 기다려요.')+'</span>');
+      ('<span>'+(!snapshot?'복주머니를 불러오고 있어요.':'오늘 첫 글의 주인공을 기다려요.')+'</span>');
   }
   function newsList(){
     const box=$el('#ajStories');
@@ -586,7 +586,7 @@
     const m=meMember(),s=state.summary?.study;
     if(Date.now()<midnightKST)return {hint:'1월 1일 시작',label:'하루 한 편 쓰면 뽑기권 한 장',state:'before'};
     if(!m)return {hint:state.me?'확인 중':'로그인',label:'하루 한 편 쓰면 뽑기권 한 장',state:state.me?'sync':'login'};
-    if(!s?.today || s.today<cutover || s.today>s.end || s.today<s.start)return {hint:'확인 중',label:'새해 출석부를 기다리고 있어요',state:'sync'};
+    if(!s?.today || s.today<cutover || s.today>s.end || s.today<s.start)return {hint:'확인 중',label:'새해 복주머니를 기다리고 있어요',state:'sync'};
     const dates=Object.keys({...m.days,...m.day_posts}).filter(d=>d>=cutover&&d>=s.start&&d<=s.today&&postCountOf(m,d)>0);
     const today=dates.includes(s.today);
     const wallet=m.seollal_tickets;
@@ -691,7 +691,7 @@
   const taskIcon='<svg class="hk-task-icon" viewBox="0 0 42 42" aria-hidden="true"><g transform="rotate(-9 20 20)" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="27" height="33" rx="4" fill="#448073" stroke="#295747" stroke-width=".9"/><rect x="9" y="7" width="21.5" height="28.5" rx="2" fill="#ffebc6" stroke="#d69e54"/><path d="M12 14h16M12 20h14M12 26h14M12 31h10" stroke="#cfb18d" stroke-width="1.4"/><path d="M13 13l2 2 3-4m-5 8 2 2 3-4" stroke="#cb422b" stroke-width="2" fill="none"/><rect x="14" y="3" width="11" height="5" rx="2" fill="#ffb937" stroke="#b8702c"/></g><g transform="rotate(32 30 24)"><path d="M27 8h6v22l-3 6-3-6Z" fill="#f6ae36" stroke="#af6129"/><path fill="#fbe1ae" d="M27 30h6l-3 6Z"/><path d="M28.5 33h3L30 36Z" fill="#342219"/><rect x="27" y="7" width="6" height="6" fill="#dc5435" rx="1"/><path d="M28 14h4" stroke="#fff3d5" stroke-width="2"/></g></svg>';
   const pen='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15 16 3q2-2 4 0t0 4L8 19l-5 1 1-5ZM14 5l4 4m-6 11h9"/></svg>';
   nav.querySelector('[data-tab="board"]').insertAdjacentHTML('beforebegin',
-    '<button type="button" data-tab="tasks" class="tab" aria-controls="tab-tasks">'+taskIcon+'과제제출</button>');
+    '<button type="button" data-tab="tasks" class="tab" aria-controls="tab-tasks">'+taskIcon+'과제</button>');
   const tasks=document.createElement('section'), feedback=document.createElement('section');
   tasks.id='tab-tasks'; tasks.hidden=true;
   feedback.id='tab-feedback'; feedback.hidden=true;
@@ -723,11 +723,11 @@
   }
   const back=$el('#btnBackHome');
   back.before(Object.assign(document.createElement('button'),{
-    className:'backbtn',type:'button',id:'hkToTasks',textContent:'← 과제제출로 돌아가기',hidden:true
+    className:'backbtn',type:'button',id:'hkToTasks',textContent:'← 과제로 돌아가기',hidden:true
   }));
   $el('#hkToTasks').onclick=()=>{switchTab('tasks');window.scrollTo(0,0);};
   nav.querySelector('[data-tab="tasks"]').onclick=()=>switchTab('tasks');
-  const labels={home:[6,'홈'],board:[1,'출석부'],resources:[2,'자료실'],shop:[3,'상점']};
+  const labels={home:[6,'홈'],board:[1,'복주머니'],resources:[2,'자료실'],shop:[3,'상점']};
   for(const b of nav.querySelectorAll('[data-tab]')){
     const item=labels[b.dataset.tab];
     if(item){
@@ -772,7 +772,7 @@
   original.id='hkExtra';original.hidden=true;
   original.append(hero.querySelector('.hero-top'),hero.querySelector('.hero-main'));
   const deadlineLabel='한국 시간 새벽 '+STUDY_ROLLOVER_HOUR+'시 마감';
-  original.insertAdjacentHTML('beforeend','<p>CPA를 한 편 이상 포함해 하루 3편을 체크하면 복주머니가 완성돼요. 매일 '+deadlineLabel+'이에요.</p>'+button('class','친구들 출석부 보기 ›'));
+  original.insertAdjacentHTML('beforeend','<p>CPA를 한 편 이상 포함해 하루 3편을 체크하면 복주머니가 완성돼요. 매일 '+deadlineLabel+'이에요.</p>'+button('class','친구들 복주머니 보기 ›'));
   hero.prepend(original);
   original.insertAdjacentHTML('beforebegin','<div class="hk-pouch"><div class="hk-pocket-main"><div class="hk-pocket-heading">'+
     button('info','오늘의 복주머니 <span aria-hidden="true">ⓘ</span>','hk-info','aria-label="오늘의 복주머니 상세" aria-expanded="false" aria-controls="hkExtra"')+
