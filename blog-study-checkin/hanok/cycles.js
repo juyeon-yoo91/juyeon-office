@@ -3,6 +3,8 @@
   'use strict';
   const taskHost = document.querySelector('#tab-tasks');
   const boardHost = document.querySelector('#tab-feedback');
+  // 출석부 '이번 달 순위'의 조 탭이 같은 회차 데이터를 이 자리에 그린다.
+  const rankHost = document.querySelector('#cyTeamRank');
   if (!taskHost || !boardHost || state.demo ||
       !getComputedStyle(document.documentElement).getPropertyValue('--cycles-loaded').trim()) return;
 
@@ -61,6 +63,7 @@
   let owner, month, page, cycle, day, data, failure, pending, busy, timer;
   let scope, openPost, rankMode, limit, goalEdit, picked, target, rev = 0;
   let chatMsgs = null, chatError = '', chatSending = false, chatDraft = '';
+  let teamOn = false, teamMode = 'round';   // 출석부 이번 달 순위: 조 탭 선택 · 회차/월 누적
   const drafts = new Map();
   function clearView(){
     scope = 'team'; rankMode = ''; openPost = ''; limit = 10; target = ''; goalEdit = false; picked = 0;
@@ -79,6 +82,7 @@
     drafts.clear();
     clearView();
     homeState();
+    boardPaint();
   }
   function go(tab){
     clearView();
@@ -99,7 +103,9 @@
     if (activeDay() !== day && !busy) {
       day = activeDay(); cycle = day; data = null; pending = false; ++rev; clearView();
     }
-    if (tab !== 'feedback' && tab !== 'tasks') {
+    // 출석부 '이번 달 순위'의 조 탭은 같은 cycle_view 데이터를 그 자리에서 보여 준다.
+    const inTeamRank = tab === 'board' && teamOn;
+    if (tab !== 'feedback' && tab !== 'tasks' && !inTeamRank) {
       const atHome = tab === 'home';
       const entering = atHome && page !== 'home';
       page = atHome ? 'home' : '';
@@ -109,7 +115,23 @@
         cycle = activeDay(); data = null; failure = ''; pending = false; ++rev; clearView();
       }
       homeState();
+      boardPaint();
       if (atHome && !pending && !busy && (entering || (!data && !failure))) request();
+      return;
+    }
+    if (inTeamRank) {
+      const entering = page !== 'board';
+      page = 'board';
+      root.hidden = true; clearTimeout(timer);
+      clearView();
+      // The board rank always shows the round in progress, not a round picked on the board.
+      if (entering && cycle !== activeDay() && !busy) {
+        cycle = activeDay(); data = null; failure = ''; pending = false; ++rev;
+      }
+      boardPaint();
+      if (!pending && !data && !failure) request();
+      else schedule();
+      homeState();
       return;
     }
     if (page !== tab) {
@@ -137,7 +159,7 @@
   }
   function schedule(){
     clearTimeout(timer);
-    if (page && page !== 'home' && !root.hidden && data && !document.hidden) timer = setTimeout(()=>{
+    if (page && page !== 'home' && (page === 'board' || !root.hidden) && data && !document.hidden) timer = setTimeout(()=>{
       // The chat room refreshes only with its own button so typing is never interrupted.
       if (isBoard() && scope === 'chat') return schedule();
       if (!pending && !target && !openPost && !goalEdit) request();
@@ -433,8 +455,8 @@
       }
     }
   }
-  function ranks(){
-    const monthly = rankMode==='month';
+  function ranks(mode = rankMode){
+    const monthly = mode === 'month';
     const rows = monthly?data.monthly:data.ranks;
     const started = rows.some(r=>r.score>0);
     return `<div class="cy-seg cy-board" role="group" aria-label="순위 기준">
@@ -453,8 +475,39 @@
         <p>어느 조든 이번 회차에 서로 다른 반원 5명에게 댓글을 쓰면 참여율이 100%예요. 같은 사람에게는 한 번만 집계해요.</p>
         <p>월 누적은 시작한 회차들의 평균이에요. 이 화면을 열어 두면 1분마다 갱신돼요.</p></section>`;
   }
+  // 출석부 '이번 달 순위'의 조 탭 — 같은 사이클 데이터와 스타일로 그 자리에 그린다.
+  function boardPaint(){
+    if (!rankHost) return;
+    rankHost.hidden = !teamOn;
+    if (!teamOn) { if (rankHost.childNodes.length) rankHost.replaceChildren(); return; }
+    if (!owner) {
+      const waiting = !!(state.me && state.pin && !state.summary);
+      rankHost.innerHTML = `<div class="cy-paper cy-empty" role="status">${waiting
+        ? '회차 정보를 불러오고 있어요…' : '로그인하면 조별 순위를 볼 수 있어요.'}</div>`;
+      return;
+    }
+    if (!data) {
+      rankHost.innerHTML = failure
+        ? `<div class="cy-paper cy-empty" role="alert">${esc(failure)} ${button('reload','↻ 다시 불러오기','cy-link')}</div>`
+        : '<div class="cy-paper cy-empty" role="status">회차 정보를 불러오고 있어요…</div>';
+      return;
+    }
+    rankHost.innerHTML = ranks(teamMode);
+  }
+  rankHost?.addEventListener('click',e=>{
+    const b = e.target.closest('[data-cy]');
+    if (!b || busy) return;
+    const a = b.dataset.cy;
+    if (a === 'round' || a === 'month') {
+      teamMode = a === 'month' ? 'month' : 'round';
+      boardPaint();
+    } else if (a === 'reload') {
+      failure = ''; boardPaint(); request();
+    }
+  });
   function paint(){
     if (!page || page === 'home') return;
+    if (page === 'board') { root.hidden = true; boardPaint(); return; }
     const body = !data ? (failure?'':'<div class="cy-paper cy-empty" role="status">회차를 불러오고 있어요…</div>') :
       rankMode ? ranks() : isBoard() ? (scope==='chat' ? chat() : posts()) : tasks();
     root.innerHTML = head()+body;
@@ -541,6 +594,7 @@
       request('cycle_comment',{post_id:openPost,comment});
     }
   });
-  window.StudyCycles = {sync,signOut};
+  window.StudyCycles = {sync,signOut,
+    boardTeam(on){ teamOn = !!on; sync(state.tab || ''); }};
   sync(state.tab);
 })();
