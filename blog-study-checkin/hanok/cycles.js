@@ -73,7 +73,7 @@
   let owner, month, page, cycle, day, data, failure, pending, busy, timer;
   let scope, openPost, rankMode, limit, goalEdit, picked, target, rev = 0;
   let chatMsgs = null, chatError = '', chatSending = false, chatDraft = '';
-  let oldOpen = false, fbOpen = false, fbWork = null;
+  let oldOpen = false, fbOpen = false, fbWork = null, fbEditPostId = null;
   const drafts = new Map();
   function clearView(){
     closeFbModal();
@@ -202,7 +202,7 @@
         failure = '';
         ok = true;
         if (write) {
-          drafts.delete(formKey);
+          if (action !== 'cycle_focus') drafts.delete(formKey);
           if (action === 'cycle_goal') {
             goalEdit = false; picked = 0;
             toast(goalBefore && goalBefore.goal && (Number(mine().goal_changes) || 0) > goalBefore.changes
@@ -210,6 +210,8 @@
           }
           if (action === 'cycle_post') { target = ''; toast('과제를 제출했어요. 피드백 게시판에서 볼 수 있어요.'); }
           if (action === 'cycle_comment') toast('익명으로 댓글을 남겼어요.');
+          if (action === 'cycle_focus') toast(fields.focus && fields.focus.length
+            ? '피드백 요청을 저장했어요.' : '피드백 요청을 해제했어요.');
         }
       }
     } catch {
@@ -288,29 +290,40 @@
     </section>`;
   }
   function closeFbModal(){
-    fbOpen = false; fbWork = null;
+    fbOpen = false; fbWork = null; fbEditPostId = null;
     fbModal.hidden = true;
     fbModal.replaceChildren();
   }
   function renderFbModal(){
+    // v44: fbEditPostId 가 있으면 이미 낸 내 글의 피드백 항목을 고치는 '수정 모드'.
+    const edit = !!fbEditPostId;
     fbModal.innerHTML = `<div class="ver-backdrop" data-cy="fb-close"></div>
       <div class="ver-card cy-fbcard" role="dialog" aria-modal="true" aria-labelledby="cyFbTitle">
         <button type="button" class="ver-x" data-cy="fb-close" aria-label="닫기">×</button>
         <p class="cy-fbkicker">과제 피드백</p>
-        <h2 id="cyFbTitle">피드백 받을 과제</h2>
+        <h2 id="cyFbTitle">${edit?'피드백 받을 부분 고르기':'피드백 받을 과제'}</h2>
         <p class="cy-fbsub">피드백 받고 싶은 부분 2개 선택 <b class="cy-count">${fbWork.length} / 2</b></p>
         <div class="cy-topics">${Object.entries(topics).map(([key,[name]])=>
           `<button type="button" data-cy="fb-chip" data-key="${key}" aria-pressed="${fbWork.includes(key)}">${name}</button>`).join('')}</div>
         <p class="cy-fbnote">두 가지를 고르면 질문이 함께 올라가요. 링크와 댓글은 반 전체가 볼 수 있어요.</p>
         <div class="cy-fbactions">
-          <button type="button" data-cy="fb-off" class="cy-fboff">피드백 안 받기(해제)</button>
-          <button type="button" data-cy="fb-done" class="cy-fbdone"${fbWork.length===2?'':' disabled'}>선택 완료</button>
+          <button type="button" data-cy="fb-off" class="cy-fboff">${edit?'피드백 안 받기':'피드백 안 받기(해제)'}</button>
+          <button type="button" data-cy="fb-done" class="cy-fbdone"${fbWork.length===2?'':' disabled'}>${edit?'저장하기':'선택 완료'}</button>
         </div>
       </div>`;
   }
-  function openFbModal(){
-    if (!data || !target) return;
-    fbWork = draft().pair.slice();
+  function openFbModal(postId){
+    if (!data) return;
+    if (postId) {
+      const p = data.posts.find(x=>x.post_id===postId);
+      if (!p) return;
+      fbEditPostId = postId;
+      fbWork = p.focus.slice();
+    } else {
+      if (!target) return;
+      fbEditPostId = null;
+      fbWork = draft().pair.slice();
+    }
     fbOpen = true;
     renderFbModal();
     fbModal.hidden = false;
@@ -330,6 +343,12 @@
       return;
     }
     if (a==='fb-off'){
+      if (fbEditPostId) {
+        const id = fbEditPostId;
+        closeFbModal();
+        request('cycle_focus',{post_id:id,focus:[]});
+        return;
+      }
       const d = draft(); d.pair = []; d.wantFb = false;
       closeFbModal();
       if (page) paint();
@@ -337,6 +356,12 @@
     }
     if (a==='fb-done'){
       if (fbWork.length !== 2) return toast('피드백 받고 싶은 부분을 두 개 골라 주세요.');
+      if (fbEditPostId) {
+        const id = fbEditPostId, pair = fbWork.slice();
+        closeFbModal();
+        request('cycle_focus',{post_id:id,focus:pair});
+        return;
+      }
       const d = draft(); d.pair = fbWork.slice(); d.wantFb = true;
       closeFbModal();
       if (page) paint();
@@ -457,7 +482,9 @@
         <div class="cy-row">${face(p.nickname)}<b>${esc(p.nickname)}${self?' (나)':''}</b>
           ${tag(p.team_id+'조')}<small>${esc(String(p.created_at).slice(5,16).replace('T',' '))}</small></div>
         <div class="cy-copy cy-title"><em>${label(t)}</em> ${esc(taskTitle(t))}</div>
-        ${p.focus.length?'<p class="cy-prompts">여기를 봐 주세요 '+p.focus.map(k=>tag(topics[k][0],'cy-ok')).join(' ')+'</p>':'<p class="cy-prompts cy-nofb">'+tag('피드백 미요청')+'</p>'}
+        ${p.focus.length
+          ? '<p class="cy-prompts"><span>여기를 봐 주세요</span> '+p.focus.map(k=>tag(topics[k][0],'cy-ok')).join(' ')+(self&&active()?button('fb-edit-'+esc(p.post_id),'피드백 변경','cy-fbtoggle cy-fbedit'):'')+'</p>'
+          : '<p class="cy-prompts cy-nofb">'+tag('피드백 미요청')+(self&&active()?button('fb-edit-'+esc(p.post_id),'피드백 고르기','cy-fbtoggle cy-fbedit'):'')+'</p>'}
         <div class="cy-actions">
           ${url?`<a class="cy-link" target="_blank" rel="noopener noreferrer" href="${url}">글 바로가기 ↗</a>`:''}
           ${button('thread-'+esc(p.post_id),expanded?'댓글 닫기':(sent?'참여 완료':self||!active()?'댓글 보기':'댓글 달기')+' · '+p.comments.length,'cy-main',`aria-expanded="${expanded}"`)}
@@ -614,6 +641,7 @@
     }
     if (!data) return;
     if (a==='fb-open') return openFbModal();
+    if (a.startsWith('fb-edit-')) return openFbModal(a.slice(8));
     if (a==='ranks'||a==='round'||a==='month'||a==='close-ranks'){
       rankMode = a==='month'?'month':a==='close-ranks'?'':'round';
       openPost = target = ''; goalEdit = false;

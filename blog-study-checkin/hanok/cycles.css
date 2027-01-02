@@ -133,6 +133,9 @@
 :is(#cycles,#cyHomeCard) .cy-fbstate.cy-fbon{color:var(--green);background:var(--light)}
 :is(#cycles,#cyHomeCard) .cy-nofb{margin-top:6px}
 :is(#cycles,#cyHomeCard) .cy-nofb .cy-tag{color:#8a7a68;background:#f2ede4}
+/* v44: 내가 낸 글 카드 — 피드백 항목을 나중에 고르기·변경·해제 */
+:is(#cycles,#cyHomeCard) .cy-prompts{display:flex;align-items:center;flex-wrap:wrap;gap:4px 5px}
+:is(#cycles,#cyHomeCard) .cy-prompts .cy-fbedit{min-height:30px;margin-left:auto;padding:0 9px;font-size:12.5px;border-radius:9px}
 #cyFbModal .cy-fbcard{width:min(92vw,400px);padding:20px 18px 18px}
 #cyFbModal .cy-fbkicker{margin:0;font-size:11px;font-weight:800;letter-spacing:.06em;color:#3f6a4f}
 #cyFbModal h2{margin:6px 0 4px;font-size:19px;font-weight:800;letter-spacing:-.035em;color:var(--ink)}
