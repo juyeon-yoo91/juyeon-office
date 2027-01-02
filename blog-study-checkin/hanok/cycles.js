@@ -380,7 +380,7 @@
       <label>글 링크<input name="url" autocomplete="off" type="url" maxlength="2000" placeholder="https://" required value="${esc(d.url)}"></label>
       <div class="cy-fbrow">
         ${button('fb-open','피드백 받을 과제','cy-fbtoggle',`aria-pressed="${on}"`)}
-        <span class="cy-fbstate${on?' cy-fbon':''}">${on?'요청함 · '+d.pair.map(k=>topics[k][0]).join(', '):'안 받음'}</span>
+        <span class="cy-fbstate${on?' cy-fbon':''}">${on?'요청함 · '+d.pair.map(k=>topics[k][0]).join(', '):'현재: 피드백 안 받음'}</span>
       </div>
       <button class="cy-main" type="submit">글 등록하기</button>
     </form>`;
