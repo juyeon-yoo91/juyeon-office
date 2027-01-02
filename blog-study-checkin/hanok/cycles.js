@@ -37,6 +37,12 @@
   daily.hidden = true;
   daily.onclick = () => boardHost.querySelector('#feedbackPanel')?.scrollIntoView({block:'start'});
   boardHost.querySelector('.hk-return')?.after(daily);
+  // v43: 피드백 선택은 화면 위 모달 창에서 — 기본은 피드백 안 받음(미요청).
+  const fbModal = document.createElement('div');
+  fbModal.id = 'cyFbModal';
+  fbModal.className = 'ver-modal';
+  fbModal.hidden = true;
+  document.body.append(fbModal);
 
   const el = selector => root.querySelector(selector);
   const range = n => Array.from({length:n},(_,i)=>i+1);
@@ -67,9 +73,10 @@
   let owner, month, page, cycle, day, data, failure, pending, busy, timer;
   let scope, openPost, rankMode, limit, goalEdit, picked, target, rev = 0;
   let chatMsgs = null, chatError = '', chatSending = false, chatDraft = '';
-  let oldOpen = false;
+  let oldOpen = false, fbOpen = false, fbWork = null;
   const drafts = new Map();
   function clearView(){
+    closeFbModal();
     scope = 'team'; rankMode = ''; openPost = ''; limit = 10; target = ''; goalEdit = false; picked = 0;
   }
   function signOut(){
@@ -280,19 +287,76 @@
       ${rows.length&&!started?'<p class="cy-trnote">첫 점수가 나오면 상위 3개 조가 여기에 보여요.</p>':''}
     </section>`;
   }
+  function closeFbModal(){
+    fbOpen = false; fbWork = null;
+    fbModal.hidden = true;
+    fbModal.replaceChildren();
+  }
+  function renderFbModal(){
+    fbModal.innerHTML = `<div class="ver-backdrop" data-cy="fb-close"></div>
+      <div class="ver-card cy-fbcard" role="dialog" aria-modal="true" aria-labelledby="cyFbTitle">
+        <button type="button" class="ver-x" data-cy="fb-close" aria-label="닫기">×</button>
+        <p class="cy-fbkicker">과제 피드백</p>
+        <h2 id="cyFbTitle">피드백 받을 과제</h2>
+        <p class="cy-fbsub">피드백 받고 싶은 부분 2개 선택 <b class="cy-count">${fbWork.length} / 2</b></p>
+        <div class="cy-topics">${Object.entries(topics).map(([key,[name]])=>
+          `<button type="button" data-cy="fb-chip" data-key="${key}" aria-pressed="${fbWork.includes(key)}">${name}</button>`).join('')}</div>
+        <p class="cy-fbnote">두 가지를 고르면 질문이 함께 올라가요. 링크와 댓글은 반 전체가 볼 수 있어요.</p>
+        <div class="cy-fbactions">
+          <button type="button" data-cy="fb-off" class="cy-fboff">피드백 안 받기(해제)</button>
+          <button type="button" data-cy="fb-done" class="cy-fbdone"${fbWork.length===2?'':' disabled'}>선택 완료</button>
+        </div>
+      </div>`;
+  }
+  function openFbModal(){
+    if (!data || !target) return;
+    fbWork = draft().pair.slice();
+    fbOpen = true;
+    renderFbModal();
+    fbModal.hidden = false;
+    fbModal.querySelector('.ver-x')?.focus({preventScroll:true});
+  }
+  fbModal.addEventListener('click',e=>{
+    const b = e.target.closest('[data-cy]');
+    if (!b) return;
+    const a = b.dataset.cy;
+    if (a==='fb-close') return closeFbModal();
+    if (a==='fb-chip'){
+      const key = b.dataset.key;
+      if (fbWork.includes(key)) fbWork.splice(fbWork.indexOf(key),1);
+      else if (fbWork.length < 2) fbWork.push(key);
+      else return toast('선택한 항목을 한 번 더 누르면 바꿀 수 있어요.');
+      renderFbModal();
+      return;
+    }
+    if (a==='fb-off'){
+      const d = draft(); d.pair = []; d.wantFb = false;
+      closeFbModal();
+      if (page) paint();
+      return;
+    }
+    if (a==='fb-done'){
+      if (fbWork.length !== 2) return toast('피드백 받고 싶은 부분을 두 개 골라 주세요.');
+      const d = draft(); d.pair = fbWork.slice(); d.wantFb = true;
+      closeFbModal();
+      if (page) paint();
+    }
+  });
+  document.addEventListener('keydown',e=>{ if (fbOpen && e.key === 'Escape') closeFbModal(); });
   const draftId = () => [cycle,target?'task':'post',target||openPost].join('/');
   function draft(){
     const id = draftId();
-    if (!drafts.has(id)) drafts.set(id,{url:'',pair:[],answers:[]});
+    if (!drafts.has(id)) drafts.set(id,{url:'',pair:[],answers:[],wantFb:false});
     return drafts.get(id);
   }
   function editor(){
-    const d = draft();
+    const d = draft(), on = !!d.wantFb && d.pair.length === 2;
     return `<form class="cy-form" data-type="post">
       <label>글 링크<input name="url" autocomplete="off" type="url" maxlength="2000" placeholder="https://" required value="${esc(d.url)}"></label>
-      <div class="cy-row">피드백 받고 싶은 부분 <b class="cy-count">${d.pair.length} / 2</b></div>
-      <div class="cy-topics">${Object.entries(topics).map(([key,[name]])=>toggle('topic-'+key,name,d.pair.includes(key))).join('')}</div>
-      <p>두 가지를 고르면 질문이 함께 올라가요. 링크와 댓글은 반 전체가 볼 수 있어요.</p>
+      <div class="cy-fbrow">
+        ${button('fb-open','피드백 받을 과제','cy-fbtoggle',`aria-pressed="${on}"`)}
+        <span class="cy-fbstate${on?' cy-fbon':''}">${on?'요청함 · '+d.pair.map(k=>topics[k][0]).join(', '):'안 받음'}</span>
+      </div>
       <button class="cy-main" type="submit">글 등록하기</button>
     </form>`;
   }
@@ -393,7 +457,7 @@
         <div class="cy-row">${face(p.nickname)}<b>${esc(p.nickname)}${self?' (나)':''}</b>
           ${tag(p.team_id+'조')}<small>${esc(String(p.created_at).slice(5,16).replace('T',' '))}</small></div>
         <div class="cy-copy cy-title"><em>${label(t)}</em> ${esc(taskTitle(t))}</div>
-        ${p.focus.length?'<p class="cy-prompts">여기를 봐 주세요 '+p.focus.map(k=>tag(topics[k][0],'cy-ok')).join(' ')+'</p>':''}
+        ${p.focus.length?'<p class="cy-prompts">여기를 봐 주세요 '+p.focus.map(k=>tag(topics[k][0],'cy-ok')).join(' ')+'</p>':'<p class="cy-prompts cy-nofb">'+tag('피드백 미요청')+'</p>'}
         <div class="cy-actions">
           ${url?`<a class="cy-link" target="_blank" rel="noopener noreferrer" href="${url}">글 바로가기 ↗</a>`:''}
           ${button('thread-'+esc(p.post_id),expanded?'댓글 닫기':(sent?'참여 완료':self||!active()?'댓글 보기':'댓글 달기')+' · '+p.comments.length,'cy-main',`aria-expanded="${expanded}"`)}
@@ -549,6 +613,7 @@
       paint(); return request();
     }
     if (!data) return;
+    if (a==='fb-open') return openFbModal();
     if (a==='ranks'||a==='round'||a==='month'||a==='close-ranks'){
       rankMode = a==='month'?'month':a==='close-ranks'?'':'round';
       openPost = target = ''; goalEdit = false;
@@ -562,15 +627,6 @@
     if (a==='chat'){ scope='chat'; openPost=''; limit=10; paint(); if (chatMsgs===null) return chatRequest(); return chatScroll(); }
     if (a==='more') limit+=10;
     if (a.startsWith('task-')) target = target===a.slice(5)?'':a.slice(5);
-    if (a.startsWith('topic-')){
-      const key=a.slice(6), pair=draft().pair;
-      if (pair.includes(key)) pair.splice(pair.indexOf(key),1);
-      else if (pair.length<2) pair.push(key);
-      else return toast('선택한 항목을 한 번 더 누르면 바꿀 수 있어요.');
-      b.setAttribute('aria-pressed',String(pair.includes(key)));
-      el('.cy-count').textContent=pair.length+' / 2';
-      return;
-    }
     if (a.startsWith('jump-')){
       const id = a.slice(5);
       go('feedback');
@@ -597,9 +653,10 @@
     if (e.target.dataset.type==='chat') return sendChat(e.target);
     if (busy || !active()) return;
     if (e.target.dataset.type==='post'){
-      const url=e.target.elements.url.value.trim(), focus=draft().pair;
+      const url=e.target.elements.url.value.trim(), d=draft();
+      const focus=d.wantFb ? d.pair.slice() : [];
       if (!/^https?:\/\/\S+$/i.test(url)) return toast('http 또는 https로 시작하는 글 주소를 입력해 주세요.');
-      if (focus.length!==2) return toast('피드백 받고 싶은 부분을 두 개 골라 주세요.');
+      if (d.wantFb && focus.length!==2) return toast('피드백 받고 싶은 부분을 두 개 골라 주세요.');
       request('cycle_post',{task_id:target,url,focus});
     } else {
       const p=data.posts.find(p=>p.post_id===openPost);
